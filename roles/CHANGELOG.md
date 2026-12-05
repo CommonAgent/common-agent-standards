@@ -4,6 +4,15 @@ Versions of Agent Roles tagged in this repository, newest first. A version is
 tagged as `roles-v` followed by the version, and the text in this folder at
 that tag is the text of that version. Its history comes from the repository of agentroles.ai.
 
+## v1.13 (2026-12-05)
+
+The admission checker (§42) is renamed the admission controller. The role
+is the same: it checks an agent against the organization's admission
+rules, records the owner's yes or no and deploys nothing. Its page moves to
+agentroles.ai/admission-controller.html, and the old address redirects to
+it. The offering name `role-admission-checker` stays as an alias of
+`role-admission-controller`, so a holder offering either name holds the role.
+
 ## v1.12 (2026-11-28)
 
 One way in for every agent. The Agent Development Lifecycle at
