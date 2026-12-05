@@ -14,7 +14,7 @@ change once the scripts are first judged against them, so the scripts
 must meet a standard they did not choose. The
 package is made from the spec and the scripts and nothing else. Before
 it is deployed, it passes Admission, the one way in for every agent: an
-admission checker checks it against the organization's admission rules,
+admission controller checks it against the organization's admission rules,
 and the person's yes is recorded. After the deploy, an agent that built none of it
 checks the running agent against what its own package declares. The
 run closes when the person has read the agent's AgentDoc and said it
@@ -47,7 +47,7 @@ framework wrapped as an agent, are made another way and not here.
 | 2 | Approve the Spec | the owner answers what is open and says yes | agent's owner (person) |
 | 3 | Build the Agent | the architecture, the agent's own files, the suite and the scripts, in any order, judged together by a check the builder can't change | [solution architect](https://agentroles.ai/solution-architect.html) · [test writer](https://agentroles.ai/test-writer.html) · [code writer](https://agentroles.ai/code-writer.html), one agent, or a separate agent for each |
 | 4 | Make the Package | a signed package from the spec and the scripts only | [package maker](https://agentroles.ai/package-maker.html) |
-| 5 | Admit the Agent | the package's records checked against the admission rules, and the owner's yes recorded | [admission checker](https://agentroles.ai/admission-checker.html) · agent's owner (person) |
+| 5 | Admit the Agent | the package's records checked against the admission rules, and the owner's yes recorded | [admission controller](https://agentroles.ai/admission-controller.html) · agent's owner (person) |
 | 6 | Deploy the Agent | the package installed, or the running agent updated | [deployment manager](https://agentroles.ai/deployment-manager.html) |
 | 7 | Check Conformance | the package's own declarations tested on the agent | [conformance checker](https://agentroles.ai/conformance-checker.html) |
 | 8 | Publish the Agent | the owner reads the AgentDoc and says it may be listed | agent's owner (person) |
@@ -78,7 +78,7 @@ the scripts the code writing phase delivered, so nothing reaches the
 package that the suite never saw.
 
 The package goes through Admission before it is deployed, the same gate
-an agent from outside the organization passes. The admission checker
+an agent from outside the organization passes. The admission controller
 checks the package's records against the organization's admission rules
 and marks each rule passed or failed with the line of the record behind
 it, and the owner says yes or no. The checker checks and records. It
@@ -163,7 +163,7 @@ phases:
                        requirements in agent-runtime-requirements.json
                        owner: package-maker        after: build-the-agent
                        automation: <level>
-  admit-the-agent    - convenes approval: the admission checker checks
+  admit-the-agent    - convenes approval: the admission controller checks
                        the package's build record and the records the
                        build left against <your admission rules>, marks
                        each rule passed or failed with the line of the
@@ -172,7 +172,7 @@ phases:
                        lets the agent go live on <your hosts>, with its
                        owner, its way in and the rules it runs under, or
                        turns it away with the reasons
-                       owner: admission-checker    after: make-the-package
+                       owner: admission-controller    after: make-the-package
                        automation: never
   deploy-the-agent   - harness: the package installed on <your hosts>,
                        or the running agent updated when the name
@@ -238,7 +238,7 @@ bindings:
            above; build-the-agent may be done by one agent taking on
            the solution architect, test writer and code writer roles,
            or by a separate agent for each; no agent that builds also
-           checks conformance; the admission checker builds nothing and
+           checks conformance; the admission controller builds nothing and
            deploys nothing; and the agent's owner (person), who holds
            the two human phases and gives the yes at admission>
   systems: none of the phases reaches a system of its own; each agent
@@ -258,7 +258,7 @@ policy:
   only scripts delivered by build-the-agent are packed; a script
     written or changed outside that phase goes back through it
   nothing is deployed without a signed admission record that carries
-    the owner's yes; the admission checker checks and records, and the
+    the owner's yes; the admission controller checks and records, and the
     deployment manager carries out the record
   a prototype is read as the most exact statement of what was wanted
     and is never shipped as it stands
@@ -281,7 +281,7 @@ records:
                       build record
   admission-record  - each admission rule passed or failed with the
                       line behind it, and the owner's yes or no with
-                      who and when, signed by the admission checker
+                      who and when, signed by the admission controller
   deployment-record - the agent's name and the signed deployment record
   evaluation-record - every case confirmed, failed or flagged, signed
                       by the conformance checker
@@ -363,7 +363,7 @@ open: <what nobody finished, and who may close it>
 | write-the-spec | [The spec writer](https://agentroles.ai/spec-writer.html) in Agent Roles; [the Agent Package](https://commonagent.net/spec.html#12-how-an-agent-travels-the-agent-package) in the Common Agent Specification |
 | build-the-agent | [The solution architect](https://agentroles.ai/solution-architect.html), [the test writer](https://agentroles.ai/test-writer.html) and [the code writer](https://agentroles.ai/code-writer.html) in Agent Roles; [the job manifest](https://commonagent.net/spec.html#5-7-the-job-manifest-and-revisions) in the Common Agent Specification |
 | make-the-package | [The package maker](https://agentroles.ai/package-maker.html) in Agent Roles; [the layout](https://commonagent.net/spec.html#12-2-layout) and [the build record](https://commonagent.net/spec.html#8-2-the-build-record) in the Common Agent Specification |
-| admit-the-agent | [The admission checker](https://agentroles.ai/admission-checker.html) in Agent Roles; [Admission](https://agenticdevelopment.ai/stages.html#admission) in the Agent Development Lifecycle |
+| admit-the-agent | [The admission controller](https://agentroles.ai/admission-controller.html) in Agent Roles; [Admission](https://agenticdevelopment.ai/stages.html#admission) in the Agent Development Lifecycle |
 | deploy-the-agent | [The deployment manager](https://agentroles.ai/deployment-manager.html) in Agent Roles; [install and update](https://commonagent.net/spec.html#12-7-publish-install-update-remove) and [the deployment record](https://commonagent.net/spec.html#8-3-the-deployment-record) in the Common Agent Specification |
 | check-conformance | [The conformance checker](https://agentroles.ai/conformance-checker.html) in Agent Roles; [the evaluation record](https://commonagent.net/spec.html#8-4-the-evaluation-record) in the Common Agent Specification |
 | publish-the-agent | [The documenter](https://agentroles.ai/documenter.html) in Agent Roles; [AgentDoc](https://agentdoc.net/) |

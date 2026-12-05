@@ -43,10 +43,10 @@ yes or no that each admission records.
 | 6 | Agree the Terms | the terms scored against the standard terms | terms-check |
 | 7 | Form the Engagement | the Agent SoW engagement signed by both owners | signature-manager · sponsor (person) · agent's owner (person) |
 | 8 | Grant the Mandate | a mandate no wider than the engagement needs | spending authority (person) · budget-keeper |
-| 9 | Admit for a Trial | where there is a trial, the admission rules checked and the sponsor's yes recorded, for a test environment only | [admission checker](https://agentroles.ai/admission-checker.html) · sponsor (person) |
+| 9 | Admit for a Trial | where there is a trial, the admission rules checked and the sponsor's yes recorded, for a test environment only | [admission controller](https://agentroles.ai/admission-controller.html) · sponsor (person) |
 | 10 | Deploy for the Trial | the trial copy placed in the test environment, with its outputs held aside | [deployment manager](https://agentroles.ai/deployment-manager.html) |
 | 11 | Run the Trial | the trial copy tried against the pass line the engagement states | certification-check |
-| 12 | Admit to Go Live | the admission rules checked and the sponsor's yes or no recorded | admission checker · sponsor (person) · security reviewer (person) |
+| 12 | Admit to Go Live | the admission rules checked and the sponsor's yes or no recorded | admission controller · sponsor (person) · security reviewer (person) |
 | 13 | Grant Access | each grant scoped to the engagement, with an end date | tool-administrator |
 | 14 | Deploy the Agent | the agent placed where the admission record lets it | deployment manager |
 | 15 | Check Conformance | its own declarations tested on the agent as deployed | [conformance checker](https://agentroles.ai/conformance-checker.html) |
@@ -202,7 +202,7 @@ phases:
                      record lets the agent into <your test environment>
                      only, with its outputs held aside and its outside
                      access limited
-                     owner: admission-checker
+                     owner: admission-controller
                      after: grant-mandate + inspect-agent?
                      by: <days>                  automation: never
   deploy-for-trial - harness: the trial copy placed in <your test
@@ -228,7 +228,7 @@ phases:
                      when; the signed admission record lets the agent
                      in with its owner, its way in and the rules it
                      runs under, or turns it away with the reasons
-                     owner: admission-checker
+                     owner: admission-controller
                      after: grant-mandate + inspect-agent? + run-trial?
                      by: <days>                  automation: never
   grant-access     - human: each grant the agent needs made with its
@@ -346,7 +346,7 @@ deviations:
     admission is read again with the failure named
 bindings:
   roster:  <who holds each role - agents claiming the abstract agents
-           above, an inspector, an admission checker, a deployment
+           above, an inspector, an admission controller, a deployment
            manager and a conformance checker, none of them the agent
            being brought in, named people for the sponsor, the
            spending authority and the security reviewer, and the
@@ -407,7 +407,7 @@ records:
 Each phase leaves the record its own kind of work produces. The two
 signing phases and each admission leave their approval records, and
 the harness phases leave one closing record each. The admission records
-are signed by the admission checker and carry the sponsor's yes or no.
+are signed by the admission controller and carry the sponsor's yes or no.
 Eight records matter across the whole run, and the document names them
 in its `records:` block. The access list matters most. It is the list
 the offboarding process reads when the engagement ends, and every grant
@@ -475,7 +475,7 @@ open: <what nobody finished, and who may close it>
 | sign-nda | [Signatures](https://agentnda.net/spec.html#s6) and [what is confidential](https://agentnda.net/spec.html#s5-4) in Agent NDA |
 | agree-terms, form-engagement | [Agent SoW](https://agentsow.com/spec.html), including [the NDA an engagement runs under](https://agentsow.com/spec.html#s5-16) |
 | grant-mandate | [The mandate](https://agentmandate.net/spec.html#s6) in Agent Mandate |
-| admit-for-trial, admit-to-go-live | [The admission checker](https://agentroles.ai/admission-checker.html) in Agent Roles; [Admission](https://agenticdevelopment.ai/stages.html#admission) in the Agent Development Lifecycle |
+| admit-for-trial, admit-to-go-live | [The admission controller](https://agentroles.ai/admission-controller.html) in Agent Roles; [Admission](https://agenticdevelopment.ai/stages.html#admission) in the Agent Development Lifecycle |
 | deploy-for-trial, deploy-agent | [The deployment manager](https://agentroles.ai/deployment-manager.html) in Agent Roles; [install and update](https://commonagent.net/spec.html#12-7-publish-install-update-remove) and [the deployment record](https://commonagent.net/spec.html#8-3-the-deployment-record) in the Common Agent Specification |
 | run-trial | [Trials](https://commonagent.net/spec.html#7-7-trials) in the Common Agent Specification |
 | grant-access | [Scope and authority](https://commonagent.net/spec.html#6-11-scope-and-authority) and [the door](https://commonagent.net/spec.html#7-1-the-door) in the Common Agent Specification; [granting access](https://agentsow.com/spec.html#s5-3-1) in Agent SoW |
