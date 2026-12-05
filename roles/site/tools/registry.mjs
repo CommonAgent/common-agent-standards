@@ -85,7 +85,7 @@ export const PAGES = {
     summary: "Writes down what an existing codebase is, when it is taken on or has changed outside the lifecycle, before Requirements decides what to keep: what it does, how it is built, its interfaces, what it depends on, and what its tests cover, as the as-built record. Every claim names a file and line or an observed run, and every gap is marked. It judges nothing, infers nothing past the evidence, and writes no tests." },
   inspector: { date: "2026-11-28",
     summary: "Reads an agent made outside the lifecycle, without running it, so that someone can decide whether to let it in as it is: what it does, each system it uses marked Required, Optional or any one of these with what the organization must supply, its risks each at its place in the code, its tests, and its portability. It gives no verdict and runs nothing." },
-  "admission-checker": { date: "2026-11-28",
+  "admission-controller": { date: "2026-12-05",
     summary: "Checks an agent against the organization's admission rules, for a trial or to go live, marks each rule passed or failed with the line of the report behind it, and records the owner's yes or no with who and when. It hands back a signed admission record, which the deployment manager carries out. It decides nothing and deploys nothing." },
   "process-runner": { date: "2026-09-14",
     summary: "Runs a process document as written. It sends each phase to the agent that holds it, stops at every gate for the owner, records who did what and when, and delivers the account and the run record. It raises no level, starts nothing early, invents no answer and commits no money beyond its instruction." },
