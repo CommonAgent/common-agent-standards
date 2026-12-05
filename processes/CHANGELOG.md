@@ -4,6 +4,14 @@ Versions of Agent Processes tagged in this repository, newest first. A version i
 tagged as `processes-v` followed by the version, and the text in this folder at
 that tag is the text of that version. Its history comes from jeffrschneider/agentprocesses.
 
+## 0.11.3 (2026-12-05)
+
+- The admission checker is now the admission controller, as Agent Roles
+  1.13 says (agentroles.ai/admission-controller.html). The reference
+  processes make-a-new-agent and onboard-an-agent use the new name, and
+  their links go to the new Agent Roles page. The role does the same
+  job, and no step changed.
+
 ## 0.11.2 (2026-11-28)
 
 - The reference processes onboard-an-agent and offboard-an-agent name
