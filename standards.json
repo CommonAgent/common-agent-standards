@@ -38,9 +38,9 @@
       "spec": "composition/SPEC.md",
       "domain": "commonagent.net",
       "site": "https://commonagent.net/composition/",
-      "version": "0.1.0-draft",
+      "version": "0.1.1-draft",
       "status": "Working Draft",
-      "tag": "composition-v0.1.0-draft",
+      "tag": "composition-v0.1.1-draft",
       "builder": "composition/site/tools/build-spec.mjs",
       "summary": "Agent Composition is a canonical model of what an agent is made of and how its parts relate, so an agent built in any framework can be taken apart, mapped and managed without losing track of what depends on what. It is the inside of an agent, where the Common Agent Specification is the outside, and it is optional."
     },
