@@ -81,7 +81,8 @@ export function rail(active) {
           ${a("./", "What it is", "home")}
           ${a("spec.html", "The specification", "spec")}
           ${a("schema/composition.schema.json", "The schema", "")}
-          ${a("examples/design-agent.composition.json", "An example", "")}
+          ${a("examples/design-agent.html", "An example", "example")}
+          ${a("examples/design-agent.composition.json", "The example as JSON", "")}
           ${a("versions.html", "Versions and changelog", "versions")}
           ${a(REPO_URL, "On GitHub", "", true)}
           </div>
@@ -103,7 +104,8 @@ export const footer = `<footer class="sitefoot">
           <span>Agent Composition</span>
           <a href="spec.html">The specification</a>
           <a href="schema/composition.schema.json">The schema</a>
-          <a href="examples/design-agent.composition.json">An example</a>
+          <a href="examples/design-agent.html">An example</a>
+          <a href="examples/design-agent.composition.json">The example as JSON</a>
           <a href="versions.html">Versions</a>
           <a href="${REPO_URL}">GitHub</a>
           <a href="${FAMILY}">The Common Agent Standards</a>
