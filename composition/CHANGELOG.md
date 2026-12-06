@@ -4,6 +4,10 @@ Versions of Agent Composition tagged in this repository, newest first. A version
 tagged as `composition-v` followed by the version, and the text in this folder at
 that tag is the text of that version.
 
+## 0.1.1-draft (2026-12-05)
+
+Corrected the worked example's counts, counted one consistent way across the specification, the home page and the example. Agent Composition 0.1.0-draft gave 10 routes from media-production, seven files read by pr-to-video and 37 links between skills. At commit 86d8f66 of the Design agent, media-production routes to 15 skills, pr-to-video reads twelve files from four other skills, and the skills have 62 links between 34 pairs of skills, counted across every markdown file in the skills. The 16 skills that build on hyperframes were checked by the same method and stand. The example gains the 15 routes and the twelve files. No rule, relationship or member of the format changes.
+
 ## 0.1.0-draft (2026-12-05)
 
 The first draft. Agent Composition is a canonical model of what an agent is made of and how its parts relate, so that an agent built in any framework can be taken apart, mapped and managed without losing track of what depends on what. It defines six kinds of part (agent, instructions, skill, file, tool and helper), four kinds of need (model, compute, key and material), nine relationships, six rules, and one JSON file, `composition.json`, with a JSON Schema. It is the inside of an agent and is optional: the Common Agent Specification stays the outside. A composition is carried inside an Agent Plugin, under the `extensions` namespace `net.commonagent`, in a folder named `net.commonagent/`. The worked example is the open-source Design agent of LangChain, at commit 86d8f66, with its composition in `examples/`. An appendix maps the layout of Deep Agents into the model. Three questions are left open: whether memory is a part or a need, where shared context belongs, and whether a skill that names another skill in its text counts as a route.

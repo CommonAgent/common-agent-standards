@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/composition.schema.json",
-  "note": "An excerpt. It lists all 36 skills with where each was copied from, the 16 skills that build on hyperframes, and the parts and links that Agent Composition 0.1.0-draft section 5 names. It does not list the 793 files inside the skills or every link between skills, and it names only some of the agent's tools. Built from langchain-ai/design-agent at commit 86d8f66.",
+  "note": "An excerpt. It lists all 36 skills with where each was copied from, the 15 skills media-production routes to, the 16 skills that build on hyperframes, the twelve files pr-to-video reads from four other skills, and the other parts and links that Agent Composition section 5 names. It does not list the 793 files inside the skills or the other links between skills (62 links between 34 pairs of skills in all, counted across every markdown file in the skills), and it names only some of the agent's tools. Built from langchain-ai/design-agent at commit 86d8f66.",
   "agent": {
     "name": "design-agent",
     "version": "86d8f66",
@@ -657,7 +657,7 @@
     {
       "from": "media-production",
       "rel": "routes-to",
-      "to": "thumbnails"
+      "to": "slideshow"
     },
     {
       "from": "media-production",
@@ -667,12 +667,37 @@
     {
       "from": "media-production",
       "rel": "routes-to",
+      "to": "image-ops"
+    },
+    {
+      "from": "media-production",
+      "rel": "routes-to",
+      "to": "image-generation"
+    },
+    {
+      "from": "media-production",
+      "rel": "routes-to",
+      "to": "gif-edit"
+    },
+    {
+      "from": "media-production",
+      "rel": "routes-to",
+      "to": "thumbnails"
+    },
+    {
+      "from": "media-production",
+      "rel": "routes-to",
       "to": "storyboard"
     },
     {
       "from": "media-production",
       "rel": "routes-to",
-      "to": "slideshow"
+      "to": "motion-direction"
+    },
+    {
+      "from": "media-production",
+      "rel": "routes-to",
+      "to": "hyperframes"
     },
     {
       "from": "media-production",
@@ -682,7 +707,22 @@
     {
       "from": "media-production",
       "rel": "routes-to",
-      "to": "hyperframes"
+      "to": "sound"
+    },
+    {
+      "from": "media-production",
+      "rel": "routes-to",
+      "to": "film-breakdown"
+    },
+    {
+      "from": "media-production",
+      "rel": "routes-to",
+      "to": "reference-study"
+    },
+    {
+      "from": "media-production",
+      "rel": "routes-to",
+      "to": "content-brief"
     },
     {
       "from": "embedded-captions",
@@ -768,13 +808,73 @@
       "from": "pr-to-video",
       "rel": "reads",
       "to": "hyperframes",
-      "file": "references/script-format.md"
+      "file": "references/plugin-installation.md"
+    },
+    {
+      "from": "pr-to-video",
+      "rel": "reads",
+      "to": "hyperframes",
+      "file": "references/brief-contract.md"
     },
     {
       "from": "pr-to-video",
       "rel": "reads",
       "to": "hyperframes-creative",
       "file": "references/story-spine.md"
+    },
+    {
+      "from": "pr-to-video",
+      "rel": "reads",
+      "to": "hyperframes-animation",
+      "file": "blueprints-index.md"
+    },
+    {
+      "from": "pr-to-video",
+      "rel": "reads",
+      "to": "hyperframes",
+      "file": "references/storyboard-format.md"
+    },
+    {
+      "from": "pr-to-video",
+      "rel": "reads",
+      "to": "hyperframes",
+      "file": "references/script-format.md"
+    },
+    {
+      "from": "pr-to-video",
+      "rel": "reads",
+      "to": "media-use",
+      "file": "audio/references/tts.md"
+    },
+    {
+      "from": "pr-to-video",
+      "rel": "reads",
+      "to": "hyperframes-animation",
+      "file": "rules-index.md"
+    },
+    {
+      "from": "pr-to-video",
+      "rel": "reads",
+      "to": "hyperframes-animation",
+      "file": "rules/"
+    },
+    {
+      "from": "pr-to-video",
+      "rel": "reads",
+      "to": "hyperframes",
+      "file": "references/frame-worker-core.md"
+    },
+    {
+      "from": "pr-to-video",
+      "rel": "reads",
+      "to": "hyperframes",
+      "file": "references/subagent-dispatch.md"
+    },
+    {
+      "from": "pr-to-video",
+      "rel": "reads",
+      "to": "hyperframes-creative",
+      "file": "frame-presets/code-editorial/FRAME.md"
     },
     {
       "from": "hyperframes-creative",

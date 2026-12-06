@@ -2,7 +2,7 @@
 
 What an agent is made of, and how its parts relate
 
-**Version:** 0.1.0-draft
+**Version:** 0.1.1-draft
 **Status:** Working Draft
 **Date:** 2026-12-05
 
@@ -72,9 +72,9 @@ Relationships carry what a list of parts cannot: what breaks when you move one p
 |---|---|---|
 | `follows` | agent to instructions | design-agent follows instructions.md |
 | `has` | agent to skill, tool, helper | design-agent has 36 skills, its tools and 3 helpers |
-| `routes-to` | instructions or skill to skill | instructions route to media-production, which routes to 10 skills |
-| `reads` | skill to file of another skill | pr-to-video reads seven files from four other skills, such as hyperframes' script-format.md |
-| `builds-on` | skill to skill | 16 skills build on hyperframes; 37 such links in all |
+| `routes-to` | instructions or skill to skill | instructions route to media-production, which routes to 15 skills |
+| `reads` | skill to file of another skill | pr-to-video reads twelve files from four other skills, such as hyperframes' script-format.md |
+| `builds-on` | skill to skill | 16 skills build on hyperframes; 62 links between 34 pairs of skills in all, counted across every markdown file in the skills |
 | `stores-apart` | skill to file outside it | hyperframes-creative stores 6 fonts in skill-binaries/ |
 | `copied-from` | skill to a source and version | 17 skills from heygen-com/hyperframes v0.8.169; 1 from langchain-ai/langsmith-skills |
 | `needs` | skill, tool or helper to need | image tools need an OpenAI or Gemini key; rendering skills need the sandbox |
@@ -100,7 +100,7 @@ The worked example is a real, public, open-source agent: the Design agent of Lan
 | Count | What it counts |
 |---|---|
 | 36 | skills |
-| 37 | links between skills |
+| 62 | links between skills, in 34 pairs of skills, counted across every markdown file in the skills |
 | 18 | skills copied from elsewhere |
 | 3 | helpers |
 
@@ -109,11 +109,9 @@ How its parts relate, drawn as one line for each relationship:
 ```text
 design-agent --follows--> instructions
 instructions --routes-to--> media-production
-media-production --routes-to--> stills, thumbnails, data-viz, storyboard, slideshow
-media-production --routes-to--> launch-film
-media-production --routes-to--> hyperframes
+media-production --routes-to--> 15 skills, among them stills, thumbnails, data-viz, storyboard, slideshow, launch-film and hyperframes
 16 video skills --builds-on--> hyperframes
-16 video skills --reads--> hyperframes-creative
+pr-to-video --reads--> 12 files of 4 other skills, among them hyperframes-creative
 hyperframes-creative --stores-apart--> 6 fonts
 hyperframes --copied-from--> heygen-com/hyperframes v0.8.169
 design-agent --has--> worker, general-purpose, learning
@@ -133,7 +131,7 @@ Mapped honestly, the Design agent splits in two. Its skills, files, instructions
 
 ### 6.1. The file
 
-A composition is one JSON file, `composition.json`. It has an `agent` member that names the agent, a `parts` array and a `relationships` array. Each member is defined by the JSON Schema in [schema/composition.schema.json](schema/composition.schema.json), version 0.1.0-draft, written for JSON Schema 2020-12.
+A composition is one JSON file, `composition.json`. It has an `agent` member that names the agent, a `parts` array and a `relationships` array. Each member is defined by the JSON Schema in [schema/composition.schema.json](schema/composition.schema.json), version 0.1.1-draft, written for JSON Schema 2020-12.
 
 An excerpt of the Design agent's:
 
@@ -263,5 +261,7 @@ This appendix is informative. It shows how the layout of LangChain Deep Agents m
 ---
 
 ## Change history
+
+**0.1.1-draft, 2026-12-05.** Corrected the worked example's counts, counted one consistent way: media-production routes to 15 skills, pr-to-video reads twelve files from four other skills, and the skills have 62 links between 34 pairs of skills, counted across every markdown file in the skills. The 16 skills that build on hyperframes were checked by the same method and stand. No rule, relationship or member of the format changes.
 
 **0.1.0-draft, 2026-12-05.** The first draft. It defines six kinds of part and four kinds of need, nine relationships and six rules, a JSON format with a schema, how a composition is carried in an Agent Plugin under the `net.commonagent` namespace, and a worked example from the open-source Design agent of LangChain. Three questions are left open: memory, shared context and routing by name.
