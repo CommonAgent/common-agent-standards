@@ -55,6 +55,7 @@ const ICONS = {
   arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   play: '<path d="m10 8 6 4-6 4Z"/><circle cx="12" cy="12" r="10"/>',
   // one per standard, from the Lucide set the rest of the site uses
+  composition: '<path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/><path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 5-3"/><path d="M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"/><path d="m17 16.5-5-3"/><path d="m17 16.5 4.74-2.85"/><path d="M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 8 7.26 5.15"/><path d="m12 8 4.74-2.85"/><path d="M12 13.5V8"/>',
   messaging: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
   emailing: '<path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="m16 19 2 2 4-4"/>',
   naming: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
@@ -112,7 +113,7 @@ function video(v) {
 const GROUPS = {
   "identity-and-reach": {
     icon: "agent",
-    text: "The Common Agent Specification defines the agent and the key it signs with, Personal Agent Naming gives it a name on an email address its owner already has, and Agent Messaging carries messages to it even while it is offline.",
+    text: "The Common Agent Specification defines the agent and the key it signs with, Agent Composition records what is inside it when its owner chooses to say, Personal Agent Naming gives it a name on an email address its owner already has, and Agent Messaging carries messages to it even while it is offline.",
     note: 'The same agent can be reached through a message broker, through ordinary email or over HTTPS. <a href="/any-transport.html">One agent, any transport</a> says what stays the same on each, and where it does not yet.',
   },
   contracting: {
@@ -142,7 +143,9 @@ const forwardScript = `<script>
   </script>`;
 
 function card(s, colour) {
-  const host = new URL(s.site).host;
+  // A standard served at a path of this host shows the path too (commonagent.net/composition).
+  const u = new URL(s.site);
+  const host = u.host + u.pathname.replace(/\/$/, "");
   const parts = (s.parts ?? []).length
     ? `<p class="parts">Also in its folder: ${s.parts.map((p) => esc(p.name)).join(", ")}.</p>`
     : "";

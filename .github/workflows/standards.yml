@@ -5,7 +5,7 @@
 # the specifications, the links in each standard's folder, the Agent
 # Reputations test vectors against its reference script
 # (reputations/conformance/reference.mjs), and, for each
-# standard with a builder (common-agent, messaging, emailing, naming, processes, rfp, sow, nda, mandate, reputations, roles and collab), its site
+# standard with a builder (common-agent, messaging, composition, emailing, naming, processes, rfp, sow, nda, mandate, reputations, roles and collab), its site
 # rendered at /draft/, the contrast gate over every page, and the links in the
 # rendered pages. A tag <id>-v<version> (such as messaging-v0.9.0-draft) checks
 # and renders that one standard at /<version>/ and at the root.
@@ -27,7 +27,7 @@
 #   DEPLOY_SITES          true to publish
 #   <ID>_HOSTS            for each standard with a builder other than
 #                         common-agent, with <ID> its id in capitals (MESSAGING,
-#                         EMAILING, NAMING, PROCESSES, RFP, SOW, NDA, MANDATE, REPUTATIONS, ROLES, COLLAB): the hosts to clear, separated by
+#                         COMPOSITION, EMAILING, NAMING, PROCESSES, RFP, SOW, NDA, MANDATE, REPUTATIONS, ROLES, COLLAB): the hosts to clear, separated by
 #                         spaces
 # Repository secrets:
 #   GCP_PROJECT           the Google Cloud project that holds the sites
@@ -37,7 +37,10 @@
 #   <ID>_BUCKET           gs://<bucket>
 #   <ID>_URLMAP           the load balancer's URL map
 # commonagent.net's bucket and load balancer are named in
-# common-agent/site/deploy.sh. With DEPLOY_SITES unset, every run renders and
+# common-agent/site/deploy.sh. Agent Composition is served at
+# commonagent.net/composition/, in the folder composition/ of that bucket, so
+# the step that renders it names that bucket, that load balancer and that host
+# itself, and it has no COMPOSITION_ secrets or variable. With DEPLOY_SITES unset, every run renders and
 # checks the sites and uploads nothing. A standard whose <ID>_BUCKET secret is
 # not set yet, such as a site still served from somewhere else, is rendered
 # and checked and not uploaded.
@@ -198,6 +201,11 @@ jobs:
         run: |
           DRY="--dry-run"
           [ "$PUBLISH" = "true" ] && DRY=""
+          if [ "${{ matrix.id }}" = "composition" ]; then
+            # Served at commonagent.net/composition/: the folder composition/ of
+            # the bucket named in common-agent/site/deploy.sh.
+            BUCKET="gs://commonagent-site/composition"; URLMAP="commonagent-lb"; HOSTS="commonagent.net"
+          fi
           if [ -z "$BUCKET" ] && [ "${{ matrix.id }}" != "common-agent" ]; then
             echo "no bucket for ${{ matrix.id }} yet: rendering and checking only"; DRY="--dry-run"
           fi

@@ -2,6 +2,10 @@
 
 Every version of the Common Agent Specification and what it changed, newest first. Each entry was written into the specification when its version was drafted, and is reproduced here word for word. A version is tagged in the Common Agent Standards repository as `common-agent-v` followed by the version, such as `common-agent-v0.26.0-draft`, and the text of [SPEC.md](SPEC.md) at that tag is the text of that version. Versions before 0.26.0-draft were drafted before the specification moved to this repository and have no tags here.
 
+## 0.44.1 (2026-12-05)
+
+commonagent.net lists Agent Composition, a new Common Agent Standard, and the paragraph that opens the specification names it. Agent Composition describes the inside of an agent, is optional, and adds nothing that this specification requires of an agent. Nothing that conformed to 0.44.0 stops conforming, and no section number changes.
+
 ## 0.44.0 (2026-11-27)
 
 `mcp.json` follows Agent Plugins 1.0.0. Under 0.43.0 every system of kind `mcp` had an entry in `mcp.json` that named its server and carried no address, and Agent Plugins 1.0.0 accepts no such entry: a remote server needs its `url` and a `stdio` server its `command`. Now a system whose server the organization binds at install has no entry in `mcp.json`; the runtime requirements carry it as before, and the install binds its address. A server whose address is fixed in the package has an entry in `mcp.json` under the system's name, in the format of Agent Plugins 1.0.0, Section 7.2: a remote server over HTTPS, or a `stdio` command inside the package whose paths are spelled from `${PLUGIN_ROOT}` and `${PLUGIN_DATA}`, with no credential in `env` or `headers`. Its system names no credential, because the client that connects manages the server's authorization, and does not spend, because nothing in the path can hold a ceiling on it. Sections 12.2, 12.4 and 12.10 say so. The minor version moves because what conformance requires changes: a checker accepts an `mcp.json` entry that carries its server's address, and a package whose `mcp.json` names a server with no address does not conform to this version. No section number changes.
