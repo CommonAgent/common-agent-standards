@@ -7,14 +7,16 @@
 #
 # <id> is a standards.json entry. common-agent has its own script,
 # common-agent/site/deploy.sh, because commonagent.net also carries the suite's
-# front page; this script renders the others (messaging, emailing, naming, processes, rfp, sow, nda, mandate, reputations, roles and collab):
+# front page; this script renders the others (messaging, composition, emailing, naming, processes, rfp, sow, nda, mandate, reputations, roles and collab):
 #
 #   1. copies the hand-written pages of <folder>/site (everything but tools/)
 #      into the staging folder,
 #   2. writes spec.html beside them with <folder>/site/tools/build-spec.mjs,
 #   3. moves every root-relative link under the base (/draft/ or /<version>/)
 #      and marks the draft noindex,
-#   4. writes sitemap.xml and robots.txt for the root copy,
+#   4. writes sitemap.xml and robots.txt for the root copy (not for a standard
+#      served at a path of another site's host, such as composition at
+#      commonagent.net/composition/, whose host already has its own),
 #   5. runs the contrast gate over every page, and
 #   6. uploads, only without --dry-run and only with BUCKET, URLMAP, PROJECT
 #      and HOSTS set (the workflow sets them from repository variables).
@@ -81,7 +83,11 @@ case "$MODE" in
     fi
     render "$STAGE" "" 0
     HOST="$(node -e 'const s=require(process.argv[1]).standards.find(x=>x.id===process.argv[2]); console.log(new URL(s.site).origin)' "$(win "$REPO/standards.json")" "$ID")"
-    node "$(win "$TOOLS/build-sitemap.mjs")" "$OUT" "$HOST" --out "$OUT"
+    SITEPATH="$(node -e 'const s=require(process.argv[1]).standards.find(x=>x.id===process.argv[2]); console.log(new URL(s.site).pathname)' "$(win "$REPO/standards.json")" "$ID")"
+    # A site served at a path (/composition/) shares its host's sitemap and robots.txt.
+    if [ "$SITEPATH" = "/" ]; then
+      node "$(win "$TOOLS/build-sitemap.mjs")" "$OUT" "$HOST" --out "$OUT"
+    fi
     render "$STAGE/$VERSION" "$VERSION" 0
     ;;
   *) usage ;;

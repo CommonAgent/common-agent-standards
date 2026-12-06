@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script async src="ga.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Composition</title>
+  <meta name="description" content="Agent Composition is a canonical model of what an agent is made of and how its parts relate, so an agent built in any framework can be taken apart, mapped and managed without losing track of what depends on what.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Composition">
+  <meta property="og:title" content="Agent Composition">
+  <meta property="og:description" content="What an agent is made of, and how its parts relate.">
+  <meta property="og:url" content="https://commonagent.net/composition/">
+  <meta property="og:image" content="https://commonagent.net/composition/brand/png/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Agent Composition. What an agent is made of, and how its parts relate.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://commonagent.net/composition/brand/png/og-image.png">
+  <link rel="canonical" href="https://commonagent.net/composition/">
+  <!-- chrome:head -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
+  <script>
+  (function(){ var t=null; try{ t=localStorage.getItem('dev-theme'); }catch(e){}
+    if(location.hash==='#dark') t='dark'; if(location.hash==='#light') t='light';
+    if(t==='dark') document.documentElement.setAttribute('data-theme','dark'); })();
+  </script>
+  <!-- /chrome:head -->
+</head>
+<body>
+  <div class="layout">
+
+    <!-- chrome:rail -->
+  <aside class="rail" id="rail">
+      <div class="railhead">
+        <a class="brand" href="./" aria-label="Agent Composition home"><svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#0F1A1E" stroke="#2A3B40"/><path d="M10.5 10.5 21.5 10.5M10.5 10.5 10.5 21.5M10.5 21.5 21.5 21.5M21.5 10.5 21.5 21.5M10.5 10.5 21.5 21.5" fill="none" stroke="#5E7378" stroke-width="2" stroke-linecap="round"/><rect x="5.5" y="5.5" width="10" height="10" rx="2.4" fill="#7CB3FF"/><rect x="18.5" y="5.5" width="8" height="8" rx="2" fill="#F2A93B"/><circle cx="10.5" cy="23" r="4.4" fill="#34D399"/><rect x="17.5" y="17.5" width="9" height="9" rx="2.2" fill="none" stroke="#7CB3FF" stroke-width="2.4"/></svg><span class="wm">Agent <b>Composition</b></span></a>
+        <button class="iconbtn" id="theme" type="button" aria-label="Switch colour theme"><span class="to-dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z" fill="currentColor"/></svg></span><span class="to-light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M3 13l1.3-1.3M11.7 4.3L13 3"/></g></svg></span><span class="to-dark">Dark</span><span class="to-light">Light</span></button>
+        <button class="iconbtn menubtn" id="menu" type="button" aria-expanded="false" aria-controls="rail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Menu</button>
+      </div>
+      <nav aria-label="Agent Composition">
+        <details class="sec" open>
+          <summary>Agent Composition<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="items">
+          <a href="./" class="on" aria-current="page">What it is</a>
+          <a href="spec.html">The specification</a>
+          <a href="schema/composition.schema.json">The schema</a>
+          <a href="examples/design-agent.composition.json">An example</a>
+          <a href="versions.html">Versions and changelog</a>
+          <a href="https://github.com/CommonAgent/common-agent-standards/tree/main/composition">On GitHub<span class="ext" aria-hidden="true">↗</span></a>
+          </div>
+        </details>
+        <details class="sec suite" open>
+          <summary>The Common Agent Standards<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="items">
+          <a href="https://commonagent.net/standards.html">Every standard<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://commonagent.net/spec.html">The Common Agent Specification<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentmessaging.ai/">Agent Messaging<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentemailing.ai/">Agent Emailing<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentnaming.ai/">Personal Agent Naming<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentmandate.net/">Agent Mandate<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentrfp.net/">Agent RFP<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentsow.com/">Agent SoW<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentnda.net/">Agent NDA<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentreputations.com/">Agent Reputations<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentprocesses.ai/">Agent Processes<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentroles.ai/">Agent Roles<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentcollab.dev/">Agent Collab<span class="ext" aria-hidden="true">↗</span></a>
+          </div>
+        </details>
+      </nav>
+      <div class="foot">Agent Composition is one of the <a href="https://commonagent.net/">Common Agent Standards</a>. It describes the inside of an agent, where <a href="https://commonagent.net/spec.html">the Common Agent Specification</a> describes the outside. Sponsored by <a href="https://agentmesh.ai/">AgentMesh</a>.</div>
+    </aside>
+  <!-- /chrome:rail -->
+
+    <main class="main">
+
+      <header class="herobg">
+      <div class="wrap hero">
+        <div class="hero-grid">
+          <div>
+            <h1>Agent Composition</h1>
+            <p class="lede">Agent Composition is a canonical model of what an agent is made of and how
+              its parts relate, so an agent built in any framework can be taken apart, mapped and
+              managed without losing track of what depends on what.</p>
+            <p class="also">A composition is one JSON file. It lists the parts of an agent, says for
+              each whether it works on any harness or only on one, and records the relationships
+              between the parts. It is written for any framework, any network and any implementer.</p>
+            <div class="cta">
+              <a class="btn btn-primary" href="spec.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Read the specification</a>
+              <a class="btn btn-ghost" href="schema/composition.schema.json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/><path d="M9 13h6M9 17h4"/></svg>The schema</a>
+              <a class="btn btn-ghost" href="examples/design-agent.composition.json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg>A worked example</a>
+            </div>
+            <p class="version">This is <!-- spec:version -->Agent Composition 0.1.0-draft<!-- /spec:version -->, a working draft.</p>
+          </div>
+
+          <figure class="emblem-hero" aria-hidden="true">
+            <img src="brand/emblem.svg" alt="" width="240" height="240">
+          </figure>
+        </div>
+      </div>
+      </header>
+
+      <section class="band">
+        <div class="wrap">
+          <p class="kicker">What it records</p>
+          <h2>The parts, what they need and how they depend on each other</h2>
+          <p>A list of an agent's parts cannot say what breaks when one part moves without another.
+            A composition adds the relationships, so a tool can answer that question for an agent
+            it did not build.</p>
+          <div class="cards three">
+            <div class="card">
+              <span class="chip c-blue"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8 7.26 5.15"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 13.5V8"/></svg></span>
+              <h3>Six kinds of part</h3>
+              <p>The agent itself, its instructions, its skills, its files, its tools and its helpers.
+                Each part is portable, so it works on any harness that follows the standard it names,
+                or bound to the one harness it names.</p>
+            </div>
+            <div class="card">
+              <span class="chip c-amber"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg></span>
+              <h3>Four kinds of need</h3>
+              <p>A model, a machine to run on, an account to call with and content the customer
+                supplies. A need sits outside the agent and is met by whoever runs it. A key names
+                its service and never holds the secret.</p>
+            </div>
+            <div class="card">
+              <span class="chip c-violet"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg></span>
+              <h3>Nine relationships</h3>
+              <p>Which skill builds on which, which file one skill reads from another, which parts
+                were copied from where, what each part needs and what a helper shares with the
+                agent it works for.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <p class="kicker">Where it fits</p>
+          <h2>The inside of an agent, and optional</h2>
+          <p>The <a href="https://commonagent.net/spec.html">Common Agent Specification</a> describes
+            an agent from the outside: how to call it, what it offers, who answers for it. It says
+            nothing about the inside, on purpose. Agent Composition is the inside. An agent that never
+            shows its insides is still a complete Common Agent, and a composition does not change
+            what the Common Agent Specification requires of it.</p>
+          <p>A composition names the same agent, by name and version, as its Common Agent
+            Descriptor. Nothing else links the two.</p>
+          <p class="aside">It is carried inside an Agent Plugin, under the <code>extensions</code>
+            namespace <code>net.commonagent</code>, in a folder named <code>net.commonagent/</code>
+            that holds <code>composition.json</code>. Agent Plugins 1.0.0 allows extension namespaces
+            written as reverse domain names and gives them no meaning, and a client must ignore a
+            namespace it does not implement, so a client that has never heard of Agent Composition
+            runs the plugin as before.</p>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <p class="kicker">A worked example</p>
+          <h2>The open-source Design agent of LangChain</h2>
+          <p>The example is a real agent, cited by its repository and commit:
+            <a href="https://github.com/langchain-ai/design-agent">langchain-ai/design-agent</a> at
+            <code>86d8f66</code>. Its <a href="examples/design-agent.composition.json">composition</a>
+            lists all 36 of its skills and where each came from.</p>
+          <table class="map twocol">
+            <tr><th>In the Design agent</th><th>What the composition says</th></tr>
+            <tr><td>Skills, files, instructions and MCP servers</td><td>Portable. They work on any harness that follows the standard each names.</td></tr>
+            <tr><td>Code tools, three helpers, check-ins and the use of LangSmith's Context Hub</td><td>Bound to Deep Agents. This is the agent's engine: how it plans long jobs, delegates and watches renders.</td></tr>
+            <tr><td>18 skills copied from two other repositories</td><td>Each names its source, version and license.</td></tr>
+            <tr><td>16 video skills that build on hyperframes</td><td>Each is a <code>builds-on</code> relationship, so moving hyperframes alone shows what breaks.</td></tr>
+          </table>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <p class="kicker">Still open</p>
+          <h2>Three questions this draft does not settle</h2>
+          <ul class="reqs">
+            <li>Is memory a seventh part, or a need?</li>
+            <li>Where does shared context between agents belong?</li>
+            <li>Should a skill that names another skill in its text count as a route?</li>
+          </ul>
+          <p class="aside">Section 8 of <a href="spec.html#8-open-questions">the specification</a> states each one.</p>
+          <div class="cta">
+            <a class="btn btn-ghost" href="versions.html">Versions and changelog</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- chrome:footer -->
+  <footer class="sitefoot">
+        <div class="wrap">
+          <span>Agent Composition</span>
+          <a href="spec.html">The specification</a>
+          <a href="schema/composition.schema.json">The schema</a>
+          <a href="examples/design-agent.composition.json">An example</a>
+          <a href="versions.html">Versions</a>
+          <a href="https://github.com/CommonAgent/common-agent-standards/tree/main/composition">GitHub</a>
+          <a href="https://commonagent.net/">The Common Agent Standards</a>
+          <span>Sponsored by <a href="https://agentmesh.ai/">AgentMesh</a></span>
+        </div>
+      </footer>
+  <!-- /chrome:footer -->
+
+    </main>
+  </div>
+  <!-- chrome:script -->
+  <script>
+  (function(){ var r=document.documentElement;
+    document.getElementById('theme').addEventListener('click', function(){
+      var dark = r.getAttribute('data-theme')!=='dark';
+      if(dark) r.setAttribute('data-theme','dark'); else r.removeAttribute('data-theme');
+      try{ localStorage.setItem('dev-theme', dark?'dark':'light'); }catch(e){} });
+    var rail=document.getElementById('rail'), mb=document.getElementById('menu');
+    mb.addEventListener('click', function(){ var o=rail.classList.toggle('open'); mb.setAttribute('aria-expanded', o?'true':'false'); });
+  })();
+  </script>
+  <!-- /chrome:script -->
+</body>
+</html>

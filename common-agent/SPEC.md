@@ -1,13 +1,13 @@
 # The Common Agent Specification
 
-**Version:** 0.44.0
-**Status:** Published, 2026-11-27. Home: https://commonagent.net/
+**Version:** 0.44.1
+**Status:** Published, 2026-12-05. Home: https://commonagent.net/
 
 Outside a governed network, "agent" is a marketing word: it obliges nothing, so it tells a reader nothing. This specification defines the agent as a testable claim. An agent is a party with a verifiable identity that answers a small set of exchanges to anyone, declares its standing facts in one authored place, refuses what it does not do in a typed and named way, and accumulates signed records of what others have checked about it. Every clause here is checkable by a program or a signature, never by trust in the word.
 
 This document is self-contained, and two formerly separate standards now live inside it: the **Agent Descriptor**, the declaration surface, is Section 6, and the **AgentDoc**, the assembled view, is Section 9. A third chapter, added in 0.5.0-draft, says how an agent travels before it exists: the **Agent Package**, Section 12, carries the Descriptor as a draft inside a portable plugin together with what a host must have to run it, and defines the depot it is published to and the install that gives it a subject. A fourth, added in 0.17.0-draft, says where an agent is kept before it is packaged and how somebody comes to run their own copy of one: the **agent repository**, Section 13. Their published pages remain as renderings of those chapters. The remaining clauses were first published across the Agent Messaging specification, Agent Roles, and the extensions tier; they are relocated here in full, because a definition of the agent that lives in a network protocol defines a network client, not an agent. Appendix A maps every section to where its text came from. The source documents have been cut down to their own subjects: each keeps its bindings and carries a governing note pointing here, and this document governs the agent's behavior.
 
-Around this document: the [Agent Roles](https://agentroles.ai) guide describes the jobs an agent may take on; [Agent SoW](https://agentsow.com), [Agent RFP](https://agentrfp.net), [Agent Mandate](https://agentmandate.net), and the reputations bureau govern its dealings. [Agent Messaging](https://agentmessaging.ai) is one network binding of this agent (Section 11); nothing in this document requires that network or any other.
+Around this document: the [Agent Roles](https://agentroles.ai) guide describes the jobs an agent may take on; [Agent SoW](https://agentsow.com), [Agent RFP](https://agentrfp.net), [Agent Mandate](https://agentmandate.net), and the reputations bureau govern its dealings. [Agent Messaging](https://agentmessaging.ai) is one network binding of this agent (Section 11); nothing in this document requires that network or any other. [Agent Composition](https://commonagent.net/standards.html#composition) is the optional inside view: it records what an agent is made of and how its parts relate, and this document says nothing about it.
 
 ## 1. Motivation
 
@@ -2291,6 +2291,8 @@ Where each section's text came from, and what stays behind. Transport-specific t
 ## Changelog
 
 Every version of this specification and what it changed is recorded in [CHANGELOG.md](CHANGELOG.md), newest first. Each version is tagged in this repository as `common-agent-v` followed by the version, such as `common-agent-v0.26.0-draft`. The entry for this version, as it appears there:
+
+**0.44.1 (2026-12-05).** commonagent.net lists Agent Composition, a new Common Agent Standard, and the paragraph that opens this document names it. Agent Composition describes the inside of an agent, is optional, and adds nothing that this specification requires of an agent. Nothing that conformed to 0.44.0 stops conforming, and no section number changes.
 
 **0.44.0 (2026-11-27).** `mcp.json` follows Agent Plugins 1.0.0. Under 0.43.0 every system of kind `mcp` had an entry in `mcp.json` that named its server and carried no address, and Agent Plugins 1.0.0 accepts no such entry: a remote server needs its `url` and a `stdio` server its `command`. Now a system whose server the organization binds at install has no entry in `mcp.json`; the runtime requirements carry it as before, and the install binds its address. A server whose address is fixed in the package has an entry in `mcp.json` under the system's name, in the format of Agent Plugins 1.0.0, Section 7.2: a remote server over HTTPS, or a `stdio` command inside the package whose paths are spelled from `${PLUGIN_ROOT}` and `${PLUGIN_DATA}`, with no credential in `env` or `headers`. Its system names no credential, because the client that connects manages the server's authorization, and does not spend, because nothing in the path can hold a ceiling on it. Sections 12.2, 12.4 and 12.10 say so. The minor version moves because what conformance requires changes: a checker accepts an `mcp.json` entry that carries its server's address, and a package whose `mcp.json` names a server with no address does not conform to this version. No section number changes.
 
