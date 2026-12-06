@@ -2,7 +2,7 @@
 
 What an agent is made of, and how its parts relate
 
-**Version:** 0.2.1-draft
+**Version:** 0.2.2-draft
 **Status:** Working Draft
 **Date:** 2026-12-05
 
@@ -50,16 +50,16 @@ Six kinds of part make up an agent. Each one says whether it is **portable** (it
 | `instructions` | The prompt the agent works from. | instructions.md |
 | `skill` | An Agent Skills folder: SKILL.md and its files. | 36 skills, such as stills, launch-film, hyperframes |
 | `file` | A script, reference or asset. Usually inside a skill; sometimes stored apart. | 793 files in its skills, plus 6 fonts in skill-binaries/ |
-| `tool` | Something the agent calls: an MCP server, or a function in its own code. | MCP servers it is set up for (Notion, Linear, Figma, GitHub and others); its own code tools (upload_files, fetch_asset, image, voice, render status and trace tools) |
-| `helper` | A sub-agent it starts for a piece of the work. | worker (three effort levels), general-purpose, learning |
+| `tool` | Something the agent calls: an MCP server, or a function in its own code. | 12 MCP servers (Notion, Linear, Figma, GitHub and others), which its config lists as commented-out examples and does not set up; 34 code tools and services of its own (upload_files, fetch_asset, image, voice, render status and trace tools, a Slack channel, a schedule and the LangSmith service) |
+| `helper` | A sub-agent it starts for a piece of the work. | 6 helpers: worker, general-purpose, learning, and the worker again at three effort levels (low, xhigh, max) |
 
 Four kinds of **need** sit outside the agent. A part points at a need; the need is met by whoever runs the agent. A need says neither portable nor bound, because it is not built into the agent.
 
 | Need | What it is | In the Design agent |
 |---|---|---|
 | `model` | A model role, with what it must do (see images, use tools). | lead, helper, look, tool selector, learning |
-| `compute` | A machine the work runs on. | A sandbox with Chrome, ffmpeg, HyperFrames and fonts |
-| `key` | An account it calls with. Names the service, never holds the secret. | OpenAI or Gemini (images), ElevenLabs (voice and music), Groq (transcripts) |
+| `compute` | A machine the work runs on. | A sandbox with Chrome, ffmpeg, Node, Python, HyperFrames, D2, Playwright and fonts |
+| `key` | An account it calls with. Names the service, never holds the secret. | The keys its code reads: ElevenLabs, Google, HeyGen and LangSmith |
 | `material` | Content the customer supplies and the agent reads. | The brand pack and licensed fonts |
 
 ---
@@ -71,13 +71,13 @@ Relationships carry what a list of parts cannot: what breaks when you move one p
 | Relationship | From and to | In the Design agent |
 |---|---|---|
 | `follows` | agent to instructions | design-agent follows instructions.md |
-| `has` | agent to skill, tool, helper | design-agent has 36 skills, its tools and 3 helpers |
+| `has` | agent to skill, tool, helper | design-agent has 36 skills, 46 tools and 6 helpers |
 | `routes-to` | instructions or skill to skill | instructions route to media-production, which routes to 15 skills |
-| `reads` | skill to file of another skill | pr-to-video reads twelve files from four other skills, such as hyperframes' script-format.md |
-| `builds-on` | skill to skill | 16 skills build on hyperframes; 62 links between 34 pairs of skills in all, counted across every markdown file in the skills |
+| `reads` | skill to file of another skill | 86 in all. pr-to-video reads 17 files and folders in four other skills, such as hyperframes' script-format.md |
+| `builds-on` | skill to skill | 16 skills build on hyperframes; 37 pairs of skills in all |
 | `stores-apart` | skill to file outside it | hyperframes-creative stores 6 fonts in skill-binaries/ |
 | `copied-from` | skill to a source and version | 17 skills from heygen-com/hyperframes v0.8.169; 1 from langchain-ai/langsmith-skills |
-| `needs` | skill, tool or helper to need | image tools need an OpenAI or Gemini key; rendering skills need the sandbox |
+| `needs` | skill, tool or helper to need | 18 skills need the sandbox; list_traces and read_trace need the LangSmith key |
 | `shares` | helper to the agent's skills or tools | every helper reads the same /skills/ as the lead |
 
 ---
@@ -100,9 +100,13 @@ The worked example is a real, public, open-source agent: the Design agent of Lan
 | Count | What it counts |
 |---|---|
 | 36 | skills |
-| 62 | links between skills, in 34 pairs of skills, counted across every markdown file in the skills |
+| 86 | links between skills (reads), in 37 pairs of skills |
 | 18 | skills copied from elsewhere |
-| 3 | helpers |
+| 6 | helpers |
+
+Each distinct file or folder a skill references in another skill's folder, by a relative path in any of its markdown files, is one reads; each pair of skills with at least one reads is one builds-on.
+
+The composition in the example was written by an inspection of the repository. The `routes-to` relationships and the `material` need are added by hand, because an inspection cannot detect them.
 
 How its parts relate, drawn as one line for each relationship:
 
@@ -111,19 +115,19 @@ design-agent --follows--> instructions
 instructions --routes-to--> media-production
 media-production --routes-to--> 15 skills, among them stills, thumbnails, data-viz, storyboard, slideshow, launch-film and hyperframes
 16 video skills --builds-on--> hyperframes
-pr-to-video --reads--> 12 files of 4 other skills, among them hyperframes-creative
+pr-to-video --reads--> 17 files and folders of 4 other skills, among them hyperframes-creative
 hyperframes-creative --stores-apart--> 6 fonts
 hyperframes --copied-from--> heygen-com/hyperframes v0.8.169
-design-agent --has--> worker, general-purpose, learning
-worker, general-purpose, learning --shares--> the agent's skills
-16 video skills --needs--> sandbox
-design-agent --has--> code tools
-code tools --needs--> OpenAI, ElevenLabs and Groq keys
+design-agent --has--> worker, general-purpose, learning and worker at three effort levels
+6 helpers --shares--> the agent's skills
+18 skills --needs--> sandbox
+design-agent --has--> 12 MCP servers (examples in config, not set up) and 34 code tools
+list_traces, read_trace --needs--> LangSmith key
 ```
 
 ### 5.1. What is bound
 
-Mapped honestly, the Design agent splits in two. Its skills, files, instructions and MCP servers are **portable**. Its code tools, its three helpers, its check-ins and its use of LangSmith's Context Hub are **bound to Deep Agents**. The bound half is its engine: how it plans long jobs, delegates to helpers and watches renders.
+Mapped honestly, the Design agent splits in two. Its skills, files, instructions and MCP servers are **portable**. Its code tools, its six helpers, its memory, its Slack channel and its schedule are **bound to Deep Agents**, and its LangSmith service is bound to LangSmith. The bound half is its engine: how it plans long jobs, delegates to helpers and watches renders.
 
 ---
 
@@ -131,7 +135,7 @@ Mapped honestly, the Design agent splits in two. Its skills, files, instructions
 
 ### 6.1. The file
 
-A composition is one JSON file, `composition.json`. It has an `agent` member that names the agent, a `parts` array and a `relationships` array. Each member is defined by the JSON Schema in [schema/composition.schema.json](schema/composition.schema.json), version 0.2.1-draft, written for JSON Schema 2020-12.
+A composition is one JSON file, `composition.json`. It has an `agent` member that names the agent, a `parts` array and a `relationships` array. Each member is defined by the JSON Schema in [schema/composition.schema.json](schema/composition.schema.json), version 0.2.2-draft, written for JSON Schema 2020-12.
 
 An excerpt of the Design agent's:
 
@@ -142,17 +146,17 @@ An excerpt of the Design agent's:
     { "id": "instructions", "kind": "instructions", "path": "instructions.md", "portable": true },
     { "id": "hyperframes", "kind": "skill", "path": "skills/hyperframes", "portable": true },
     { "id": "pr-to-video", "kind": "skill", "path": "skills/pr-to-video", "portable": true },
-    { "id": "fonts", "kind": "file", "path": "skill-binaries/hyperframes-creative/", "portable": true },
-    { "id": "worker", "kind": "helper", "bound": "deepagents", "native": "SubAgent (async)" },
+    { "id": "file.skill-binaries-hyperframes-creative-frame-presets-code-editorial-fonts-Inter-400.woff2", "kind": "file", "path": "skill-binaries/hyperframes-creative/frame-presets/code-editorial/fonts/Inter-400.woff2", "size": 23664, "portable": true },
+    { "id": "worker", "kind": "helper", "bound": "deepagents", "native": "SubAgent" },
     { "id": "upload_files", "kind": "tool", "bound": "deepagents", "native": "code tool" },
-    { "id": "sandbox", "kind": "compute", "needs": ["chrome", "ffmpeg", "hyperframes"] },
-    { "id": "images-key", "kind": "key", "service": "OpenAI or Gemini", "for": "image generation" }
+    { "id": "sandbox", "kind": "compute", "needs": ["chrome", "ffmpeg", "node", "python", "hyperframes", "d2", "playwright", "fonts"] },
+    { "id": "elevenlabs-key", "kind": "key", "service": "ElevenLabs" }
   ],
   "relationships": [
     { "from": "instructions", "rel": "routes-to", "to": "media-production" },
     { "from": "pr-to-video", "rel": "builds-on", "to": "hyperframes" },
     { "from": "pr-to-video", "rel": "reads", "to": "hyperframes", "file": "references/script-format.md" },
-    { "from": "hyperframes-creative", "rel": "stores-apart", "to": "fonts" },
+    { "from": "hyperframes-creative", "rel": "stores-apart", "to": "file.skill-binaries-hyperframes-creative-frame-presets-code-editorial-fonts-Inter-400.woff2" },
     { "from": "hyperframes", "rel": "copied-from", "source": "heygen-com/hyperframes", "version": "v0.8.169", "license": "Apache-2.0" },
     { "from": "worker", "rel": "shares", "to": "skills" }
   ]
@@ -538,6 +542,8 @@ An excerpt of the composition:
 ---
 
 ## Change history
+
+**0.2.2-draft, 2026-12-05.** The worked example is now the full composition written by an inspection of the repository, with routes-to and material added by hand; counts corrected; how links are counted is defined. No rule, part, relationship or member of the format changes.
 
 **0.2.1-draft, 2026-12-05.** Added a readable page for the worked example, built from the example's JSON file, which does not change. No rule, part, relationship or member of the format changes.
 

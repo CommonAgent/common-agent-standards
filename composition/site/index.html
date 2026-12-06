@@ -95,7 +95,7 @@
               <a class="btn btn-ghost" href="schema/composition.schema.json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/><path d="M9 13h6M9 17h4"/></svg>The schema</a>
               <a class="btn btn-ghost" href="examples/design-agent.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg>A worked example</a>
             </div>
-            <p class="version">This is <!-- spec:version -->Agent Composition 0.2.1-draft<!-- /spec:version -->, a working draft.</p>
+            <p class="version">This is <!-- spec:version -->Agent Composition 0.2.2-draft<!-- /spec:version -->, a working draft.</p>
           </div>
 
           <figure class="emblem-hero" aria-hidden="true">
@@ -164,13 +164,13 @@
           <h2>The open-source Design agent of LangChain</h2>
           <p>The example is a real agent, cited by its repository and commit:
             <a href="https://github.com/langchain-ai/design-agent">langchain-ai/design-agent</a> at
-            <code>86d8f66</code>. Its composition lists all 36 of its skills and where each came from.
+            <code>86d8f66</code>. Its composition lists all 36 of its skills, their 799 files and where each skill came from.
             <a href="examples/design-agent.html">Read the example</a> or
             <a href="examples/design-agent.composition.json">view it as JSON</a>.</p>
           <table class="map prose">
             <tr><th>In the Design agent</th><th>What the composition says</th></tr>
             <tr><td>Skills, files, instructions and MCP servers</td><td>Portable. They work on any harness that follows the standard each names.</td></tr>
-            <tr><td>Code tools, three helpers, check-ins and the use of LangSmith's Context Hub</td><td>Bound to Deep Agents. This is the agent's engine: how it plans long jobs, delegates and watches renders.</td></tr>
+            <tr><td>Code tools, six helpers, memory, a Slack channel and a schedule</td><td>Bound to Deep Agents. This is the agent's engine: how it plans long jobs, delegates and watches renders.</td></tr>
             <tr><td>18 skills copied from two other repositories</td><td>Each names its source, version and license.</td></tr>
             <tr><td>16 video skills that build on hyperframes</td><td>Each is a <code>builds-on</code> relationship, so moving hyperframes alone shows what breaks.</td></tr>
           </table>

@@ -4,6 +4,10 @@ Versions of Agent Composition tagged in this repository, newest first. A version
 tagged as `composition-v` followed by the version, and the text in this folder at
 that tag is the text of that version.
 
+## 0.2.2-draft (2026-12-05)
+
+The worked example is now the full composition written by an inspection of the repository (Inspect 0.8.0, at commit 86d8f66 of the Design agent), with routes-to and material added by hand; counts corrected; how links are counted is defined. The example lists 36 skills, 799 files, 86 reads across 37 pairs of skills, 46 tools and 6 helpers, and the specification and the home page carry the same counts. The readable page groups the skills into families and the files of each skill by folder. No rule, part, relationship or member of the format changes, and the schema changes only in its version.
+
 ## 0.2.1-draft (2026-12-05)
 
 Added a readable page for the worked example, at `examples/design-agent.html`. It is built from `examples/design-agent.composition.json`, which is unchanged, and is linked from the specification and the home page. No rule, part, relationship or member of the format changes, and the schema changes only in its version.

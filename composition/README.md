@@ -16,7 +16,7 @@ that holds `composition.json`.
 
 ## What is here
 
-- [SPEC.md](SPEC.md): the specification, version 0.2.1-draft, status Working Draft.
+- [SPEC.md](SPEC.md): the specification, version 0.2.2-draft, status Working Draft.
 - [schema/composition.schema.json](schema/composition.schema.json): the JSON Schema of `composition.json`.
 - [examples/design-agent.composition.json](examples/design-agent.composition.json): the composition of the open-source Design agent of LangChain, at commit 86d8f66.
 - [CHANGELOG.md](CHANGELOG.md): the versions tagged in this repository.
@@ -25,7 +25,7 @@ that holds `composition.json`.
 ## Versions
 
 Each version is tagged as `composition-v` followed by the version, such as
-`composition-v0.2.1-draft`, and has a release on GitHub. The site of the
+`composition-v0.2.2-draft`, and has a release on GitHub. The site of the
 standard is <https://commonagent.net/composition/>.
 
 ## Licence
