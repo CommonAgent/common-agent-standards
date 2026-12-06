@@ -95,7 +95,7 @@ Relationships carry what a list of parts cannot: what breaks when you move one p
 
 ## 5. The Design agent, composed
 
-The worked example is a real, public, open-source agent: the Design agent of LangChain, at [langchain-ai/design-agent](https://github.com/langchain-ai/design-agent), commit `86d8f66`. Its composition is in [examples/design-agent.composition.json](examples/design-agent.composition.json), and [a readable page](https://commonagent.net/composition/examples/design-agent.html) sets the same composition out to read.
+The worked example is a real, public, open-source agent: the Design agent of LangChain, at [langchain-ai/design-agent](https://github.com/langchain-ai/design-agent), commit `86d8f66`. Its composition is in [examples/design-agent.composition.json](examples/design-agent.composition.json).
 
 | Count | What it counts |
 |---|---|

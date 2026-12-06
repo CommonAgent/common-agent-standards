@@ -179,7 +179,10 @@ const chip = (k, v) => `<span>${k} <b>${esc(v)}</b></span>`;
   const toc = anchored.toc;
   // A relative link out of the folder (the Common Agent Specification) goes to its page on the suite's home;
   // links to schema/ and examples/ stay relative, because those folders are copied into the site below.
-  const html = anchored.html.replace(/href="\.\.\/common-agent\/SPEC\.md"/g, 'href="https://commonagent.net/spec.html"');
+  // The readable page of the worked example is generated below, so the link to it is added here and not in SPEC.md, where the link checker would look for the file.
+  const EX = `Its composition is in <a href="examples/design-agent.composition.json">examples/design-agent.composition.json</a>`;
+  if (!anchored.html.includes(EX)) throw new Error("SPEC.md section 5 no longer names the example file as expected");
+  const html = anchored.html.replace(EX, () => `${EX}, and <a href="examples/design-agent.html">a readable page</a> sets the same composition out to read`).replace(/href="\.\.\/common-agent\/SPEC\.md"/g, 'href="https://commonagent.net/spec.html"');
   if (/href="\.\.\//.test(html)) throw new Error("SPEC.md links to a file outside composition/ that the site does not carry");
   write("spec.html", page({
     file: "spec.html", active: "spec",
