@@ -4,6 +4,10 @@ Versions of Agent Composition tagged in this repository, newest first. A version
 tagged as `composition-v` followed by the version, and the text in this folder at
 that tag is the text of that version.
 
+## 0.2.0-draft (2026-12-05)
+
+Added informative mappings for Agent Plugins, Claude Code plugins and CrewAI, as Appendices B, C and D of the specification. Each maps the framework's parts into the model and says which of its parts are portable and which are bound, and each is grounded in one real public example read at a named commit: the Sanity plugin (sanity-io/agent-toolkit, c4ab758) for Agent Plugins 1.0.0, hookify (anthropics/claude-plugins-official, 6690391) for Claude Code plugins, and the recruitment crew (crewAIInc/crewAI-examples, da94a91) for CrewAI. Appendix B says which parts of a composition an Agent Plugin cannot hold and so ride in the `net.commonagent` extension. Two open questions are added: events and dependencies, which Claude Code hooks and plugin dependencies raise, and work order, which CrewAI tasks, processes and flows raise. CrewAI's memory and knowledge are recorded as bound parts and point at the open questions on memory and shared context, which stay open. No rule, part, relationship or member of the format changes, and the schema changes only in its version.
+
 ## 0.1.1-draft (2026-12-05)
 
 Corrected the worked example's counts, counted one consistent way across the specification, the home page and the example. Agent Composition 0.1.0-draft gave 10 routes from media-production, seven files read by pr-to-video and 37 links between skills. At commit 86d8f66 of the Design agent, media-production routes to 15 skills, pr-to-video reads twelve files from four other skills, and the skills have 62 links between 34 pairs of skills, counted across every markdown file in the skills. The 16 skills that build on hyperframes were checked by the same method and stand. The example gains the 15 routes and the twelve files. No rule, relationship or member of the format changes.
