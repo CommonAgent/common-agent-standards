@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://commonagent.net/composition/schema/composition.schema.json",
-  "title": "Agent Composition 0.2.0-draft: composition.json",
-  "description": "What an agent is made of and how its parts relate. Section 6 of the Agent Composition specification, version 0.2.0-draft.",
+  "title": "Agent Composition 0.2.1-draft: composition.json",
+  "description": "What an agent is made of and how its parts relate. Section 6 of the Agent Composition specification, version 0.2.1-draft.",
   "type": "object",
   "required": ["agent", "parts", "relationships"],
   "additionalProperties": false,

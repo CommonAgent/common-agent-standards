@@ -2,7 +2,7 @@
 
 What an agent is made of, and how its parts relate
 
-**Version:** 0.2.0-draft
+**Version:** 0.2.1-draft
 **Status:** Working Draft
 **Date:** 2026-12-05
 
@@ -131,7 +131,7 @@ Mapped honestly, the Design agent splits in two. Its skills, files, instructions
 
 ### 6.1. The file
 
-A composition is one JSON file, `composition.json`. It has an `agent` member that names the agent, a `parts` array and a `relationships` array. Each member is defined by the JSON Schema in [schema/composition.schema.json](schema/composition.schema.json), version 0.2.0-draft, written for JSON Schema 2020-12.
+A composition is one JSON file, `composition.json`. It has an `agent` member that names the agent, a `parts` array and a `relationships` array. Each member is defined by the JSON Schema in [schema/composition.schema.json](schema/composition.schema.json), version 0.2.1-draft, written for JSON Schema 2020-12.
 
 An excerpt of the Design agent's:
 
@@ -538,6 +538,8 @@ An excerpt of the composition:
 ---
 
 ## Change history
+
+**0.2.1-draft, 2026-12-05.** Added a readable page for the worked example, built from the example's JSON file, which does not change. No rule, part, relationship or member of the format changes.
 
 **0.2.0-draft, 2026-12-05.** Added informative mappings for Agent Plugins, Claude Code plugins and CrewAI, as Appendices B, C and D, each grounded in one real public example. Two open questions are added: events and dependencies, and work order. No rule, part, relationship or member of the format changes.
 

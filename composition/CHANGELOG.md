@@ -4,6 +4,10 @@ Versions of Agent Composition tagged in this repository, newest first. A version
 tagged as `composition-v` followed by the version, and the text in this folder at
 that tag is the text of that version.
 
+## 0.2.1-draft (2026-12-05)
+
+Added a readable page for the worked example, at `examples/design-agent.html`. It is built from `examples/design-agent.composition.json`, which is unchanged, and is linked from the specification and the home page. No rule, part, relationship or member of the format changes, and the schema changes only in its version.
+
 ## 0.2.0-draft (2026-12-05)
 
 Added informative mappings for Agent Plugins, Claude Code plugins and CrewAI, as Appendices B, C and D of the specification. Each maps the framework's parts into the model and says which of its parts are portable and which are bound, and each is grounded in one real public example read at a named commit: the Sanity plugin (sanity-io/agent-toolkit, c4ab758) for Agent Plugins 1.0.0, hookify (anthropics/claude-plugins-official, 6690391) for Claude Code plugins, and the recruitment crew (crewAIInc/crewAI-examples, da94a91) for CrewAI. Appendix B says which parts of a composition an Agent Plugin cannot hold and so ride in the `net.commonagent` extension. Two open questions are added: events and dependencies, which Claude Code hooks and plugin dependencies raise, and work order, which CrewAI tasks, processes and flows raise. CrewAI's memory and knowledge are recorded as bound parts and point at the open questions on memory and shared context, which stay open. No rule, part, relationship or member of the format changes, and the schema changes only in its version.

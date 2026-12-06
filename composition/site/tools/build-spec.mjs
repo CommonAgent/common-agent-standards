@@ -23,6 +23,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
+import { renderExample, EXAMPLE_STYLE } from "./build-example.mjs";
 import { SITE, SUITE_REPO, REPO_URL, ENTRY, headLinks, social, rail, footer, tailScript } from "./chrome.mjs";
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -114,24 +115,28 @@ const PAGE_STYLE = `<style>
     }
   </style>`;
 
-function page({ file, active, title, description, eyebrow, h1, sub = "", metas = "", canon = "", toc = [], body }) {
+// A page in a folder below the site's root (examples/) reaches the shared files one level up.
+const up = (html) => html.replace(/(\s(?:href|src)=")(?!https?:|#|\/|mailto:)([^"]*)"/g, (m, a, v) => `${a}../${v === "./" ? "" : v}"`);
+
+function page({ file, active, title, description, eyebrow, h1, sub = "", metas = "", canon = "", toc = [], body, actions = "", style = "", depth = 0 }) {
+  const U = depth ? up : (x) => x;
   const tocHtml = toc.length > 2 ? `<nav class="toc" aria-label="Sections">\n            ${toc.map((t) => `<a href="#${t.slug}">${t.text}</a>`).join("\n            ")}\n        </nav>` : "";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <script async src="ga.js"></script>
+  ${U('<script async src="ga.js"></script>')}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   ${social({ path: file, title, description })}
-  ${headLinks}
-  ${PAGE_STYLE}
+  ${U(headLinks)}
+  ${PAGE_STYLE}${style}
 </head>
 <body>
   <div class="layout">
 
-    ${rail(active)}
+    ${U(rail(active))}
 
     <main class="main">
 
@@ -141,6 +146,7 @@ function page({ file, active, title, description, eyebrow, h1, sub = "", metas =
         ${sub ? `<p class="sub">${esc(sub)}</p>` : ""}
         ${metas}
         ${canon ? `<p class="canon">${canon}</p>` : ""}
+        ${actions ? `<div class="ex-actions">${actions}</div>` : ""}
         ${tocHtml}
       </div>
 
@@ -148,7 +154,7 @@ function page({ file, active, title, description, eyebrow, h1, sub = "", metas =
 ${body}
       </div>
 
-      ${footer}
+      ${U(footer)}
 
     </main>
   </div>
@@ -173,7 +179,10 @@ const chip = (k, v) => `<span>${k} <b>${esc(v)}</b></span>`;
   const toc = anchored.toc;
   // A relative link out of the folder (the Common Agent Specification) goes to its page on the suite's home;
   // links to schema/ and examples/ stay relative, because those folders are copied into the site below.
-  const html = anchored.html.replace(/href="\.\.\/common-agent\/SPEC\.md"/g, 'href="https://commonagent.net/spec.html"');
+  // The readable page of the worked example is generated below, so the link to it is added here and not in SPEC.md, where the link checker would look for the file.
+  const EX = `Its composition is in <a href="examples/design-agent.composition.json">examples/design-agent.composition.json</a>`;
+  if (!anchored.html.includes(EX)) throw new Error("SPEC.md section 5 no longer names the example file as expected");
+  const html = anchored.html.replace(EX, () => `${EX}, and <a href="examples/design-agent.html">a readable page</a> sets the same composition out to read`).replace(/href="\.\.\/common-agent\/SPEC\.md"/g, 'href="https://commonagent.net/spec.html"');
   if (/href="\.\.\//.test(html)) throw new Error("SPEC.md links to a file outside composition/ that the site does not carry");
   write("spec.html", page({
     file: "spec.html", active: "spec",
@@ -222,6 +231,25 @@ ${entries}`;
     eyebrow: "Versions", h1: "Versions and changelog",
     canon: stamp("CHANGELOG.md"),
     body,
+  }));
+}
+
+// ── the readable page of the worked example ─────────────────────────────────
+// examples/design-agent.html presents examples/design-agent.composition.json for
+// a person to read. It is built from that file on every run, and the JSON itself
+// is copied to the site below, byte for byte.
+{
+  mkdirSync(resolve(OUT, "examples"), { recursive: true });
+  const ex = renderExample(JSON.parse(read("examples/design-agent.composition.json")), esc);
+  write("examples/design-agent.html", page({
+    file: "examples/design-agent.html", active: "example", depth: 1, style: EXAMPLE_STYLE,
+    title: `${ex.name}: a worked example of Agent Composition`,
+    description: `The composition of ${ex.name} set out to read: its parts, how they relate and where its skills were copied from.`,
+    eyebrow: "A worked example", h1: ex.name,
+    metas: ex.metas,
+    canon: `${esc(ex.note)}`,
+    toc: ex.toc, body: ex.body,
+    actions: `<a class="btn btn-ghost" href="design-agent.composition.json">View as JSON</a><a class="btn btn-ghost" href="../spec.html#5-the-design-agent-composed">The specification, section 5</a>`,
   }));
 }
 
