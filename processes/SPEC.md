@@ -1,8 +1,10 @@
 # Agent Processes Specification
 
-**Version:** 0.11.3
+**Version:** 0.11.4
 **Status:** Published
-**Date:** 2026-11-28
+**Date:** 2026-12-11
+
+**0.11.4.** While a phase waits on a person's approval, the person may send the agent that holds it a change, a question or an answer, and the agent may return revised output (Section 7.3). It is work inside the open phase, not a deviation. A phase may end with `revisions: <n>`, the most rounds one run may take there. Optional, and no document in the corpus fails anything new.
 
 **This revision.** An adopted process is an agent (Section 15.7). It
 presents the interface the Common Agent Specification defines: its
@@ -1829,6 +1831,17 @@ thing it received was approved and by whom.
 The difference from `assisted` is who acts. Under `assisted` the person
 does the thing. Under `supervised` the agent does the thing and the
 person says yes first.
+
+While a phase waits on a person's approval, the person MAY send the agent that holds it a change request, a question or an answer, and the agent MAY return revised output. This is work inside the open phase, not a deviation. The phase stays open, nothing leaves the phase boundary, and the approval is the named person's word on the output as last revised. A runtime MUST record each round with who asked, when and what was returned. A document MAY end a phase with `revisions: <n>`, the most rounds one run may take at that phase; where it states none, a runtime MAY set a limit and MUST say so in the run record.
+
+```
+  write-the-page      - writes the page for the request
+                        owner: <your page writer role>
+                        after: trigger
+                        automation: supervised     revisions: 3
+```
+
+Three things follow from "the approval is the named person's word on the output as last revised". A yes given to an earlier version does not carry over to a later one, so a yes that arrives while a change is out is not an approval. A change at an `assisted` phase is a change to the agent's draft, because the person still does the thing; at `manual` there is no agent, so there is nothing to change. And the rounds do not change the level, move the run to another phase, or use a deviation's `limit:` (Section 6.7.1): a way back is a different act, taken from the phase, and a change is not one.
 
 ### 7.4 `autonomous`
 

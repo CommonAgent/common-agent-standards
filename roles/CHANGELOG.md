@@ -4,6 +4,13 @@ Versions of Agent Roles tagged in this repository, newest first. A version is
 tagged as `roles-v` followed by the version, and the text in this folder at
 that tag is the text of that version. Its history comes from the repository of agentroles.ai.
 
+## v1.14 (2026-12-11)
+
+The process runner's contract (§28.2, rule 4) says the person a gate waits
+on may ask the phase's holder to revise its output before they answer. The
+runner records each round and the gate stays open until that person's word.
+This follows Agent Processes 0.11.4 (§7.3). No role changes.
+
 ## v1.13 (2026-12-05)
 
 The admission checker (§42) is renamed the admission controller. The role
