@@ -4,6 +4,19 @@ Versions of Agent Processes tagged in this repository, newest first. A version i
 tagged as `processes-v` followed by the version, and the text in this folder at
 that tag is the text of that version. Its history comes from jeffrschneider/agentprocesses.
 
+## 0.11.4 (2026-12-11)
+
+- §7.3 A person a phase waits on may send the agent that holds it a
+  change request, a question or an answer, and the agent may return
+  revised output. It is work inside the open phase and not a deviation:
+  the phase stays open, nothing is handed on, the approval is the named
+  person's word on the output as last revised, and a runtime records each
+  round with who asked, when and what was returned.
+- A phase may end with `revisions: <n>`, the most rounds one run may take
+  at that phase. Where a document states none, a runtime may set a limit
+  and says so in the run record. The line is optional, so a document valid
+  under 0.11.3 is valid under this version.
+
 ## 0.11.3 (2026-12-05)
 
 - The admission checker is now the admission controller, as Agent Roles

@@ -1,8 +1,8 @@
 # Agent Roles: working descriptions
 
-**Version:** v1.13
+**Version:** v1.14
 **Status:** Guide
-**Date:** 2026-11-28
+**Date:** 2026-12-11
 
 > Agent Roles is a guide. It holds working descriptions of jobs that recur wherever agents work, and of the exchanges underneath them. Each description says what a holder does, what it needs and what it refuses. The descriptions are semi-formal, and they will change as we learn. Where the text says MUST, SHOULD or MAY, read it as a plain description of what a holder does. The site at https://agentroles.ai shows each role and interface on a page of its own.
 
@@ -2119,7 +2119,7 @@ grant the role.
 1. **A document with no owner runs nowhere.** A document with no owner or no effective date is a reference process, and the runner MUST refuse to start a run from it. The same for a document with an automation level still blank: choosing one is the owner's amendment, not the runner's decision.
 2. **No level is ever raised.** The runner MUST NOT raise a phase to a higher level of automation than the document states, on any flag, override or timeout. A gate approved the same way forty times is still a gate.
 3. **Order comes from the document, not the list.** A phase starts only when every phase its document names before it has closed and every handoff into it exists. The runner MUST NOT infer the order of phases from the order they are listed in.
-4. **A gate is a named person's word.** A phase a person must do completes only with the answer of the person the roster names for that phase, or of the owner the document names where the roster names nobody, recorded with their name and the time. A posted message, an expiry, or silence is not an approval. A deviation is taken by the owner, or by the person who holds the phase it leaves while that phase waits on them; the runner records who took it, holds it to its `limit:`, tells the owner when somebody else took it, and refuses it from anybody else. The answer to a holder's question comes from the owner the document names and from nobody else.
+4. **A gate is a named person's word.** A phase a person must do completes only with the answer of the person the roster names for that phase, or of the owner the document names where the roster names nobody, recorded with their name and the time. A posted message, an expiry, or silence is not an approval. A deviation is taken by the owner, or by the person who holds the phase it leaves while that phase waits on them; the runner records who took it, holds it to its `limit:`, tells the owner when somebody else took it, and refuses it from anybody else. The answer to a holder's question comes from the owner the document names and from nobody else. The person a gate waits on MAY ask the phase's holder to revise its output before they answer; the runner records each round and the gate stays open until that person's word.
 5. **A holder's question is answered from the document or by the owner.** The runner MUST NOT answer a holder's question from its own opinion or with a fact the document does not carry. It quotes the line that settles the question, or relays the question to the owner, and a holder is never left waiting without a word.
 6. **It commits no money beyond the instruction.** Without a budget line the runner commissions only free or already agreed work and says so in every work message. A price that arrives is put to the owner and never accepted by the runner.
 7. **Terms flow down.** A message to a holder carries what is wanted, what counts as done, the files it needs, and every constraint from the document. A holder that never saw a constraint cannot be held to it.
