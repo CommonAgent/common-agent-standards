@@ -1,10 +1,27 @@
 # Agent Processes Specification
 
-**Version:** 0.11.3
-**Status:** Published
-**Date:** 2026-11-28
+**Version:** 0.12.0-draft
+**Status:** Working Draft
+**Date:** 2026-12-12
 
-**This revision.** An adopted process is an agent (Section 15.7). It
+**This revision.** A trigger says how its runs begin, as a list of
+starts, each of one kind (Section 5.5). A run starts **on request**,
+when a person asks for one; **on a schedule**, when a cadence the
+document states comes round; or **on an event**, when the record a
+`watch:` line names changes. A process may have several, and starting
+on request is the default, so every process can be started by a person
+unless its document says `start: not on request` and why. A schedule
+is written in the person's own words and, beside them, as an RFC 5545
+recurrence rule with a time zone and the name of the working-day
+calendar it counts by (Section 5.6). In a reference process the
+schedule a start states is the default an adopter starts from, and the
+time zone and the calendar are blanks; the adopted document says the
+organization's own. `concurrency:` covers every start together, and a
+run's record names the start that began it (Section 13.2). A trigger
+written before this revision reads as one start, so no document in the
+corpus fails anything new.
+
+**0.11.0.** An adopted process is an agent (Section 15.7). It
 presents the interface the Common Agent Specification defines: its
 Descriptor is generated from the document, and the runtime that runs
 the document is its harness. Section 15.7 says which part of the
@@ -266,6 +283,7 @@ A process document is plain text. Its parts appear in this order:
     from: <reference process> v<n>
     owner: <who>                          effective: <date>
     trigger: <what starts a run>
+             start: <kind> - <one way a run starts>
              carries: <name> - <what it is>, <required or optional>
     concurrency: <what may overlap>
     goal: <what is true when a run closes>
@@ -684,6 +702,14 @@ event. A trigger that names an intention rather than an event ("when we
 decide to refresh the messaging") is not conformant, because nothing can
 be watched for it and no run record can point at the thing that fired.
 
+A trigger is also a list of starts, the ways a run of this process
+begins: a person asks for one, a cadence comes round, or a watched
+record changes. Section 5.5 says how each is written and what kind it
+is, and Section 5.6 how a schedule is written. A document that writes
+no `start:` lines has one start, read from its sentence and its
+`watch:` lines as Section 5.5 says, and the rest of this section
+describes that form.
+
 A trigger MAY name more than one event, and the corpus names them in
 both of the two ways there are. Some triggers name alternatives, and any
 one of them starts a run:
@@ -749,16 +775,22 @@ is a different thing from a decision the reference declined to make.
 A trigger that fires on a clock has no record and no change. Section 5
 names one, "the first Monday of the month arrives", and the corpus
 writes several, including "the clock - a cycle opens every `<period>`"
-and "the review cadence comes round every `<cadence>`". The structured
-form of a clock trigger is written as an `every=` value in the `watch:`
-line, taking the same kind of cadence a run-scoped `every:` line takes,
-and it carries no `record=` and no `system=`:
+and "the review cadence comes round every `<cadence>`". Documents
+written before 0.12.0-draft give a clock trigger a structured form as
+an `every=` value in the `watch:` line, taking the same kind of cadence
+a run-scoped `every:` line takes, with no `record=` and no `system=`:
 
 ```
 trigger: the clock - a cycle opens every <period>, and no one has to
          ask for it
          watch: every=<period>
 ```
+
+That form stays readable, as a start on a schedule whose cadence is
+given in words only (Section 5.5). A new document, and a new version of
+an existing one, SHOULD write a clock as a schedule start (Section 5.6)
+instead, because `every=<period>` says how often and not when, and a
+runtime cannot start a run from it without a person deciding the day.
 
 A document MAY carry more than one `watch:` line where the trigger names
 more than one event, one line per event, joined by `and` where the
@@ -815,6 +847,14 @@ a system, a budget or a customer are two agents able to do
 contradictory things to the same thing, and the reader needs to know
 which case they are in.
 
+A document has one `concurrency:` line however many starts its trigger
+lists (Section 5.5), and the line covers every start together. A run
+begun on request and a run begun by the schedule are runs of the same
+process, and "one run at a time" means one, whichever start began each
+of them. A document that means a start to be treated differently says
+so in the line's own words, such as "a scheduled run joins a run a
+person started that is still in flight".
+
 ### 5.3 The trigger fires while a run is in flight
 
 This is the case `concurrency:` exists to answer, and the one an
@@ -835,6 +875,11 @@ event happened, the work never started, and no record exists that says
 so. This is why `concurrency:` is required rather than recommended.
 A document that does not answer the question forces the runtime to
 guess, and the guess is invisible.
+
+The trigger fires whenever any of its starts does: a person asking, an
+occurrence of a schedule, or a watched record changing. A runtime
+resolves each firing the same way, whichever start it came from, and
+records which start fired with what it did.
 
 ### 5.4 `carries:` what a run is handed
 
@@ -874,6 +919,338 @@ draws a form can describe it with an extension (Section 20).
 A clock trigger usually carries nothing, and a document without
 `carries:` lines is complete. The sentence remains the trigger, and the
 items say only what arrives with it.
+
+The items belong to the trigger, not to one start, and every start
+hands a run the same items. Who supplies them depends on the start: on
+request, the person who asks hands them over; on an event, they come
+from the record that changed; on a schedule, nobody is there to hand
+anything, so a schedule start fits a trigger whose items are all
+`optional`, or whose required items the document says how to find. A
+scheduled run that would start without a `required` item is refused
+and recorded like any other (Section 5.3), and the refusal names the
+occurrence.
+
+### 5.5 The starts
+
+A run begins in one of three ways, and each way is a **start**:
+
+- **On request.** A person asks for a run, whenever they need one, or
+  an agent asks on someone's behalf, as another agent starts any
+  agent's offering (Section 15.7).
+- **On a schedule.** A cadence the document states comes round, such
+  as the first working day of each month (Section 5.6).
+- **On an event.** A record changes in a system: the record a `watch:`
+  line names (Section 5.1), such as a competitor's move being reported
+  or a refund request arriving.
+
+A start is written as an indented `start:` line under the trigger
+sentence, naming its kind and then, after a dash, the start in plain
+words. A `watch:` line belongs to the event start above it, and the
+lines Section 5.6 defines belong to the schedule start above it:
+
+```
+trigger: a competitor moves, the quarter opens, or somebody asks
+         start: on an event - a competitor move is reported by
+                <your competitive watch (system)>
+                watch: record=<the competitor move (run)>
+                       system=<your competitive watch (system)>
+                       change=<a move is reported against a
+                       competitor>
+         start: on a schedule - the first working day of each quarter,
+                at nine in the morning
+                every: FREQ=MONTHLY;BYMONTH=1,4,7,10;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0
+                zone: <your time zone (policy)>
+                calendar: <your working-day calendar (policy)>
+         start: on request - the sales enablement manager or a sales
+                leader asks for a competitor's card to be checked
+         carries: competitor - the competitor the card is about,
+                  required
+         carries: move - what the competitor did, where it was seen
+                  and when, optional
+concurrency: one run per competitor - a start for a competitor whose
+             run is in flight joins that run
+```
+
+The kinds are written exactly `on request`, `on a schedule` and
+`on an event`.
+
+**Every start is a way in on its own.** Any one of a document's starts
+begins a run, and no start waits for another. Events that must all
+have happened before a run begins are one event start with several
+`watch:` lines joined by `and` (Section 5.1). A start that joins its
+`watch:` lines with `or` is read as the form before 0.12.0-draft reads
+it, and a new document SHOULD write those as separate starts instead.
+
+**The words govern.** Each start's words are the normative statement
+of that start, as the trigger sentence is of a trigger written without
+starts. A `watch:` line or a schedule's `every:` MUST NOT contradict
+its start's words, and where they disagree the words govern and the
+document MUST be amended. The sentence on the `trigger:` line then says
+in brief what begins a run, as the diagram's trigger node does
+(Section 6.10). It MUST NOT name a way in that no start carries, and
+where it and the starts disagree, the starts govern.
+
+**A date on a record is an event.** A date that a run or a record
+sets, such as the review date written on the last issued persona, or
+a launch date committed on a release calendar, is an event: the record
+carries the date, and a `watch:` line names it. A schedule is a
+cadence the document itself states, the same for every run.
+
+#### 5.5.1 On request is the default
+
+A person can start a run of any process unless its document says
+otherwise, so a document does not need to list `on request`. A trigger
+with no `start: on request` line has one anyway, with no words of its
+own. A document MAY write the line, to name who may ask and what they
+hand over, which is the starter Section 5 asks a trigger to name:
+
+```
+         start: on request - <your brand owner (person)> asks for a
+                change to the guidelines
+```
+
+A document that must not be started by a person says so with a line
+of its own, and gives the reason after the dash:
+
+```
+         start: not on request - every run routes one submission the
+                website received, and a lead a person has is entered
+                through the same form
+```
+
+Where a document carries `not on request`, a runtime MUST refuse a run
+that a person or an agent asks for, and MUST record the refusal as
+Section 5.3 records any refused firing. The line does not stop a phase
+of another process from running this one (Section 6.3.1): that phase
+fires the trigger, and the outer document named this one by its id and
+version when it was written. A document MUST NOT carry `not on request`
+unless it also carries an event or a schedule start, because then
+nothing could begin a run, and it MUST NOT carry both `on request` and
+`not on request`.
+
+The spelling is chosen for three reasons. It names the kind it switches
+off, so a reader looking for how a person starts a run finds the line
+that says they cannot. It avoids `never`, which in this specification
+means a person always acts (Section 7.1); a line saying a person never
+starts a run would use the word for its opposite. And it is a line in
+the list of starts with a reason after it, because turning off the one
+start every other process has is a decision a reader should be able to
+see and argue with.
+
+#### 5.5.2 A trigger without starts
+
+A document written before 0.12.0-draft, or any document that writes no
+`start:` lines, has exactly one start besides the default on request:
+
+- **On a schedule**, where the trigger has `watch:` lines and every one
+  of them is a clock line (`watch: every=`). The start's words are the
+  trigger sentence, and its cadence is the `every=` value, in words: a
+  runtime cannot start runs from it until an adopter writes the
+  schedule out (Section 5.6), and until then a person starts each run.
+- **On an event**, in every other case: where any `watch:` line names a
+  record, and where there are no `watch:` lines at all. The start's
+  words are the trigger sentence and its `watch:` lines are the trigger's,
+  joined as they were, so a document with `or watch:` lines reads
+  exactly as Section 5.1 says.
+
+The second case covers a trigger with no `watch:` lines because
+Section 5 has always required the sentence to name an observable event.
+Where that event is a person asking, the start reads the same as the
+default on request, and an author SHOULD rewrite it as a
+`start: on request` line at the next version.
+
+#### 5.5.3 Which start began a run
+
+Every run records the start that began it, in the `trigger:` line of
+its run record (Section 13.2): its kind, and then who asked, which
+occurrence of the schedule, or which record changed. The record is
+written when the run starts and never changed. A run that a phase of
+another process started names the outer run and the phase, as Section
+6.3.1 already requires, and that is its start.
+
+#### 5.5.4 The starts as data
+
+Where a translator or a catalog renders the trigger as data (Section
+16), it SHOULD write the starts as a list, one object per start in the
+order the document gives them, with `kind` written as the document
+writes it and `text` as the start's words. An event start carries
+`watch` as an object with `record`, `system` and `change`, or as a list
+of such objects that must all have happened. A schedule start carries
+`every`, `zone` and `calendar`. The items the trigger carries
+(Section 5.4) sit beside the list, not inside it, because they belong
+to every start:
+
+```json
+"trigger": [
+  { "kind": "on an event",
+    "text": "a competitor move is reported by <your competitive watch (system)>",
+    "watch": { "record": "<the competitor move (run)>",
+               "system": "<your competitive watch (system)>",
+               "change": "<a move is reported against a competitor>" } },
+  { "kind": "on a schedule",
+    "text": "the first working day of each quarter, at nine in the morning",
+    "every": "FREQ=MONTHLY;BYMONTH=1,4,7,10;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0",
+    "zone": "<your time zone (policy)>",
+    "calendar": "<your working-day calendar (policy)>" },
+  { "kind": "on request",
+    "text": "the sales enablement manager or a sales leader asks for a competitor's card to be checked" }
+],
+"carries": [
+  { "name": "competitor", "what": "the competitor the card is about", "required": true },
+  { "name": "move", "what": "what the competitor did, where it was seen and when", "required": false }
+]
+```
+
+A `not on request` line is written `{ "kind": "not on request",
+"text": "<the reason>" }`. A rendering that meets a trigger written as
+one object, `{ "text", "watch" }`, reads it as Section 5.5.2 reads a
+trigger without starts.
+
+### 5.6 A schedule
+
+A schedule start says when runs begin in two forms side by side: the
+words a person reads, after the dash, and a rule software reads, on an
+`every:` line, with the time zone the rule is read in and, where the
+words count working days, the calendar that says which days those are:
+
+```
+         start: on a schedule - the first working day of each month, at
+                nine in the morning
+                every: FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0
+                zone: America/Denver
+                calendar: Northwind US holidays
+```
+
+**The rule.** The value of `every:` is a recurrence rule as RFC 5545,
+Section 3.3.10, defines it (the iCalendar `RRULE` value), written as
+that section writes it and read as it says, with nothing added. The
+rule's start, which RFC 5545 takes from `DTSTART`, is midnight at the
+beginning of the document's `effective:` date in the start's zone, so
+the first occurrence is the first on or after the day the version took
+over, and a rule that names no hour runs at midnight. An `every:` line
+is OPTIONAL, as a `watch:` line is (Section 5.1): a schedule start
+without one is complete, a person starts each run when the words say,
+and a runtime MAY start a run at each occurrence of the rule without a
+person acting.
+
+Some common cadences:
+
+| The words | `every:` |
+|---|---|
+| every Monday, at nine | `FREQ=WEEKLY;BYDAY=MO;BYHOUR=9;BYMINUTE=0` |
+| every other Monday, at nine | `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;BYHOUR=9;BYMINUTE=0` |
+| every day, at nine | `FREQ=DAILY;BYHOUR=9;BYMINUTE=0` |
+| every working day, at nine | `FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0` |
+| the first working day of each month | `FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0` |
+| the last working day of each month | `FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;BYHOUR=9;BYMINUTE=0` |
+| the first working day of each quarter | `FREQ=MONTHLY;BYMONTH=1,4,7,10;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0` |
+| the first working day of each year | `FREQ=MONTHLY;BYMONTH=1;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0` |
+| the fifteenth of each month | `FREQ=MONTHLY;BYMONTHDAY=15;BYHOUR=9;BYMINUTE=0` |
+
+**The words.** A person writes the words, and they are the start
+(Section 5.5). Software that shows a schedule shows the words. It MAY
+also render the rule into words of its own, to check the two agree,
+and where they do not it reports the disagreement rather than choosing
+one. The words SHOULD name the day, the hour where the rule names one,
+and "working day" wherever the start names a calendar.
+
+**The zone.** `zone:` names a time zone from the IANA Time Zone
+Database, such as `America/Denver` or `Europe/Berlin`, as RFC 5545's
+`TZID` does. The rule's days and hours are local times in that zone,
+and where a clock change skips or repeats an hour, RFC 5545,
+Section 3.3.5, says which instant is meant. A schedule start with an
+`every:` line MUST carry `zone:`, because "nine in the morning" is a
+different instant in every office, and a runtime MUST NOT supply a zone
+the document does not name.
+
+**The calendar.** `calendar:` names the calendar of working days the
+start counts by, as the organization names it: an iCalendar file of
+days off at an address the organization controls, a calendar in a
+system the bindings list (Section 10.2), or a named calendar in the
+organization's own policy. A start names one where its words say
+"working day". Where it names one, an occurrence that falls on a day
+the calendar says is not a working day moves to the next working day,
+and where that day falls after the end of the rule's period (the day,
+week, month or year its `FREQ` names), to the working day before
+instead. This is the convention payment schedules call modified
+following. An occurrence moved onto a day that already has one of this
+start's occurrences is the same occurrence, and starts one run, so a
+daily rule passes over a day off rather than running twice the day
+before it. A start that names no calendar
+runs on the days the rule names, holidays included: a rule written with
+`BYDAY=MO,TU,WE,TH,FR` runs Monday to Friday and nothing else moves it.
+
+**A missed occurrence.** Where a runtime was not able to start a run at
+an occurrence, it starts that run as soon as it can and records how
+late it started. Where the next occurrence of the same start has come
+first, it starts one run, not one for each missed occurrence, and
+records the occurrences it missed. A runtime MUST NOT drop an
+occurrence without a record, for the reason Section 5.3 gives.
+
+#### 5.6.1 The default and the organization's own
+
+A reference process MAY state a schedule start's words and its
+`every:` rule, and the cadence it states is the default an adopter
+starts from: a reference process runs nowhere (Section 15.5), so the
+cadence it states is in force for nobody. Its `zone:` and its
+`calendar:` MUST be blanks, because which office's morning and which
+days are holidays are the adopter's:
+
+```
+         start: on a schedule - the first working day of each month, at
+                nine in the morning
+                every: FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0
+                zone: <your time zone (policy)>
+                calendar: <your working-day calendar (policy)>
+```
+
+Adopting the reference copies the start into the adopter's document
+(Section 15.6), and the adopter's document says the organization's
+own schedule: the copied cadence, or one the adopter writes instead,
+with the zone and the calendar filled. What runs is the adopter's
+document, so the organization's schedule replaces the default by being
+written there, and nothing reads the reference's cadence afterwards. A
+runtime MUST NOT start a scheduled run from a document whose `zone:` or
+`calendar:` is still a blank.
+
+The default is the one chosen number a reference process may carry
+(Section 15.2), for the reason Section 7.5 lets a reference state an
+automation level: a monthly report is monthly because of the work, not
+because of the organization. The blanks beside it are what keep the
+default from being adopted unread (Section 15.4): a schedule cannot
+start until the adopter has written their own zone and calendar on the
+same lines.
+
+#### 5.6.2 Where the schedule belongs
+
+Section 20.1's four tests place each part of a schedule start:
+
+1. **The kinds, and `not on request`, change the work.** They decide
+   who or what begins a run, and whether a person can, so they belong
+   in this specification and in the document.
+2. **The words, the zone and the calendar are needed by a person
+   running the process from the page.** That person has to know which
+   day to start a run, at what hour, in whose morning, and which days
+   count as working, so they belong in the document. The `every:` rule
+   says nothing the words do not say, and on that test alone it would
+   be an extension. It stays in the document beside the words for the
+   reason a `watch:` line does (Section 5.1): it is the structured form
+   of a sentence the document holds, it never governs, and splitting a
+   start across the document and an extension would leave neither
+   readable alone.
+3. **The schedule is the same for every run.** It is not something a
+   run is handed, so it does not belong to whatever starts runs. The
+   occurrence that began a run differs from run to run, and that is in
+   the run record (Section 5.5.3).
+4. **A catalog shows the starts by copying them** from the document,
+   kinds and words, as it copies every other field it shows.
+
+The organization's own schedule is therefore part of the
+organization's own process document, its adopted copy, and not of the
+reference process, not of a runtime's settings, and not of an
+extension. Moving it is an amendment (Section 18.2). It does not change
+the shape a test case is pinned to (Section 21.1), because when a
+scheduled run begins changes nothing a run does.
 
 ---
 
@@ -2608,6 +2985,23 @@ started: <date> by <who>
 trigger: <the record that fired it>
 ```
 
+The `trigger:` line names the start that began the run (Section
+5.5.3): its kind, then what fired it. A run begun on request names the
+person who asked, or the agent and whom it asked for; a run begun on a
+schedule names the occurrence, as a date and time in the start's zone,
+and how late it started where it was late (Section 5.6); a run begun on
+an event names the record that changed:
+
+```
+trigger: on request - <the person who asked>
+trigger: on a schedule - 2027-03-01 09:00 America/Denver
+trigger: on an event - <the record that fired it>
+```
+
+On request, `started: … by` names the same person. On a schedule,
+nobody asked, and `started: … by` names the runtime that kept the
+schedule; a schedule is never recorded as a person.
+
 The version in that record MUST NOT change afterwards, even when the
 process is amended. An auditor reads a run's records against the
 version that was effective at the time, not against today's page. A run
@@ -2968,6 +3362,10 @@ threshold, deadline, cadence and target MUST appear as a blank:
 `by: <days>`, `every: <cadence>`, `cycle time: <target>`,
 `the pricing model (read, cap: <n> discount)`,
 `a discount past <threshold> needs <who> to sign before it is offered`.
+The one exception is the cadence of a schedule start, which a reference
+process MAY state as the default an adopter starts from, with its time
+zone and its calendar left blank (Section 5.6.1). A run-scoped
+`every:` stays a blank.
 
 A reference process's policy lines carry the generic rule and leave the
 specifics blank. "Nothing publishes unsigned" is a rule the shape of the
@@ -3099,18 +3497,25 @@ from one part of the document:
 
 - `does`: the process's name and what is true when a run closes, from
   `goal:` (Section 4) and the close (Section 6.8).
-- One offering, which starts a run. Its `inputs` are the items the
-  trigger `carries:` (Section 5.4). Its `outputs` are what each closing
-  phase hands on and the run record (Section 13.2).
-- `triggers`: each `watch:` line of the trigger (Section 5.1) as an
-  event in the system it names, and a clock trigger's `every=` as a
-  schedule.
+- One offering, which starts a run: the start on request (Section
+  5.5.1). Its `inputs` are the items the trigger `carries:` (Section
+  5.4). Its `outputs` are what each closing phase hands on and the run
+  record (Section 13.2). A document that says `not on request` has no
+  such offering, and its `offerings[]` is empty.
+- `triggers`: each event start's `watch:` lines (Section 5.1) as an
+  event in the system they name, and each schedule start as a schedule,
+  its `every` the coarsest of `hour`, `day`, `week`, `month`, `quarter`
+  and `year` that the rule's frequency matches. The day and the hour
+  stay in the document, as the Common Agent Specification keeps them
+  out of a Descriptor. A trigger written without starts gives its
+  `watch:` lines and its clock's `every=` as before.
 - `systems[]`: each system the bindings grant (Section 10.2), with the
   access the grant gives, and each system a `watch:` line names.
 - `escalates[]`: each phase at `never` (Section 7.1).
 - `refusals`: starting a run without an item the trigger carries that a
   run needs, starting more runs than `concurrency:` allows (Section
-  5.2), and letting an agent do a phase at `never`.
+  5.2), letting an agent do a phase at `never`, and, where the document
+  says `not on request`, starting a run because somebody asked.
 - The limits: how many runs may be open at once (Section 5.2), each
   phase's `by:` (Section 6.6) and each cap (Section 10.3), as settings
   a closer layer may lower and never raise.
@@ -3254,6 +3659,11 @@ A conforming process document:
   item has (Section 5.4);
 - where it carries `from:` naming another organization's document,
   carries none of that document's people (Section 4);
+- where it carries `start:` lines, writes each kind as Section 5.5
+  spells it, carries `not on request` only beside an event or a
+  schedule start and never beside `on request`, and gives every
+  schedule start with an `every:` line a rule RFC 5545 can read and a
+  `zone:` (Sections 5.5 and 5.6);
 - satisfies every MUST in sections 4 to 13, and in Section 20 where it
   carries extensions.
 
@@ -3284,7 +3694,8 @@ and that additionally **lacks**:
 - a named owner;
 - an effective date;
 - a bound roster;
-- any chosen number;
+- any chosen number, other than a schedule start's default cadence
+  (Section 5.6.1);
 - any run record.
 
 A reference process that gained an owner did not become a better
@@ -3295,7 +3706,7 @@ with its own id, a version 1 and a `from:` line (section 15.6).
 
 A runtime is whatever carries out a run: a workflow engine, an agent, a
 person with the document open, or any combination (section 2). It
-conforms by what it does with twelve sets of obligations.
+conforms by what it does with thirteen sets of obligations.
 
 **The graph (section 6).** A runtime MUST NOT begin a phase before every
 phase its `after:` line names has closed, except as section 8.4.1
@@ -3343,6 +3754,17 @@ level and the outer phase's level, close the phase only when the inner
 run closes having reached its goal, refuse an inner run whose document
 is already in the chain of runs that started it, and MUST NOT leave an
 inner run open when the outer run is abandoned.
+
+**The starts (sections 5.5 and 5.6).** A runtime MUST let a person
+start a run of any process whose document does not say `not on
+request`, and MUST refuse and record a request where it does. It MUST
+record in each run's record the start that began it, and MUST resolve
+every firing, from any start, by the one `concurrency:` line. Where it
+starts runs from a schedule, it MUST read the rule as RFC 5545 reads it
+in the zone the start names, MUST move occurrences by the calendar the
+start names, MUST NOT start a scheduled run while the zone or the
+calendar is a blank, MUST NOT supply a zone of its own, and MUST record
+every occurrence it started late or missed.
 
 **The trigger's items (section 5.4).** Where a document carries
 `carries:` lines, a runtime MUST NOT start a run without every `required`
@@ -3429,7 +3851,11 @@ asks for are cosmetic.
 The line between the two is whether a run would go differently. Moving a
 phase from `supervised` to `autonomous` is a new version. So is adding a
 phase, adding a policy rule, changing a deadline, and changing what a
-handoff has to contain. Rewriting a sentence so it reads better is not.
+handoff has to contain. So is adding or removing a start, saying
+`not on request`, and moving a schedule: a run record names the
+version it ran under, and an auditor reading why a run began on a
+Tuesday reads the schedule that version states. Rewriting a sentence so
+it reads better is not.
 
 ### 18.3 What a version bump obliges, and what it does not
 
@@ -3756,18 +4182,27 @@ expect: write-the-cards hands on five cards, each with a source
   the goal was reached, which phases ran in order, repeats included, and
   what a phase hands on, in words or in a form a program can check.
 
+A test case MAY also carry one `start:` line naming the kind of start
+it stands in for, `on request`, `on a schedule` or `on an event`, where
+the run should begin as one of those would (Section 21.2). Without one,
+a test run stands in for a run begun on request, and a test case for a
+document that says `not on request` MUST name one of its other kinds.
+
 A test case refers to phases, handoffs and items by their keys in the
 document, as an extension does (Section 20.3). It does not change the
 document, and the same document runs the same way in a test run as in a
 real one, except where this section says otherwise.
 
 The digest of a document's shape is the SHA-256 of its text with the
-`bindings:` block left out. Who holds each role and which systems it
-uses change whenever an organization swaps an agent or upgrades one, and
-those are exactly the changes a suite should be run against, not
-refused by. Everything else is in the digest: the phases, their order,
-their automation levels, the gates, the ways back, the handoffs and
-what the trigger carries.
+`bindings:` block left out, and with the `every:`, `zone:` and
+`calendar:` lines of its schedule starts left out. Who holds each role
+and which systems it uses change whenever an organization swaps an agent
+or upgrades one, and those are exactly the changes a suite should be run
+against, not refused by. When a scheduled run begins changes nothing a
+run does, so moving a schedule keeps a suite too. Everything else is in
+the digest: the starts and their words, the phases, their order, their
+automation levels, the gates, the ways back, the handoffs and what the
+trigger carries.
 
 Where a test case was written for a shape the document no longer has, a
 runtime MUST refuse to run it and say so. A test that passes against a
@@ -3782,7 +4217,16 @@ MUST NOT change afterwards:
 RUN: research/explore-a-topic v3 · run 52
 started: <date> by <the program that started it>
 mode: test   case: revise-then-publish
+trigger: on request - the test case revise-then-publish
 ```
+
+A test run's `trigger:` line names the start its test case stands in
+for, which is on request unless the test case says otherwise with a
+`start:` line naming another kind, and it names the test case where a
+real run names a person, an occurrence or a record. A schedule never
+begins a test run, and a test run never counts as an occurrence of a
+schedule: an occurrence a test run stood in for is still owed a real
+run.
 
 Every phase a person would sign is recorded as answered by the test
 case, naming it, with the answer and the time. A runtime MUST NOT record

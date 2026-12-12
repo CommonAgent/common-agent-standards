@@ -26,7 +26,14 @@ times a year; a run happens this afternoon and is finished by Friday.
 ```
 PROCESS: <name>                     id: <team>/<slug>   v<version>
 owner: <who owns this document>     effective: <date>
-trigger: <what starts a run, and who may start one>
+trigger: <what starts a run, in brief>
+         start: on an event - <a record that changes>
+                watch: record=<record> system=<system> change=<change>
+         start: on a schedule - <the cadence, in words>
+                every: <an RFC 5545 recurrence rule>
+                zone: <time zone>   calendar: <working-day calendar>
+         start: on request - <who may ask>  (the default; or
+                `not on request - <why>`)
 concurrency: <one run at a time | runs may overlap>
 goal: <what exists when a run is done>
 phases:
@@ -79,6 +86,27 @@ something specific happens: a brief is approved, a termination is
 recorded, the first Monday of the month arrives, a threshold is crossed.
 Write the trigger as an observable event, and name who is allowed to
 start a run from it.
+
+A run begins in one of three ways, and a process can have several:
+
+- **On request.** A person asks for a run whenever they need one. This
+  is most processes, and it is the default: you do not have to write
+  it, and a person can start any process unless you write
+  `start: not on request` and say why.
+- **On a schedule.** A cadence comes round: every Monday, the first
+  working day of each month. Write it in your own words, and beside
+  them as a recurrence rule, the iCalendar `RRULE` that calendar
+  software already reads, with your time zone and the calendar that
+  says which days you work. A reference process suggests a cadence;
+  your copy says yours.
+- **On an event.** A record changes in a system: a competitor's move is
+  reported, a refund request arrives. The `watch:` line names the
+  record, the system and the change.
+
+A month-end close runs on its schedule and again when someone asks for
+a rerun. A battlecard is refreshed when a competitor moves and when a
+seller asks. Each is one process with two starts, and any one of them
+begins a run.
 
 **Concurrency** is part of the trigger and gets forgotten. A social
 campaign process runs eight times at once and the runs never touch each
@@ -248,7 +276,8 @@ A run produces a chain of records, one per level:
 ```
 RUN: mkt/social-campaign v4 · run 47
 started: <date> by <who>
-trigger: <the record that fired it>
+trigger: <the start that began it: the person who asked, the
+         occurrence of the schedule, or the record that changed>
 ```
 
 Each phase then leaves the record its own level produces. A phase that

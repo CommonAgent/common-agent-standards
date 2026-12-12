@@ -107,7 +107,7 @@
           <h2>Start with these</h2>
           <ol class="core">
             <li><span><b>The header</b>It gives the process's name, its id and version, its owner, and the date this version took effect.</span></li>
-            <li><span><b>The trigger</b>It says in one plain sentence what starts a run, and a concurrency line says whether two runs may overlap.</span></li>
+            <li><span><b>The trigger</b>It says what starts a run: a person asking, which every process allows unless it says why not, a schedule, or an event in a system. A concurrency line says whether two runs may overlap, however each one started.</span></li>
             <li><span><b>Named steps</b>Each step has a name, a kind, an owner, and an <code>after:</code> line naming the steps it waits for.</span></li>
             <li><span><b>The closing step</b>One step closes the run, and a goal line says what is true once it has.</span></li>
             <li><span><b>Automation levels</b>Each step carries one of <code>manual</code>, <code>assisted</code>, <code>supervised</code>, <code>autonomous</code> or <code>never</code>.</span></li>

@@ -4,6 +4,73 @@ Versions of Agent Processes tagged in this repository, newest first. A version i
 tagged as `processes-v` followed by the version, and the text in this folder at
 that tag is the text of that version. Its history comes from jeffrschneider/agentprocesses.
 
+## 0.12.0-draft (2026-12-12)
+
+- Section 5.5: A trigger is a list of starts. Each is written as a `start:`
+  line under the trigger sentence, naming its kind and then its words:
+  `on request`, a person asks for a run, or an agent asks for someone;
+  `on a schedule`, a cadence the document states comes round; or
+  `on an event`, the record a `watch:` line names changes. Any one
+  start begins a run. Events that must all have happened are one event
+  start with `watch:` lines joined by `and`. Each start's words govern
+  its `watch:` or `every:` line, and the trigger sentence becomes a
+  summary that names no way in the starts do not carry. A date written
+  on a record, such as a persona's review date, is an event, not a
+  schedule.
+- Section 5.5.1: Starting on request is the default: every process can be
+  started by a person unless its document says
+  `start: not on request - <why>`, which needs an event or a schedule
+  start beside it. A runtime refuses and records a request to such a
+  process. A phase of another process may still run it.
+- Section 5.5.2: A trigger written without `start:` lines is one start besides
+  the default: on a schedule where every `watch:` line is a clock
+  (`every=`), and on an event otherwise, its `watch:` lines read as
+  they always were.
+- Sections 5.5.3 and 13.2: Every run's record names the start that began it on
+  its `trigger:` line: the person who asked, the occurrence of the
+  schedule with its date, time and zone, or the record that changed. A
+  schedule is never recorded as a person.
+- Section 5.5.4: Where the trigger is rendered as data, it is a list with one
+  object per start (`kind`, `text`, and `watch` or `every`, `zone` and
+  `calendar`), and the items it carries sit beside the list. A trigger
+  rendered as one object reads as Section 5.5.2 says.
+- Section 5.6: A schedule is written in words and as an RFC 5545 recurrence
+  rule on an `every:` line, read as that RFC reads it, from midnight on
+  the document's `effective:` date. `zone:` names an IANA time zone,
+  required beside a rule. `calendar:` names the organization's
+  working-day calendar where the words count working days, and an
+  occurrence on a day off moves to the next working day, or to the one
+  before where the next would leave the rule's period. A runtime starts
+  a late run once and records how late, and never drops an occurrence
+  without a record.
+- Sections 5.6.1 and 15.2: A reference process may state a schedule start's
+  cadence as the default an adopter starts from; its zone and its
+  calendar stay blanks, and no scheduled run starts until the adopter
+  fills them. The adopted document carries the organization's own
+  schedule. It is the one chosen number a reference process may carry.
+- Section 5.6.2: Section 20.1's four tests applied to each part of a start: the
+  kinds and `not on request` change the work; the words, the zone and
+  the calendar are needed by a person running from the page; the rule
+  stays beside the words as a `watch:` line does; the schedule is the
+  same for every run; a catalog copies the starts.
+- Sections 5.2 and 5.3: `concurrency:` covers every start together, and each
+  firing is resolved the same way whichever start it came from.
+- Section 15.7: The Descriptor's offering is the start on request, absent where
+  the document says `not on request`; each event start gives an event
+  and each schedule start a schedule.
+- Sections 17.1 and 17.3: What a conforming document and a conforming runtime
+  owe for starts. Section 18.2: adding or removing a start, saying
+  `not on request` and moving a schedule are new versions. Section
+  21.1: the digest of a document's shape leaves out a schedule's
+  `every:`, `zone:` and `calendar:` lines, so moving a schedule keeps a
+  suite. Section 21.2: a test case may say which kind of start it
+  stands in for, and a schedule never begins a test run.
+- Every new part is optional, and a trigger without starts reads as
+  one, so a document valid under 0.11.3 is valid under this version.
+  What changes for it is that a person may now start a run of it on
+  request, which the format never refused and every catalog already
+  offered.
+
 ## 0.11.3 (2026-12-05)
 
 - The admission checker is now the admission controller, as Agent Roles

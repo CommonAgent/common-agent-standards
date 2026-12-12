@@ -5,13 +5,19 @@ every blank filled in. Version 6 rewrote it around the thirteen
 activities a social media manager actually does, after walking the full
 activity list against the earlier draft and finding how much it had
 compressed or left out. Version 7 hands its sub-jobs to agents that run
-their own loops, written as `harness:` phases.
+their own loops, written as `harness:` phases. Version 8 writes its two
+starts out: the approved brief, and the Head of Social asking.
 
 ```
-PROCESS: social campaign              id: mkt/social-campaign   v7
-owner: Head of Social                 effective: 2026-10-18
-trigger: a campaign brief is approved in mkt/campaign-planning
-concurrency: runs may overlap - up to six live at once, one per campaign
+PROCESS: social campaign              id: mkt/social-campaign   v8
+owner: Head of Social                 effective: 2026-12-12
+trigger: a campaign brief is approved, or the Head of Social asks
+         start: on an event - a campaign brief is approved in
+                mkt/campaign-planning
+         start: on request - the Head of Social starts a campaign the
+                planning process did not brief, with a brief of its own
+concurrency: runs may overlap - up to six live at once, one per campaign,
+             however each one started
 goal: a campaign launched on every channel the brief names, run for its
       window, and reported against what the brief asked for
 phases:
@@ -125,6 +131,9 @@ amendments:
   v7 - produce-posts, wrap-up, spend and status written as harness:
        phases, each led by one agent that owes its output and a closing
        record (Agent Processes 0.5.0-draft, 2026-10-18)
+  v8 - the trigger names its two starts, the approved brief and the
+       Head of Social asking for a campaign the planning process did not
+       brief (Agent Processes 0.12.0-draft, 2026-12-12)
 ```
 
 ## What the graph says
