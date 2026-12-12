@@ -4,6 +4,89 @@ Versions of Agent Processes tagged in this repository, newest first. A version i
 tagged as `processes-v` followed by the version, and the text in this folder at
 that tag is the text of that version. Its history comes from jeffrschneider/agentprocesses.
 
+## 0.12.0-draft (2026-12-12)
+
+- Section 5.5: A trigger is a list of starts. Each is written as a `start:`
+  line under the trigger sentence, naming its kind and then its words:
+  `on request`, a person asks for a run, or an agent asks for someone;
+  `on a schedule`, one of the organization's schedules comes round; or
+  `on an event`, the record a `watch:` line names changes. Any one
+  start begins a run. Events that must all have happened are one event
+  start with `watch:` lines joined by `and`. Each start's words govern
+  its `watch:` or `suggested rule:` line, and the trigger sentence becomes a
+  summary that names no way in the starts do not carry. A date written
+  on a record, such as a persona's review date, is an event, not a
+  schedule.
+- Section 5.5.1: Starting on request is the default: every process can be
+  started by a person unless its document says
+  `start: not on request - <why>`, which needs an event or a schedule
+  start beside it. A runtime refuses and records a request to such a
+  process. A phase of another process may still run it.
+- Section 5.5.2: A trigger written without `start:` lines is one start besides
+  the default: on a schedule where every `watch:` line is a clock
+  (`every=`), and on an event otherwise, its `watch:` lines read as
+  they always were.
+- Sections 5.5.3 and 13.2: Every run's record names the start that began it on
+  its `trigger:` line: the person who asked, the occurrence of the
+  organization's schedule with its date, time and zone, or the record
+  that changed. A schedule is never recorded as a person.
+- Section 5.5.4: Where the trigger is rendered as data, it is a list with one
+  object per start (`kind`, `text`, and `watch` or `suggested`, with
+  the suggestion's `words`, `rule` and `counted_from`), and the items it carries sit beside the list. A trigger
+  rendered as one object reads as Section 5.5.2 says.
+- Section 5.6: A schedule has two layers, kept apart. The process document
+  carries a suggestion: the suggested cadence in words, after
+  `suggested:`, and as an RFC 5545 recurrence rule on a
+  `suggested rule:` line, which names no date, zone or calendar. The
+  organization's schedule (its rule, time zone, working-day calendar,
+  whether it is on, skipped occurrences, and the items it hands each
+  run) is not in the document; it is kept by whatever starts the
+  organization's runs. Adopting a process offers the suggestion as the
+  starting value; the organization can change it, turn it off or add
+  more, and none of that changes the document.
+- Section 5.6.1: "Working day" stays in the suggestion's words and the rule
+  names Monday to Friday; holidays are the organization's calendar. A
+  reference process may state the suggestion; it is the one chosen
+  number a reference process may carry (Section 15.2).
+- Section 5.6.2: What a runtime keeps for an organization's schedule: an IANA
+  zone, without which no scheduled run starts; a working-day calendar,
+  by which an occurrence on a day off moves to the next working day, or
+  to the one before where the next would leave the rule's period; on or
+  off and skipped occurrences; a record of every change. A late run
+  starts once and is recorded; no occurrence is dropped without a
+  record. An organization may also schedule a process whose document
+  has no schedule start, where a person may start it.
+- Section 5.6.3: A suggestion timed by the fiscal year is written relative to
+  it ("the first working day of the quarter before the fiscal year
+  starts"), with a rule written for a fiscal year that starts on 1
+  January and a `counted from: the fiscal year` line. Adoption re-bases
+  the rule by adding the months between January and the organization's
+  fiscal year start to every `BYMONTH` value.
+- Section 5.6.4: Section 20.1's four tests applied: the kinds and
+  `not on request` change the work; the suggestion is needed by a
+  person running from the page, and its rule stays beside its words as
+  a `watch:` line does; the organization's schedule differs by
+  organization and changes without the work changing, so it belongs to
+  whatever starts runs; a catalog copies the starts and suggestions.
+- Sections 5.2 and 5.3: `concurrency:` covers every start together, and each
+  firing is resolved the same way whichever start it came from.
+- Section 15.7: The Descriptor's offering is the start on request, absent where
+  the document says `not on request`; each event start gives an event
+  and each schedule start a schedule.
+- Sections 17.1 and 17.3: What a conforming document and a conforming runtime
+  owe for starts. Section 18.2: adding or removing a start, saying
+  `not on request` and changing a suggestion are new versions; an
+  organization changing its own schedule changes no document. Section
+  21.1: the digest of a document's shape leaves out the `suggested
+  rule:` and `counted from:` lines. Section 21.2: a test case may say
+  which kind of start it stands in for, and an organization's schedule
+  never begins a test run.
+- Every new part is optional, and a trigger without starts reads as
+  one, so a document valid under 0.11.3 is valid under this version.
+  What changes for it is that a person may now start a run of it on
+  request, which the format never refused and every catalog already
+  offered.
+
 ## 0.11.3 (2026-12-05)
 
 - The admission checker is now the admission controller, as Agent Roles
