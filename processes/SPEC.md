@@ -11,15 +11,19 @@ document states comes round; or **on an event**, when the record a
 `watch:` line names changes. A process may have several, and starting
 on request is the default, so every process can be started by a person
 unless its document says `start: not on request` and why. A schedule
-is written in the person's own words and, beside them, as an RFC 5545
-recurrence rule with a time zone and the name of the working-day
-calendar it counts by (Section 5.6). In a reference process the
-schedule a start states is the default an adopter starts from, and the
-time zone and the calendar are blanks; the adopted document says the
-organization's own. `concurrency:` covers every start together, and a
-run's record names the start that began it (Section 13.2). A trigger
-written before this revision reads as one start, so no document in the
-corpus fails anything new.
+has two layers, kept apart (Section 5.6). The process document carries
+a suggestion: the suggested cadence in words and, beside them, as an
+RFC 5545 recurrence rule. The organization's schedule (its times, its
+time zone, its working-day calendar, whether it is on, the occurrences
+it skips) is not in the document: it belongs to whatever starts the
+organization's runs, adopting a process offers the suggestion as its
+starting value, and changing it changes no document. A suggestion timed
+by the fiscal year is written relative to it, with a rule that adoption
+re-bases. `concurrency:` covers every start together, and a run's
+record names the start that began it, and for a schedule the
+occurrence, with its time and zone (Section 13.2). A trigger written
+before this revision reads as one start, so no document in the corpus
+fails anything new.
 
 **0.11.0.** An adopted process is an agent (Section 15.7). It
 presents the interface the Common Agent Specification defines: its
@@ -786,11 +790,12 @@ trigger: the clock - a cycle opens every <period>, and no one has to
          watch: every=<period>
 ```
 
-That form stays readable, as a start on a schedule whose cadence is
-given in words only (Section 5.5). A new document, and a new version of
-an existing one, SHOULD write a clock as a schedule start (Section 5.6)
-instead, because `every=<period>` says how often and not when, and a
-runtime cannot start a run from it without a person deciding the day.
+That form stays readable, as a start on a schedule whose suggested
+cadence is given in words only (Section 5.5.2). A new document, and a
+new version of an existing one, SHOULD write a clock as a schedule
+start with a suggestion (Section 5.6.1) instead, because
+`every=<period>` says how often and not when, and leaves an
+organization nothing to start its schedule from.
 
 A document MAY carry more than one `watch:` line where the trigger names
 more than one event, one line per event, joined by `and` where the
@@ -925,7 +930,9 @@ hands a run the same items. Who supplies them depends on the start: on
 request, the person who asks hands them over; on an event, they come
 from the record that changed; on a schedule, nobody is there to hand
 anything, so a schedule start fits a trigger whose items are all
-`optional`, or whose required items the document says how to find. A
+`optional`, or whose required items the document says how to find, or
+the organization's schedule hands each run the items it saved
+(Section 5.6.2). A
 scheduled run that would start without a `required` item is refused
 and recorded like any other (Section 5.3), and the refusal names the
 occurrence.
@@ -937,8 +944,10 @@ A run begins in one of three ways, and each way is a **start**:
 - **On request.** A person asks for a run, whenever they need one, or
   an agent asks on someone's behalf, as another agent starts any
   agent's offering (Section 15.7).
-- **On a schedule.** A cadence the document states comes round, such
-  as the first working day of each month (Section 5.6).
+- **On a schedule.** One of the organization's schedules comes round.
+  The document suggests the cadence, such as the first working day of
+  each month, and the organization keeps the schedule itself
+  (Section 5.6).
 - **On an event.** A record changes in a system: the record a `watch:`
   line names (Section 5.1), such as a competitor's move being reported
   or a refund request arriving.
@@ -946,7 +955,8 @@ A run begins in one of three ways, and each way is a **start**:
 A start is written as an indented `start:` line under the trigger
 sentence, naming its kind and then, after a dash, the start in plain
 words. A `watch:` line belongs to the event start above it, and the
-lines Section 5.6 defines belong to the schedule start above it:
+suggestion's lines (Section 5.6.1) belong to the schedule start above
+it:
 
 ```
 trigger: a competitor moves, the quarter opens, or somebody asks
@@ -956,11 +966,9 @@ trigger: a competitor moves, the quarter opens, or somebody asks
                        system=<your competitive watch (system)>
                        change=<a move is reported against a
                        competitor>
-         start: on a schedule - the first working day of each quarter,
-                at nine in the morning
-                every: FREQ=MONTHLY;BYMONTH=1,4,7,10;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0
-                zone: <your time zone (policy)>
-                calendar: <your working-day calendar (policy)>
+         start: on a schedule - suggested: the first working day of each
+                quarter, at nine in the morning
+                suggested rule: FREQ=MONTHLY;BYMONTH=1,4,7,10;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0
          start: on request - the sales enablement manager or a sales
                 leader asks for a competitor's card to be checked
          carries: competitor - the competitor the card is about,
@@ -983,7 +991,7 @@ it, and a new document SHOULD write those as separate starts instead.
 
 **The words govern.** Each start's words are the normative statement
 of that start, as the trigger sentence is of a trigger written without
-starts. A `watch:` line or a schedule's `every:` MUST NOT contradict
+starts. A `watch:` line or a `suggested rule:` MUST NOT contradict
 its start's words, and where they disagree the words govern and the
 document MUST be amended. The sentence on the `trigger:` line then says
 in brief what begins a run, as the diagram's trigger node does
@@ -994,7 +1002,7 @@ where it and the starts disagree, the starts govern.
 sets, such as the review date written on the last issued persona, or
 a launch date committed on a release calendar, is an event: the record
 carries the date, and a `watch:` line names it. A schedule is a
-cadence the document itself states, the same for every run.
+cadence the organization keeps, which the document suggests.
 
 #### 5.5.1 On request is the default
 
@@ -1044,9 +1052,9 @@ A document written before 0.12.0-draft, or any document that writes no
 
 - **On a schedule**, where the trigger has `watch:` lines and every one
   of them is a clock line (`watch: every=`). The start's words are the
-  trigger sentence, and its cadence is the `every=` value, in words: a
-  runtime cannot start runs from it until an adopter writes the
-  schedule out (Section 5.6), and until then a person starts each run.
+  trigger sentence, and its suggested cadence is the `every=` value, in
+  words and with no rule: the organization writes its schedule from
+  them (Section 5.6.2), and until it has one a person starts each run.
 - **On an event**, in every other case: where any `watch:` line names a
   record, and where there are no `watch:` lines at all. The start's
   words are the trigger sentence and its `watch:` lines are the trigger's,
@@ -1063,7 +1071,8 @@ default on request, and an author SHOULD rewrite it as a
 
 Every run records the start that began it, in the `trigger:` line of
 its run record (Section 13.2): its kind, and then who asked, which
-occurrence of the schedule, or which record changed. The record is
+occurrence of which of the organization's schedules, with its time and
+zone, or which record changed. The record is
 written when the run starts and never changed. A run that a phase of
 another process started names the outer run and the phase, as Section
 6.3.1 already requires, and that is its start.
@@ -1076,7 +1085,10 @@ order the document gives them, with `kind` written as the document
 writes it and `text` as the start's words. An event start carries
 `watch` as an object with `record`, `system` and `change`, or as a list
 of such objects that must all have happened. A schedule start carries
-`every`, `zone` and `calendar`. The items the trigger carries
+`suggested`, an object with the suggestion's `words`, its `rule` where
+the document gives one, and `"counted_from": "fiscal year"` where the
+document says so (Section 5.6.3). Nothing in the list is an
+organization's schedule, which is not in the document. The items the trigger carries
 (Section 5.4) sit beside the list, not inside it, because they belong
 to every start:
 
@@ -1088,10 +1100,10 @@ to every start:
                "system": "<your competitive watch (system)>",
                "change": "<a move is reported against a competitor>" } },
   { "kind": "on a schedule",
-    "text": "the first working day of each quarter, at nine in the morning",
-    "every": "FREQ=MONTHLY;BYMONTH=1,4,7,10;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0",
-    "zone": "<your time zone (policy)>",
-    "calendar": "<your working-day calendar (policy)>" },
+    "text": "suggested: the first working day of each quarter, at nine in the morning",
+    "suggested": {
+      "words": "the first working day of each quarter, at nine in the morning",
+      "rule": "FREQ=MONTHLY;BYMONTH=1,4,7,10;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0" } },
   { "kind": "on request",
     "text": "the sales enablement manager or a sales leader asks for a competitor's card to be checked" }
 ],
@@ -1108,34 +1120,65 @@ trigger without starts.
 
 ### 5.6 A schedule
 
-A schedule start says when runs begin in two forms side by side: the
-words a person reads, after the dash, and a rule software reads, on an
-`every:` line, with the time zone the rule is read in and, where the
-words count working days, the calendar that says which days those are:
+A schedule has two layers, and they are kept in two places.
+
+- **The suggestion** is in the process document. It is the cadence the
+  work suggests, such as the first working day of each month, written
+  in words and, beside them, as a recurrence rule (Section 5.6.1). It
+  is the same for every organization that adopts the document, and it
+  starts no run by itself.
+- **The organization's schedule** is not in the process document. It
+  is the organization's own: the times its runs begin, its time zone,
+  its calendar of working days, whether the schedule is on at all, and
+  the occurrences it skips. It belongs to whatever starts the
+  organization's runs (Section 5.6.2).
+
+Adopting a process offers the suggestion as the starting value of the
+organization's schedule. The organization can keep it, change it, turn
+it off, or add more schedules beside it, and none of that changes the
+document.
+
+#### 5.6.1 The suggestion
+
+A schedule start's words say the suggested cadence, after the dash and
+after `suggested:`, and an indented `suggested rule:` line under them
+says the same cadence as a rule software reads:
 
 ```
-         start: on a schedule - the first working day of each month, at
-                nine in the morning
-                every: FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0
-                zone: America/Denver
-                calendar: Northwind US holidays
+         start: on a schedule - suggested: the first working day of each
+                month, at nine in the morning
+                suggested rule: FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0
 ```
 
-**The rule.** The value of `every:` is a recurrence rule as RFC 5545,
-Section 3.3.10, defines it (the iCalendar `RRULE` value), written as
-that section writes it and read as it says, with nothing added. The
-rule's start, which RFC 5545 takes from `DTSTART`, is midnight at the
-beginning of the document's `effective:` date in the start's zone, so
-the first occurrence is the first on or after the day the version took
-over, and a rule that names no hour runs at midnight. An `every:` line
-is OPTIONAL, as a `watch:` line is (Section 5.1): a schedule start
-without one is complete, a person starts each run when the words say,
-and a runtime MAY start a run at each occurrence of the rule without a
-person acting.
+**The words.** A person writes the words, and they are the start
+(Section 5.5). They SHOULD name the day, the hour where the rule names
+one, and "working day" where the cadence counts working days rather
+than days of the week. Software that shows a schedule start shows the
+words. It MAY also render the rule into words of its own, to check the
+two agree, and where they do not it reports the disagreement rather
+than choosing one. A schedule start whose words do not begin with
+`suggested:` is read as if they did: every schedule a process document
+states is a suggestion.
+
+**The rule.** The value of `suggested rule:` is a recurrence rule as
+RFC 5545, Section 3.3.10, defines it (the iCalendar `RRULE` value),
+written as that section writes it and read as it says, with nothing
+added. The line is OPTIONAL, as a `watch:` line is (Section 5.1): a
+schedule start without one is complete, and the organization writes
+its schedule from the words. The rule is part of the suggestion. It
+names no start date, no time zone and no calendar, because those are
+the organization's, and it is read in the organization's zone from the
+day its schedule begins.
+
+**Working days.** Where the words say "working day", the rule names
+Monday to Friday with `BYDAY=MO,TU,WE,TH,FR`. Which of those days are
+holidays is the organization's calendar, and the document does not say
+it: a holiday moves an occurrence of the organization's schedule
+(Section 5.6.2), not the suggestion.
 
 Some common cadences:
 
-| The words | `every:` |
+| The words | `suggested rule:` |
 |---|---|
 | every Monday, at nine | `FREQ=WEEKLY;BYDAY=MO;BYHOUR=9;BYMINUTE=0` |
 | every other Monday, at nine | `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;BYHOUR=9;BYMINUTE=0` |
@@ -1147,110 +1190,152 @@ Some common cadences:
 | the first working day of each year | `FREQ=MONTHLY;BYMONTH=1;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0` |
 | the fifteenth of each month | `FREQ=MONTHLY;BYMONTHDAY=15;BYHOUR=9;BYMINUTE=0` |
 
-**The words.** A person writes the words, and they are the start
-(Section 5.5). Software that shows a schedule shows the words. It MAY
-also render the rule into words of its own, to check the two agree,
-and where they do not it reports the disagreement rather than choosing
-one. The words SHOULD name the day, the hour where the rule names one,
-and "working day" wherever the start names a calendar.
+A reference process MAY state the suggestion, words and rule, as a
+chosen number (Section 15.2), for the reason Section 7.5 lets a
+reference state an automation level: a monthly report is monthly
+because of the work, not because of the organization. A reference
+process runs nowhere (Section 15.5), and the suggestion is in force for
+nobody until an organization makes it its schedule. It is not adopted
+unread (Section 15.4), because the organization's schedule starts no
+run until a person has given it a time zone (Section 5.6.2).
 
-**The zone.** `zone:` names a time zone from the IANA Time Zone
-Database, such as `America/Denver` or `Europe/Berlin`, as RFC 5545's
-`TZID` does. The rule's days and hours are local times in that zone,
-and where a clock change skips or repeats an hour, RFC 5545,
-Section 3.3.5, says which instant is meant. A schedule start with an
-`every:` line MUST carry `zone:`, because "nine in the morning" is a
+An adopted document carries the suggestion it was copied with
+(Section 15.6). The organization's schedule is not written there.
+
+#### 5.6.2 The organization's schedule
+
+The organization's schedule for a process is kept by whatever starts
+its runs, such as a platform's schedule records, and not by the
+process document, a reference process or an extension. A runtime that
+starts runs from a schedule keeps, for each schedule:
+
+- **the rule**, a recurrence rule as RFC 5545 defines it, which starts
+  as the suggested rule, re-based where it counts by the fiscal year
+  (Section 5.6.3), and which the organization may change;
+- **the zone**, a time zone from the IANA Time Zone Database, such as
+  `America/Denver` or `Europe/Berlin`, as RFC 5545's `TZID` names one;
+- **the calendar**, where the schedule counts working days: the
+  organization's calendar of days off, such as an iCalendar file at an
+  address the organization controls, a calendar in a system the
+  bindings list (Section 10.2), or a calendar its policy names;
+- **whether it is on**, and the occurrences the organization has said
+  to skip;
+- **the items it hands each run**, where the trigger carries any
+  (Section 5.4), as a saved set of answers;
+- and a record of every change to any of these: who made it and when.
+
+A process may have several schedules, and a schedule start in the
+document may have none, where the organization has not set one or has
+turned it off. An organization MAY also set a schedule for a process
+whose document carries no schedule start, where a person may start a
+run of it (Section 5.5.1): each occurrence is then a request the
+organization made in advance. It MUST NOT set one for a process whose
+document says `not on request` and carries no schedule start.
+
+**The zone.** The rule's days and hours are local times in the
+schedule's zone, and where a clock change skips or repeats an hour,
+RFC 5545, Section 3.3.5, says which instant is meant. A schedule
+without a zone starts no run, because "nine in the morning" is a
 different instant in every office, and a runtime MUST NOT supply a zone
-the document does not name.
+the organization has not set.
 
-**The calendar.** `calendar:` names the calendar of working days the
-start counts by, as the organization names it: an iCalendar file of
-days off at an address the organization controls, a calendar in a
-system the bindings list (Section 10.2), or a named calendar in the
-organization's own policy. A start names one where its words say
-"working day". Where it names one, an occurrence that falls on a day
-the calendar says is not a working day moves to the next working day,
-and where that day falls after the end of the rule's period (the day,
-week, month or year its `FREQ` names), to the working day before
-instead. This is the convention payment schedules call modified
-following. An occurrence moved onto a day that already has one of this
-start's occurrences is the same occurrence, and starts one run, so a
-daily rule passes over a day off rather than running twice the day
-before it. A start that names no calendar
-runs on the days the rule names, holidays included: a rule written with
-`BYDAY=MO,TU,WE,TH,FR` runs Monday to Friday and nothing else moves it.
+**The calendar.** Where a schedule has a calendar, an occurrence that
+falls on a day the calendar says is not a working day moves to the next
+working day, and where that day falls after the end of the rule's
+period (the day, week, month or year its `FREQ` names), to the working
+day before instead. This is the convention payment schedules call
+modified following. An occurrence moved onto a day that already has one
+of the same schedule's occurrences is the same occurrence, and starts
+one run, so a daily rule passes over a day off rather than running
+twice the day before it. A schedule with no calendar runs on the days
+its rule names, holidays included.
 
 **A missed occurrence.** Where a runtime was not able to start a run at
 an occurrence, it starts that run as soon as it can and records how
-late it started. Where the next occurrence of the same start has come
-first, it starts one run, not one for each missed occurrence, and
+late it started. Where the next occurrence of the same schedule has
+come first, it starts one run, not one for each missed occurrence, and
 records the occurrences it missed. A runtime MUST NOT drop an
-occurrence without a record, for the reason Section 5.3 gives.
+occurrence without a record, for the reason Section 5.3 gives. A
+skipped occurrence is not missed: the organization said to skip it,
+and the schedule's record of changes says who did.
 
-#### 5.6.1 The default and the organization's own
+**Changing the schedule changes no document.** Turning a schedule off,
+moving it to Tuesdays or adding a second one is not an amendment and
+makes no new version (Section 18.2). A run's record names the
+occurrence it ran for, with its time and zone (Section 13.2), and the
+schedule's record of changes says what the schedule was at that time,
+so an auditor reading why a run began on a Tuesday reads both.
 
-A reference process MAY state a schedule start's words and its
-`every:` rule, and the cadence it states is the default an adopter
-starts from: a reference process runs nowhere (Section 15.5), so the
-cadence it states is in force for nobody. Its `zone:` and its
-`calendar:` MUST be blanks, because which office's morning and which
-days are holidays are the adopter's:
+#### 5.6.3 A suggestion counted from the fiscal year
+
+Some work is timed by the organization's fiscal year: a budget is set
+in the quarter before the fiscal year starts, and a business review
+follows each fiscal quarter. A suggestion for that work says so in its
+words, relative to the fiscal year, and never names a calendar month:
+"the first working day of the quarter before the fiscal year starts",
+not "the first working day of October".
+
+A recurrence rule cannot say that. RFC 5545 counts months from January,
+and neither it nor RFC 7529, which adds other calendar systems to it,
+knows where an organization's fiscal year begins. A suggestion counted
+from the fiscal year therefore carries its words, a rule written for a
+fiscal year that starts on the first of January, and an indented
+`counted from: the fiscal year` line saying that it does:
 
 ```
-         start: on a schedule - the first working day of each month, at
-                nine in the morning
-                every: FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0
-                zone: <your time zone (policy)>
-                calendar: <your working-day calendar (policy)>
+         start: on a schedule - suggested: the first working day of the
+                quarter before the fiscal year starts
+                suggested rule: FREQ=MONTHLY;BYMONTH=10;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=1;BYHOUR=9;BYMINUTE=0
+                counted from: the fiscal year
 ```
 
-Adopting the reference copies the start into the adopter's document
-(Section 15.6), and the adopter's document says the organization's
-own schedule: the copied cadence, or one the adopter writes instead,
-with the zone and the calendar filled. What runs is the adopter's
-document, so the organization's schedule replaces the default by being
-written there, and nothing reads the reference's cadence afterwards. A
-runtime MUST NOT start a scheduled run from a document whose `zone:` or
-`calendar:` is still a blank.
+Adoption re-bases the rule once the organization's fiscal year start is
+known: where the fiscal year starts on the first of month M, it adds
+M - 1 to every `BYMONTH` value, less twelve where the sum passes twelve,
+and the re-based rule is the starting value of the organization's
+schedule. For a fiscal year that starts on the first of February, the
+rule above becomes `BYMONTH=11`, the first working day of November. A
+rule counted from the fiscal year MUST name its months only with
+`BYMONTH`, and MUST NOT use `BYYEARDAY` or `BYWEEKNO`, so re-basing
+moves months and nothing else. Where an organization's fiscal year does
+not start on the first of a month, adoption offers the words and no
+rule, and the organization writes its schedule from them.
 
-The default is the one chosen number a reference process may carry
-(Section 15.2), for the reason Section 7.5 lets a reference state an
-automation level: a monthly report is monthly because of the work, not
-because of the organization. The blanks beside it are what keep the
-default from being adopted unread (Section 15.4): a schedule cannot
-start until the adopter has written their own zone and calendar on the
-same lines.
+This is chosen over a rule that names no months, which would leave a
+reader and a program nothing to check the words against, and over a
+blank for the fiscal year start in the document, which would put a fact
+about the organization in a document that is the same for every
+organization.
 
-#### 5.6.2 Where the schedule belongs
+#### 5.6.4 Where each part belongs
 
-Section 20.1's four tests place each part of a schedule start:
+Section 20.1's four tests place each part:
 
 1. **The kinds, and `not on request`, change the work.** They decide
    who or what begins a run, and whether a person can, so they belong
    in this specification and in the document.
-2. **The words, the zone and the calendar are needed by a person
-   running the process from the page.** That person has to know which
-   day to start a run, at what hour, in whose morning, and which days
-   count as working, so they belong in the document. The `every:` rule
-   says nothing the words do not say, and on that test alone it would
-   be an extension. It stays in the document beside the words for the
-   reason a `watch:` line does (Section 5.1): it is the structured form
-   of a sentence the document holds, it never governs, and splitting a
-   start across the document and an extension would leave neither
-   readable alone.
-3. **The schedule is the same for every run.** It is not something a
-   run is handed, so it does not belong to whatever starts runs. The
-   occurrence that began a run differs from run to run, and that is in
-   the run record (Section 5.5.3).
+2. **The suggestion is needed by a person running the process from the
+   page.** That person has to know that the work comes round on a
+   cadence and which cadence it suggests, so the words belong in the
+   document. The suggested rule says nothing the words do not say, and
+   on that test alone it would be an extension. It stays in the
+   document beside the words for the reason a `watch:` line does
+   (Section 5.1): it is the structured form of a sentence the document
+   holds, it never governs, and splitting a start across the document
+   and an extension would leave neither readable alone. So does the
+   `counted from:` line, which says how to read the rule.
+3. **The organization's schedule is not the same for every run.** Its
+   times, its zone, its calendar, whether it is on and the occurrences
+   it skips differ from one organization to the next and change as the
+   organization's year does, without the work changing: a holiday
+   moves, an office opens in another zone, a month is skipped. It is
+   a saved setting of whatever starts runs, so it belongs there, with
+   the items it hands each run, and not in the document. The occurrence that began a run differs from run to run,
+   and that is in the run record (Section 5.5.3).
 4. **A catalog shows the starts by copying them** from the document,
-   kinds and words, as it copies every other field it shows.
-
-The organization's own schedule is therefore part of the
-organization's own process document, its adopted copy, and not of the
-reference process, not of a runtime's settings, and not of an
-extension. Moving it is an amendment (Section 18.2). It does not change
-the shape a test case is pinned to (Section 21.1), because when a
-scheduled run begins changes nothing a run does.
+   kinds, words and suggestion, as it copies every other field it
+   shows. It does not show an organization's schedule, which is not in
+   the document.
 
 ---
 
@@ -2988,8 +3073,9 @@ trigger: <the record that fired it>
 The `trigger:` line names the start that began the run (Section
 5.5.3): its kind, then what fired it. A run begun on request names the
 person who asked, or the agent and whom it asked for; a run begun on a
-schedule names the occurrence, as a date and time in the start's zone,
-and how late it started where it was late (Section 5.6); a run begun on
+schedule names the occurrence, as a date and time in the zone of the
+organization's schedule that came round, and how late it started where
+it was late (Section 5.6.2); a run begun on
 an event names the record that changed:
 
 ```
@@ -3000,7 +3086,7 @@ trigger: on an event - <the record that fired it>
 
 On request, `started: … by` names the same person. On a schedule,
 nobody asked, and `started: … by` names the runtime that kept the
-schedule; a schedule is never recorded as a person.
+organization's schedule; a schedule is never recorded as a person.
 
 The version in that record MUST NOT change afterwards, even when the
 process is amended. An auditor reads a run's records against the
@@ -3362,10 +3448,10 @@ threshold, deadline, cadence and target MUST appear as a blank:
 `by: <days>`, `every: <cadence>`, `cycle time: <target>`,
 `the pricing model (read, cap: <n> discount)`,
 `a discount past <threshold> needs <who> to sign before it is offered`.
-The one exception is the cadence of a schedule start, which a reference
-process MAY state as the default an adopter starts from, with its time
-zone and its calendar left blank (Section 5.6.1). A run-scoped
-`every:` stays a blank.
+The one exception is the suggested cadence of a schedule start, which a
+reference process MAY state in words and as a rule (Section 5.6.1),
+because it is a suggestion an organization's schedule starts from and
+not a setting anything runs by. A run-scoped `every:` stays a blank.
 
 A reference process's policy lines carry the generic rule and leave the
 specifics blank. "Nothing publishes unsigned" is a rule the shape of the
@@ -3505,9 +3591,10 @@ from one part of the document:
 - `triggers`: each event start's `watch:` lines (Section 5.1) as an
   event in the system they name, and each schedule start as a schedule,
   its `every` the coarsest of `hour`, `day`, `week`, `month`, `quarter`
-  and `year` that the rule's frequency matches. The day and the hour
-  stay in the document, as the Common Agent Specification keeps them
-  out of a Descriptor. A trigger written without starts gives its
+  and `year` that the suggested rule's frequency matches. The day and
+  the hour are the organization's schedule, which the Common Agent
+  Specification also keeps out of a Descriptor: it is set where the
+  agent is installed. A trigger written without starts gives its
   `watch:` lines and its clock's `every=` as before.
 - `systems[]`: each system the bindings grant (Section 10.2), with the
   access the grant gives, and each system a `watch:` line names.
@@ -3661,9 +3748,10 @@ A conforming process document:
   carries none of that document's people (Section 4);
 - where it carries `start:` lines, writes each kind as Section 5.5
   spells it, carries `not on request` only beside an event or a
-  schedule start and never beside `on request`, and gives every
-  schedule start with an `every:` line a rule RFC 5545 can read and a
-  `zone:` (Sections 5.5 and 5.6);
+  schedule start and never beside `on request`, gives every
+  `suggested rule:` a value RFC 5545 can read, and names months only
+  with `BYMONTH` in a rule `counted from: the fiscal year` (Sections 5.5
+  and 5.6);
 - satisfies every MUST in sections 4 to 13, and in Section 20 where it
   carries extensions.
 
@@ -3694,7 +3782,7 @@ and that additionally **lacks**:
 - a named owner;
 - an effective date;
 - a bound roster;
-- any chosen number, other than a schedule start's default cadence
+- any chosen number, other than a schedule start's suggested cadence
   (Section 5.6.1);
 - any run record.
 
@@ -3760,11 +3848,16 @@ start a run of any process whose document does not say `not on
 request`, and MUST refuse and record a request where it does. It MUST
 record in each run's record the start that began it, and MUST resolve
 every firing, from any start, by the one `concurrency:` line. Where it
-starts runs from a schedule, it MUST read the rule as RFC 5545 reads it
-in the zone the start names, MUST move occurrences by the calendar the
-start names, MUST NOT start a scheduled run while the zone or the
-calendar is a blank, MUST NOT supply a zone of its own, and MUST record
-every occurrence it started late or missed.
+starts runs from an organization's schedule, it MUST keep that schedule
+itself and never write it into the process document, MUST read the
+rule as RFC 5545 reads it in the schedule's zone, MUST move occurrences
+by the schedule's calendar, MUST NOT start a run from a schedule
+without a zone or supply a zone of its own, MUST record every change
+to a schedule and every occurrence it started late, missed or skipped,
+and MUST NOT set a schedule for a process that says `not on request`
+and carries no schedule start (Section 5.6.2). Where it offers a
+suggestion counted from the fiscal year as the starting value of a
+schedule, it MUST re-base the rule as Section 5.6.3 says.
 
 **The trigger's items (section 5.4).** Where a document carries
 `carries:` lines, a runtime MUST NOT start a run without every `required`
@@ -3852,10 +3945,14 @@ The line between the two is whether a run would go differently. Moving a
 phase from `supervised` to `autonomous` is a new version. So is adding a
 phase, adding a policy rule, changing a deadline, and changing what a
 handoff has to contain. So is adding or removing a start, saying
-`not on request`, and moving a schedule: a run record names the
-version it ran under, and an auditor reading why a run began on a
-Tuesday reads the schedule that version states. Rewriting a sentence so
+`not on request`, and changing a schedule start's suggestion, which
+every organization adopting the document reads. Rewriting a sentence so
 it reads better is not.
+
+An organization changing its own schedule for a process changes no
+document and makes no version. The schedule is kept by whatever starts
+the organization's runs, which records each change to it
+(Section 5.6.2).
 
 ### 18.3 What a version bump obliges, and what it does not
 
@@ -4194,15 +4291,16 @@ document, and the same document runs the same way in a test run as in a
 real one, except where this section says otherwise.
 
 The digest of a document's shape is the SHA-256 of its text with the
-`bindings:` block left out, and with the `every:`, `zone:` and
-`calendar:` lines of its schedule starts left out. Who holds each role
-and which systems it uses change whenever an organization swaps an agent
-or upgrades one, and those are exactly the changes a suite should be run
-against, not refused by. When a scheduled run begins changes nothing a
-run does, so moving a schedule keeps a suite too. Everything else is in
-the digest: the starts and their words, the phases, their order, their
-automation levels, the gates, the ways back, the handoffs and what the
-trigger carries.
+`bindings:` block left out, and with the `suggested rule:` and
+`counted from:` lines of its schedule starts left out. Who holds each
+role and which systems it uses change whenever an organization swaps an
+agent or upgrades one, and those are exactly the changes a suite should
+be run against, not refused by. When a scheduled run begins changes
+nothing a run does, so a new suggested rule keeps a suite too, and an
+organization's schedule is not in the document at all. Everything else
+is in the digest: the starts and their words, the phases, their order,
+their automation levels, the gates, the ways back, the handoffs and
+what the trigger carries.
 
 Where a test case was written for a shape the document no longer has, a
 runtime MUST refuse to run it and say so. A test that passes against a
@@ -4223,10 +4321,10 @@ trigger: on request - the test case revise-then-publish
 A test run's `trigger:` line names the start its test case stands in
 for, which is on request unless the test case says otherwise with a
 `start:` line naming another kind, and it names the test case where a
-real run names a person, an occurrence or a record. A schedule never
-begins a test run, and a test run never counts as an occurrence of a
-schedule: an occurrence a test run stood in for is still owed a real
-run.
+real run names a person, an occurrence or a record. An organization's
+schedule never begins a test run, and a test run never counts as an
+occurrence of one: an occurrence a test run stood in for is still owed
+a real run.
 
 Every phase a person would sign is recorded as answered by the test
 case, naming it, with the answer and the time. A runtime MUST NOT record

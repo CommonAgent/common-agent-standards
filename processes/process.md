@@ -29,9 +29,8 @@ owner: <who owns this document>     effective: <date>
 trigger: <what starts a run, in brief>
          start: on an event - <a record that changes>
                 watch: record=<record> system=<system> change=<change>
-         start: on a schedule - <the cadence, in words>
-                every: <an RFC 5545 recurrence rule>
-                zone: <time zone>   calendar: <working-day calendar>
+         start: on a schedule - suggested: <the cadence, in words>
+                suggested rule: <an RFC 5545 recurrence rule>
          start: on request - <who may ask>  (the default; or
                 `not on request - <why>`)
 concurrency: <one run at a time | runs may overlap>
@@ -94,11 +93,15 @@ A run begins in one of three ways, and a process can have several:
   it, and a person can start any process unless you write
   `start: not on request` and say why.
 - **On a schedule.** A cadence comes round: every Monday, the first
-  working day of each month. Write it in your own words, and beside
-  them as a recurrence rule, the iCalendar `RRULE` that calendar
-  software already reads, with your time zone and the calendar that
-  says which days you work. A reference process suggests a cadence;
-  your copy says yours.
+  working day of each month. The process suggests the cadence, in
+  words and beside them as a recurrence rule, the iCalendar `RRULE`
+  that calendar software already reads. Your actual schedule (the
+  hour, your time zone, the days your organization works, whether it
+  is on) is not in the process: it is kept where your runs are started,
+  starting from the suggestion, and changing it changes nothing in the
+  process. Work timed by the fiscal year is suggested relative to it,
+  such as "the first working day of the quarter before the fiscal year
+  starts".
 - **On an event.** A record changes in a system: a competitor's move is
   reported, a refund request arrives. The `watch:` line names the
   record, the system and the change.
