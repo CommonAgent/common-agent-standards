@@ -2,6 +2,10 @@
 
 Every version of the Common Agent Specification and what it changed, newest first. Each entry was written into the specification when its version was drafted, and is reproduced here word for word. A version is tagged in the Common Agent Standards repository as `common-agent-v` followed by the version, such as `common-agent-v0.26.0-draft`, and the text of [SPEC.md](SPEC.md) at that tag is the text of that version. Versions before 0.26.0-draft were drafted before the specification moved to this repository and have no tags here.
 
+## 0.45.1 (2026-12-16)
+
+Two sentences now say what 0.45.0 meant. Section 6.14.4 no longer calls the `schema` of a `can_use` entry the one address a Descriptor carries, because an output's `schema` (Section 6.2) is one too, and Section 12.6, rule 3 names the exception for both: a `schema` on a `can_use` entry or on an output is read as a name and never fetched. Nothing that conformed to 0.45.0 stops conforming, and no section number changes.
+
 ## 0.45.0 (2026-12-16)
 
 An output of an offering MAY carry `schema` (Section 6.2), the absolute `https` URL of the standing asset kind it produces (Section 6.14), read as a name and never fetched, as the `schema` of a `can_use` entry is. Its `kind` stays the media type of its bytes. A platform MAY offer such an output to the person as a draft of that standing asset, which goes into use only through the approvals of Section 6.14.2, and an agent never puts a standing asset into use by delivering an output. The check of Section 6.8 confirms that an output's `schema`, where present, is an absolute `https` URL, and Section 6.14.7 shows one beside the `can_use` entry that names the same URL. The minor version moves because what conformance requires changes: a Descriptor whose output carries a `schema` that is not an absolute `https` URL does not conform. No section number changes.
