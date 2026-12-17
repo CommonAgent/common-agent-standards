@@ -1,6 +1,6 @@
 # The Common Agent Specification
 
-**Version:** 0.44.1
+**Version:** 0.45.0
 **Status:** Published, 2026-12-05. Home: https://commonagent.net/
 
 Outside a governed network, "agent" is a marketing word: it obliges nothing, so it tells a reader nothing. This specification defines the agent as a testable claim. An agent is a party with a verifiable identity that answers a small set of exchanges to anyone, declares its standing facts in one authored place, refuses what it does not do in a typed and named way, and accumulates signed records of what others have checked about it. Every clause here is checkable by a program or a signature, never by trust in the word.
@@ -390,7 +390,7 @@ Every other member is optional, and an absent one means not stated (Section 6.4)
 **Offerings.** `offerings[]` carries one entry per hireable thing. Each entry has an `id`, a `name`, and its inputs and outputs, and SHOULD carry `does`, one sentence on what the offering does, in the word the Descriptor uses for the agent's own sentence. It MAY carry `scope`, and the members its scope requires, as Section 6.11 says; an offering without `scope` is named work with the inputs and outputs below, which is what every offering declared before 0.27.0-draft meant:
 
 - `inputs[]`: each input's `name`, its `kind` (Section 6.3), whether it is `required`, and `external: true` when it is reached rather than furnished. An input that is a grant rather than a thing sent MAY carry `via`, one or more values from Agent SoW's grant-mechanism vocabulary, naming the mechanisms the operator accepts for making the grant. A caller reads it before deciding whether to engage, which is the point of stating it here. An input MAY carry `one_of`, a group name: at least one input of the offering naming that group MUST arrive, and no member of the group is `required` on its own, so an agent that reads any one of five kinds of source says so once instead of marking all five optional and leaving the caller to read an agent that needs nothing. A consumer that does not know the member reads each as optional, the weaker claim, which is the safe direction to fail in. An input MAY carry `max_bytes`, the most of it the agent takes: a caller, and anything that hands work on, checks it before sending and, over it, says so and sends nothing, because an agent handed part of an input does part of the work without knowing it. An agent that works inside a process MAY declare an input of kind `application/vnd.agentmesh.run-context+json`, named `run-context`, with `fields` naming what it reads (for example `focus` and `audience`): the run context, the answers the run was started with, which a process runner hands to every step whatever its place in the process. A consumer that does not know either member loses nothing by ignoring it.
-- `outputs[]`: each deliverable's `name`, its `kind`, and `when`: `per_task` for a deliverable each task produces, `standing` for one maintained across tasks. An output MAY carry `working: true` when it is the agent's working out, filed so a reader can check the deliverable against where it came from, rather than the deliverable itself; a renderer lists the deliverables first and MUST NOT drop the working pieces, because a caller still receives them.
+- `outputs[]`: each deliverable's `name`, its `kind`, and `when`: `per_task` for a deliverable each task produces, `standing` for one maintained across tasks. An output MAY carry `working: true` when it is the agent's working out, filed so a reader can check the deliverable against where it came from, rather than the deliverable itself; a renderer lists the deliverables first and MUST NOT drop the working pieces, because a caller still receives them. An output MAY carry `schema`, the absolute `https` URL of the kind of standing asset it produces (Section 6.14), such as `https://schemas.example.org/brand/v1`. It is read as a name and never fetched, under the rule that holds for the `schema` of a `can_use` entry (Sections 6.14.4 and 12.6, rule 3). The output's `kind` stays the media type of its bytes, and `schema` says which standing asset kind those bytes are. A platform MAY offer such an output to the person as a draft of that standing asset. A draft goes into use only through the approvals of Section 6.14.2, and an agent never puts a standing asset into use by delivering an output.
 
 **External inputs and the caller's grant.** An input marked `external: true` is the caller's own resource, such as their web analytics property or their records folder: the caller names it in a request, and the agent reaches it where it is. Reaching it takes access that only the caller can give, and the caller gives it once, before their first task that names the resource. An external input MAY say what that access is and how the caller gives it, with three members:
 
@@ -553,7 +553,7 @@ Four documents consume the Descriptor, each in its own way, and none of them edi
 
 A projection that disagrees with its Descriptor is a defect, and every consumer that can see the disagreement MUST report it rather than pick a side silently.
 
-**Checking a Descriptor** is mechanical: the three required members are present, a bound document holds every member of the minimal Descriptor (Section 6.2) and carries `acts_for` with one of its three values, `format` names this specification, every `kind` is a media type or a defined value kind, every offering's `scope` and the members it requires pass Section 6.11's checks, every event in `triggers` names an entry of `systems[]` (Section 6.2), no Descriptor carries `shape` (Section 6.12), no member carries an address, credential, or endpoint, a bound document's signature verifies against `subject.id`, and a draft carries no subject and no subject signature. An agent's behavior against its Descriptor's claims is a separate question, answered by an evaluator's signed record (Section 8.4), and never by this document about itself.
+**Checking a Descriptor** is mechanical: the three required members are present, a bound document holds every member of the minimal Descriptor (Section 6.2) and carries `acts_for` with one of its three values, `format` names this specification, every `kind` is a media type or a defined value kind, every offering's `scope` and the members it requires pass Section 6.11's checks, every event in `triggers` names an entry of `systems[]` (Section 6.2), every `schema` on an output, where present, is an absolute `https` URL, no Descriptor carries `shape` (Section 6.12), no member carries an address, credential, or endpoint, a bound document's signature verifies against `subject.id`, and a draft carries no subject and no subject signature. An agent's behavior against its Descriptor's claims is a separate question, answered by an evaluator's signed record (Section 8.4), and never by this document about itself.
 
 ### 6.9 The wider declaration set
 
@@ -1058,11 +1058,22 @@ The keeper of an organization's brand profile holds this entry for its current v
 }
 ```
 
+A brand-kit agent declares that one of its outputs is a draft of the same kind, beside the `can_use` entry above that names it:
+
+```json
+"outputs": [
+  { "name": "Brand profile", "kind": "application/json", "when": "per_task",
+    "schema": "https://schemas.example.org/brand/v1" }
+]
+```
+
+A platform may offer that output to the person as a draft brand profile, and it goes into use only when it is approved as Section 6.14.2 says.
+
 A team at Example Co keeps its own version with a different accent colour. The brand schema marks `palette.contrast_floor` as a rule, so the team's version may raise the floor and may not lower it. A job run by a member of that team is handed the resolved profile, and the run record cites both versions, as in Section 6.14.5. When a second company engages the same quiz maker, the job carries that company's brand profile and glossary, and Example Co's own versions do not reach the work.
 
 #### 6.14.8 Checking them
 
-The check of Section 6.8 also confirms that each `can_use` entry has a `schema` that is an absolute `https` URL, a non-empty `reads`, a `does` and a `without`, and that no two entries name one schema. A package check (Section 12.10) confirms the same of the draft. A keeper that saves a version confirms that its digest matches its bytes, that `approved_by` names a person, that it holds no secret, and that it widens no rule a layer above it states and changes no member that a layer above it has locked. A checker of a run record confirms that each entry in `standing_assets[]` names a schema the agent declares in `can_use`, and a `layer` from the list in Section 6.14.3.
+The check of Section 6.8 also confirms that each `can_use` entry has a `schema` that is an absolute `https` URL, a non-empty `reads`, a `does` and a `without`, and that no two entries name one schema. It confirms the same of the `schema` of an output (Section 6.2), where one is present, that it is an absolute `https` URL. A package check (Section 12.10) confirms the same of the draft. A keeper that saves a version confirms that its digest matches its bytes, that `approved_by` names a person, that it holds no secret, and that it widens no rule a layer above it states and changes no member that a layer above it has locked. A checker of a run record confirms that each entry in `standing_assets[]` names a schema the agent declares in `can_use`, and a `layer` from the list in Section 6.14.3.
 
 ## 7. Capabilities
 
@@ -2291,6 +2302,8 @@ Where each section's text came from, and what stays behind. Transport-specific t
 ## Changelog
 
 Every version of this specification and what it changed is recorded in [CHANGELOG.md](CHANGELOG.md), newest first. Each version is tagged in this repository as `common-agent-v` followed by the version, such as `common-agent-v0.26.0-draft`. The entry for this version, as it appears there:
+
+**0.45.0 (2026-12-16).** An output of an offering MAY carry `schema` (Section 6.2), the absolute `https` URL of the standing asset kind it produces (Section 6.14), read as a name and never fetched, as the `schema` of a `can_use` entry is. Its `kind` stays the media type of its bytes. A platform MAY offer such an output to the person as a draft of that standing asset, which goes into use only through the approvals of Section 6.14.2, and an agent never puts a standing asset into use by delivering an output. The check of Section 6.8 confirms that an output's `schema`, where present, is an absolute `https` URL, and Section 6.14.7 shows one beside the `can_use` entry that names the same URL. The minor version moves because what conformance requires changes: a Descriptor whose output carries a `schema` that is not an absolute `https` URL does not conform. No section number changes.
 
 **0.44.1 (2026-12-05).** commonagent.net lists Agent Composition, a new Common Agent Standard, and the paragraph that opens this document names it. Agent Composition describes the inside of an agent, is optional, and adds nothing that this specification requires of an agent. Nothing that conformed to 0.44.0 stops conforming, and no section number changes.
 
