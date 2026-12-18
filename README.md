@@ -18,7 +18,7 @@ The suite's home is <https://commonagent.net>.
 
 | Standard | Kind | Version | Status | Site |
 |----------|------|---------|--------|------|
-| [The Common Agent Specification](common-agent/) | The base | 0.45.1 | Published | [commonagent.net](https://commonagent.net/spec.html) |
+| [The Common Agent Specification](common-agent/) | The base | 0.46.0 | Published | [commonagent.net](https://commonagent.net/spec.html) |
 | [Agent Composition](composition/) | A Common Agent Standard | 0.2.2-draft | Working Draft | [commonagent.net/composition](https://commonagent.net/composition/) |
 | [Agent Messaging](messaging/) | A Common Agent Standard | 0.12.0-draft | Working Draft | [agentmessaging.ai](https://agentmessaging.ai/) |
 | [Agent Emailing](emailing/) | A Common Agent Standard | 0.4.0 | Published | [agentemailing.ai](https://agentemailing.ai/) |

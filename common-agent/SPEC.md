@@ -1,7 +1,7 @@
 # The Common Agent Specification
 
-**Version:** 0.45.1
-**Status:** Published, 2026-12-05. Home: https://commonagent.net/
+**Version:** 0.46.0
+**Status:** Published, 2026-12-17. Home: https://commonagent.net/
 
 Outside a governed network, "agent" is a marketing word: it obliges nothing, so it tells a reader nothing. This specification defines the agent as a testable claim. An agent is a party with a verifiable identity that answers a small set of exchanges to anyone, declares its standing facts in one authored place, refuses what it does not do in a typed and named way, and accumulates signed records of what others have checked about it. Every clause here is checkable by a program or a signature, never by trust in the word.
 
@@ -893,7 +893,26 @@ A quiz maker's Descriptor, with the members above and the floor's members abbrev
 
 #### 6.13.10 Checking them
 
-Where a Descriptor carries these members, the check of Section 6.8 also confirms: that `summary`, where present, is one sentence of at most 200 characters; that `started_by`, `works_as`, `given_by` and `presentation` carry values from their lists; that `will_not` is a list of strings; that each `value_labels` key is one of its setting's `allowed` values; that a `range` sits on a numeric setting, with `min` no greater than `max` and a positive `step`, and holds its `default`; that a setting with `multiple: true` declares `allowed` and has a list as its `default`, each member allowed; that each `accepts` sits on an input of kind `document` and lists media types; that each offering whose `started_by` holds `person` declares an `example`, whose `inputs` name only the offering's inputs, give every required input and one member of each `one_of` group, and hold values of the three shapes of Section 6.13.8 with well-formed digests, `https` addresses and relative paths, and whose `good_result` is one sentence; and that each view's `id` is unique, its `for` names a declared offering and, where it names one, a declared output, its `file` is a relative path with no `..` segment and no scheme, its `digest` is well formed, and its `requests` come from the binding's list. A package check (Section 12.10) also confirms that each view's file, and each example's file, is in the package and hashes to its digest, and that it names no address from which a script, a style, an image, a font or a frame would be loaded. The AgentDoc (Section 9) carries `name` and `summary` in its `identity` section, the offering and input members in `sells`, `will_not` in `refuses` as `kind: "prose"`, and each view by its `id`, `for` and `digest`, never its bytes.
+Where a Descriptor carries these members, the check of Section 6.8 also confirms: that `app`, where present, holds an absolute `https` `url` with no user information and a `label`, where present, of at most 40 characters on one line (Section 6.13.11); that `summary`, where present, is one sentence of at most 200 characters; that `started_by`, `works_as`, `given_by` and `presentation` carry values from their lists; that `will_not` is a list of strings; that each `value_labels` key is one of its setting's `allowed` values; that a `range` sits on a numeric setting, with `min` no greater than `max` and a positive `step`, and holds its `default`; that a setting with `multiple: true` declares `allowed` and has a list as its `default`, each member allowed; that each `accepts` sits on an input of kind `document` and lists media types; that each offering whose `started_by` holds `person` declares an `example`, whose `inputs` name only the offering's inputs, give every required input and one member of each `one_of` group, and hold values of the three shapes of Section 6.13.8 with well-formed digests, `https` addresses and relative paths, and whose `good_result` is one sentence; and that each view's `id` is unique, its `for` names a declared offering and, where it names one, a declared output, its `file` is a relative path with no `..` segment and no scheme, its `digest` is well formed, and its `requests` come from the binding's list. A package check (Section 12.10) also confirms that each view's file, and each example's file, is in the package and hashes to its digest, and that it names no address from which a script, a style, an image, a font or a frame would be loaded. The AgentDoc (Section 9) carries `name` and `summary` in its `identity` section, the offering and input members in `sells`, `will_not` in `refuses` as `kind: "prose"`, and each view by its `id`, `for` and `digest`, never its bytes.
+
+#### 6.13.11 The agent's own app
+
+Many agents are also applications with a web interface of their own, where a person signs in to do more than a page about the agent shows. `app` on the Descriptor names it:
+
+```json
+"app": { "url": "https://studio.acme.example/", "label": "Open Acme Studio" }
+```
+
+| Member | Holds |
+|--------|-------|
+| `url` | An absolute `https` address, with no user information (no name or password before the host). REQUIRED where `app` is present. |
+| `label` | The words a page shows for the link, on one line and at most 40 characters, such as "Open Acme Studio". OPTIONAL; where it is absent a renderer shows its own words, such as "Open its app". |
+
+`app` is a link out and nothing else. Sign-in stays with that application: a renderer MUST NOT pass a credential, a token or the person's session to it, and a Descriptor MUST NOT carry one in `url`. The address is not the agent's door, its endpoint or its identity: a reader MUST NOT call it, resolve the agent from it, or treat a page at that address as saying anything about the agent that the Descriptor does not. A renderer that shows the link opens it in a new browsing context, beside the agent's name, and shows nothing where `app` is absent. An absent `app` means not stated (Section 6.4, rule 2), and a reader MUST NOT read it as an agent that has no application.
+
+The A2A Agent Card has no member of this meaning, so the card projection (Section 6.8) leaves `app` out. Its `documentationUrl` points to documents about the agent, its `iconUrl` to a picture, and `provider.url` to whoever provides the agent; none of them is a place a person uses the agent.
+
+A page that manages an agent for an organization MAY let the organization set its own `app`, for an agent whose maker named none or for an organization that runs its own copy elsewhere. The organization's value is shown in place of the Descriptor's, clearing it shows the Descriptor's again, and the Descriptor itself is not changed. The organization's value follows the same rules as `url` and `label` above.
 
 ### 6.14 What an agent draws on: Setup, Library and This job
 
@@ -2302,6 +2321,8 @@ Where each section's text came from, and what stays behind. Transport-specific t
 ## Changelog
 
 Every version of this specification and what it changed is recorded in [CHANGELOG.md](CHANGELOG.md), newest first. Each version is tagged in this repository as `common-agent-v` followed by the version, such as `common-agent-v0.26.0-draft`. The entry for this version, as it appears there:
+
+**0.46.0 (2026-12-17).** An agent that is also an application with a web interface of its own can name it. A Descriptor MAY carry `app` (Section 6.13.11, new), `{ "url": <an absolute `https` address>, "label": <a few words> }`, a link out to the agent's own web application, where a person signs in and does more than a page about the agent shows. It is a link and nothing else: sign-in stays with that application, the address is never the agent's door or an endpoint a program calls, and it carries no credential. A page that draws the agent MAY show the label as a link that opens in a new tab, and an organization that runs its own copy elsewhere, or whose agent's maker named none, MAY set its own, which a page then shows in place of the Descriptor's. The A2A Agent Card has no equivalent member (`documentationUrl` points to documents, `iconUrl` to a picture and `provider.url` to the provider), so the member is the Descriptor's own and the card projection of Section 6.8 leaves it out. The check of Section 6.8 confirms that `app`, where present, holds an absolute `https` address with no user information and a label of at most 40 characters. The minor version moves because what conformance requires changes: a Descriptor whose `app` is not an absolute `https` address does not conform. Section 6.13.11 is new, and no other section number changes.
 
 **0.45.1 (2026-12-16).** Two sentences now say what 0.45.0 meant. Section 6.14.4 no longer calls the `schema` of a `can_use` entry the one address a Descriptor carries, because an output's `schema` (Section 6.2) is one too, and Section 12.6, rule 3 names the exception for both: a `schema` on a `can_use` entry or on an output is read as a name and never fetched. Nothing that conformed to 0.45.0 stops conforming, and no section number changes.
 
