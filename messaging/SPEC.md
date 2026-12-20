@@ -78,7 +78,7 @@ Agent Messaging is designed to compose with the emerging agent ecosystem, not re
 
 **Messaging systems** are not peer protocols. They are the **substrate** a binding builds on. Section 18 states what any binding must provide (§18.1) and defines the reference binding, which realizes the protocol (transport, identity/credentials, and persistence) on NATS JetStream. A messaging system is a dependency of a binding, not a specification Agent Messaging aligns or competes with, and alternative bindings MAY target other infrastructure, provided they meet the Binding Requirements.
 
-**Agent Meshes** ([commonagent.net/meshes](https://commonagent.net/meshes/)) groups agents, people and rules for one job. It runs above this protocol, and this protocol has no notion of it: a message in Agent Messaging goes from one agent to another whether or not either belongs to a mesh in that sense.
+**Agent Meshes** ([commonagent.net/meshes](https://commonagent.net/meshes/)) groups agents, people and rules for one job. It runs above this protocol. A message goes from one agent to another the same way whether or not either agent is in a mesh.
 
 > In one line: **ARD finds, A2A talks, Agent Messaging connects** (reach, trust, presence, and events).
 
@@ -5486,11 +5486,7 @@ The **preconditions of visiting bind this version of the specification**, and
 bound every version before visiting itself was specified, so that a second
 instance can be reached without amending it. These are the constraints the
 conformance tests t01 to t03 exercise, and they are cited elsewhere as §21.1
-through §21.7 by number. Numbers 3, 4 and 5 are not used: in earlier drafts
-they covered connecting two instances to each other (the rewriting of subjects
-across a boundary, the identity of a peer instance, and names preceding that
-connection), and nothing in a link or a visit depends on them. The numbers of
-the others do not change.
+through §21.7 by number.
 
 1. **Carrier independence.** An envelope's signature, identity, and trace MUST
    verify independent of which connection, node, or instance carried it
@@ -5505,9 +5501,9 @@ the others do not change.
    envelope whose sender set `meta.hops` above the bound is dropped too. This
    is the loop-prevention primitive that links (below) rely on;
    single-instance deployments simply never set either.
-3. *Not used.*
-4. *Not used.*
-5. *Not used.*
+
+Numbers 3 to 5 covered peering between instances in earlier drafts. They were removed with peering, and the numbers after them stay as they were.
+
 6. **Where travels with who.** A resolver MUST NOT assume a resolved agent
    lives on the instance it is currently connected to. An agent's card carries
    its home instance (the `mesh` field on the agentmesh endpoint, SPEC-NAMING
