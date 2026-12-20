@@ -10,8 +10,8 @@
 // Environment (set by the harness): MESH_URL, MESH_CREDS_JWT, MESH_CREDS_SEED,
 // MESH_AGENT_SEED.
 import { createInterface } from "node:readline";
-import { jwtAuthenticator } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk } from "../../peering/lib/sdk.mjs";
+import { jwtAuthenticator } from "../../lib/mesh.mjs";
+import { sdkModule as sdk } from "../../lib/sdk.mjs";
 
 const te = new TextEncoder();
 const say = (o) => process.stdout.write(JSON.stringify(o) + "\n");

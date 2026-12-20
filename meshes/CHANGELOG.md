@@ -4,6 +4,10 @@ Versions of Agent Meshes tagged in this repository, newest first. A version is
 tagged as `meshes-v` followed by the version, and the text in this folder at
 that tag is the text of that version.
 
+## 0.4.0-draft (2026-12-20)
+
+Connections between meshes of two organizations move to a new extension, EXT-1 Connections between organizations. In this version both meshes of a connection belong to one organization, and a host may open a connection between two organizations only if it implements the extension. The extension makes signed acts under a mandate required, and adds the terms of a connection and the duties of each host. The notice when a new organization joins a receiving mesh moves from rule 21 to the extension. The terms logical mesh and infrastructure mesh are removed: a mesh is what this specification defines, and Agent Messaging is one network a mesh's agents may talk over. A new section 3.1 says how the host reaches an offered agent: over Agent Messaging, A2A, Agent Emailing or by running it, with every piece of work starting at the host. A mesh may also offer a plain A2A agent by the address of its Agent Card; the host records the card's digest and pauses the agent when the card changes. No existing section or rule number changes.
+
 ## 0.3.2-draft (2026-12-20)
 
 The subtitle and the pages of commonagent.net/meshes/ are rewritten in plain, full sentences. No rule changes.

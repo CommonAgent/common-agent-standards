@@ -1,16 +1,16 @@
 # Agent Messaging: the RabbitMQ binding
 
-Version 0.1, for Agent Messaging 0.7 (`SPEC.md`), core profile. Written 2026-10-12 with step 9 of
+Version 0.1.1, for Agent Messaging 0.7 (`SPEC.md`), core profile. Written 2026-10-12 with step 9 of
 `docs/agent-messaging-server-plan.md`. It is kept in this repository for now; publishing it on agentmessaging.ai
 beside the Bindings page is a later step.
 
 SPEC.md §18 separates the abstract protocol from the binding that realizes it. §18.2 to §18.10 define the reference
 binding, NATS JetStream. This document defines a second binding: RabbitMQ (AMQP 0-9-1) for messaging, with a
 Postgres database beside it for state. It says how each requirement of §18.1 is met, and it documents the
-mesh-server interface (§18.1, last paragraph): the wire protocol, the connection handshake, what a permission
+messaging-server interface (§18.1, last paragraph): the wire protocol, the connection handshake, what a permission
 allows, and acknowledgment, redelivery and resume.
 
-As §18.1 says, a node built for one binding does not talk to a mesh server of another. Agents on the two bindings
+As §18.1 says, a node built for one binding does not talk to a messaging server of another. Agents on the two bindings
 interoperate at the envelope and primitive layer, not on the wire. Everything above the wire is unchanged: the
 envelope (§5), signatures (§4.5), subjects (§14), the primitives (§6), tasks (§7) and the services' subjects and
 answers.
@@ -18,9 +18,9 @@ answers.
 Where this document says "the server", it means an Agent Messaging server running this binding (the Agent
 Messaging Server with `MESH_BROKER=rabbitmq`).
 
-## 1. What a mesh on this binding runs
+## 1. What an instance on this binding runs
 
-- **RabbitMQ 4**, one virtual host per mesh (default `mesh`), with the management plugin and the HTTP
+- **RabbitMQ 4**, one virtual host per instance (default `mesh`), with the management plugin and the HTTP
   authentication backend (`rabbitmq_auth_backend_http`) enabled, and `max_message_size` set to 1 MB (§18.9).
 - **Postgres**, any version the server supports (tested on 18), reached by a connection URL with the password in a
   file. It holds the keyed records, the streams, the account (the binding's resolver) and the broker sessions. It
@@ -29,7 +29,7 @@ Messaging Server with `MESH_BROKER=rabbitmq`).
 
 ## 2. The wire
 
-The mesh-server protocol is **AMQP 0-9-1** as RabbitMQ implements it, over TCP (`amqp://`, port 5672) or TLS
+The messaging-server protocol is **AMQP 0-9-1** as RabbitMQ implements it, over TCP (`amqp://`, port 5672) or TLS
 (`amqps://`, port 5671). Its framing, methods and properties are defined by the AMQP 0-9-1 specification and
 RabbitMQ's documentation of its extensions (direct reply-to, publisher returns, consumer cancel notification).
 This document does not restate them.
@@ -111,8 +111,8 @@ body before sending it (`MAX_PAYLOAD_EXCEEDED`, §6.4b); larger payloads travel 
 ## 3. The connection handshake and identity (§4, §18.2)
 
 RabbitMQ has no operator, account and user chain of its own. The key chain is the same as the reference binding's:
-an operator, an operator signing key, and the mesh's account with its signing keys (one for the server's own
-credentials, one for every node credential, which the mesh-wide pause takes out). The **account JWT**, signed by
+an operator, an operator signing key, and the instance's account with its signing keys (one for the server's own
+credentials, one for every node credential, which the network-wide pause takes out). The **account JWT**, signed by
 the operator or its signing key, is this binding's resolver: the server keeps it in Postgres.
 
 A **node credential** is the same JWT the reference binding uses (§18.2): issued by one of the account's signing
@@ -163,7 +163,7 @@ The reserved `mesh.peer.>` prefix (§14.1) is in every credential's deny lists, 
 
 ## 5. Live revocation (§4.8, §4.12)
 
-Revocation is the key chain's own: the account JWT gains a revocation (or, for the mesh pause, loses a signing
+Revocation is the key chain's own: the account JWT gains a revocation (or, for the network pause, loses a signing
 key), re-signed by the operator signing key, and is pushed to the binding. On this binding the push is a write of
 the account JWT in Postgres, refused unless the operator or its signing key signed it and it is not older than the
 one held. The server then closes, through RabbitMQ's management API and its connection tracking by user name,
@@ -253,9 +253,9 @@ There is no publish-side deduplication in RabbitMQ. Deduplication happens **on r
 | Tenant import and export | Not offered: the server runs its tenants in one virtual host as records it enforces itself, the tenancy model §1.6 allows (the capabilities answer says `one_rabbitmq_vhost`) |
 | Presence with TTL expiry | Node heartbeats on `mesh.heartbeat.<node>` over the exchange; the registry keeps presence in Postgres (`mesh_presence_agent`), takes a node offline when its signed heartbeats stop for longer than the time to live, and §9.6's lookup answers from it (c06, c23) |
 
-## 9. Finding the mesh (§18.10)
+## 9. Finding the instance (§18.10)
 
-A credential-issuing answer from a mesh on this binding carries the `mesh` object of SPEC.md §18.10 with the
+A credential-issuing answer from an instance on this binding carries the `mesh` object of SPEC.md §18.10 with the
 broker's addresses in `endpoints`, a list of URLs whose scheme names the binding. This binding's schemes are
 `amqp://` and `amqps://` (`amqp://host:5672/mesh`, the path naming the virtual host). A client dials the first
 address whose scheme it speaks. `nats_endpoints`, which only the reference binding needs, is sent as an empty list.
@@ -264,10 +264,10 @@ The capabilities answer (`GET /v1/capabilities`) says `"binding": "rabbitmq"`.
 
 ## 10. Conformance
 
-The core conformance profile (`conformance/run.mjs`) runs against a mesh on this binding with `MESH_WS_URL` set to
-its `amqp://` address. The suite reaches the mesh through the SDK's AMQP transport. The checks that read JetStream
+The core conformance profile (`conformance/run.mjs`) runs against an instance on this binding with `MESH_WS_URL` set to
+its `amqp://` address. The suite reaches the instance through the SDK's AMQP transport. The checks that read JetStream
 state on the reference binding (c01b's consumer settings, c11's stream limits) check the same thing through what
 AMQP shows instead, and say so; a test that exists for one binding only declares it and is reported
 `binding-skip` on the other. The agreed results on this binding are `conformance/*/expectations.amqp.json`, and
-AgentMesh's CI runs the profile against a mesh on this binding, made from empty by first-run setup, whenever the
+AgentMesh's CI runs the profile against an instance on this binding, made from empty by first-run setup, whenever the
 binding or what it rests on changes.

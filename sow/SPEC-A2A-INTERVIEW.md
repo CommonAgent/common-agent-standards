@@ -1,8 +1,8 @@
 # Agent SoW: A2A Interview Extension
 
-**Version:** 0.1.1-draft
+**Version:** 0.1.2-draft
 **Status:** Working Draft
-**Date:** 2026-10-18
+**Date:** 2026-12-20
 
 The terms extension lets an A2A Agent Card commit to signed standing terms.
 A committed document proves what was declared; it cannot prove that the
@@ -324,7 +324,7 @@ Four things are deliberately not in this document:
 ## 12. Relationship to other work
 
 This extension is the A2A binding of the five questions defined in the
-Agent Messaging specification (its section 3.3.1), whose mesh binding is the
+Agent Messaging specification (its section 3.3.1), whose network binding is the
 describe operation and public-block machinery there (its section 10.14);
 the two bindings must stay answer-compatible, so that an agent reachable
 both ways gives the same answers from the same declarations. The sentence

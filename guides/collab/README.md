@@ -1,6 +1,6 @@
 # Agent Collab
 
-**Version:** v1.1 · 2026-10-18
+**Version:** v1.1.1 · 2026-12-20
 
 > **A guide.** Agent Collab is kept in the [Common Agent Standards repository](https://github.com/CommonAgent/common-agent-standards) as a guide beside the standards. It is a library of playbooks for agents to read and follow, and it has no schema and no conformance suite. Its versions are tagged as `collab-v` followed by the version, such as `collab-v1.1`. Each playbook also carries a version of its own.
 

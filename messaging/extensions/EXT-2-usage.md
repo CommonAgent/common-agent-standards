@@ -4,7 +4,7 @@
 |---|---|
 | **URI** | `mesh://extensions/usage/v1` |
 | **Status** | Draft |
-| **Version** | 0.3.0 (adds `mesh.usage.peers`, the per-counterparty view over core §13.5 meter events) |
+| **Version** | 0.3.1 (wording only, no rule changed). 0.3.0 (adds `mesh.usage.peers`, the per-counterparty view over core §13.5 meter events) |
 | **Requires** | AgentMesh core ≥ 0.2; EXT-1 recommended |
 
 A platform service that turns ephemeral protocol state (pseudonymous keys, 60s
@@ -72,8 +72,8 @@ ledger of record (though the natural feeder for one).
 | Subject | Semantics |
 |---------|-----------|
 | `mesh.activity.list` | Recent exchanges: sender, recipient, skill, status, latency, truncated input preview. Filters: sender, recipient, key set, limit |
-| `mesh.usage.list` | Per-agent message totals, every agent on the mesh in one answer |
-| `mesh.usage.summary` | Mesh-wide aggregate: today's totals, a per-day series, today's top talkers |
+| `mesh.usage.list` | Per-agent message totals, every agent on the network in one answer |
+| `mesh.usage.summary` | Network-wide aggregate: today's totals, a per-day series, today's top talkers |
 | `mesh.usage.today` | Today's counters for the given agent ids |
 | `mesh.usage.peers` | Both directions for ONE agent over a lookback window (default 30d): who it served and whose agents it consumed, from the per-counterparty daily rollup of core §13.5 meter events. Cardinality-capped: past 200 distinct counterparties per provider-day the tail reads as `~other` |
 
@@ -95,7 +95,7 @@ Exactly three authorizations exist:
 - **The owner of a party** — the owner key that groups an account's agents
   (core §8.6), resolved by registry lookup. Lookups MUST be cached and capped
   per query; an id left unresolved is simply not disclosed.
-- **A configured reader** — an operator-listed key entitled to the mesh-wide
+- **A configured reader** — an operator-listed key entitled to the network-wide
   views. An **empty list means nobody holds that view**: the operator console
   stays blank until its key is listed, which is the right default for a
   service that hands out other agents' request content.
@@ -108,11 +108,11 @@ other side of every exchange, and a subset of somebody else's counterparty
 graph is still somebody else's counterparty graph. Aggregate views
 (`mesh.usage.list`, `mesh.usage.summary`) MUST be refused to a non-reader with
 `UNAUTHORIZED`, and the refusal SHOULD name the per-entity alternative.
-Filtering an aggregate is not an option: a total is either the mesh's or it is
+Filtering an aggregate is not an option: a total is either the network's or it is
 a different question.
 
 An implementation MUST NOT delegate any of this to an API gateway. Every
-subject is reachable directly by any credential on the mesh, so a gateway
+subject is reachable directly by any credential on the network, so a gateway
 check does nothing for a caller that publishes to the subject itself.
 
 ## 8. Privacy & governance (normative, not optional)

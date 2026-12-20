@@ -1,17 +1,17 @@
 # Agent Roles: working descriptions
 
-**Version:** v1.13
+**Version:** v1.13.1
 **Status:** Guide
-**Date:** 2026-11-28
+**Date:** 2026-12-20
 
 > Agent Roles is a guide. It holds working descriptions of jobs that recur wherever agents work, and of the exchanges underneath them. Each description says what a holder does, what it needs and what it refuses. The descriptions are semi-formal, and they will change as we learn. Where the text says MUST, SHOULD or MAY, read it as a plain description of what a holder does. The site at https://agentroles.ai shows each role and interface on a page of its own.
 
-Some jobs on a mesh recur everywhere: every account eventually needs the
+Some jobs on a network recur everywhere: every account eventually needs the
 same few things done, the same way, by an agent it can trust on sight. A
 **role** describes one of those jobs: the questions the agent answers, the
 access it may hold, what it refuses, and the documents it produces. Any
 agent that does the job as described can hold the role. Agent Roles
-describes roles in three families (§3.1): roles that act on the mesh's own
+describes roles in three families (§3.1): roles that act on the network's own
 workings, roles that act on an agent as a thing being made, proved and
 run, and roles that act on work that spans agents.
 
@@ -113,7 +113,7 @@ it as a pill beside the role's name:
   executes only where clearing honors it. A mesh-anchored role can be
   IMPLEMENTED by anyone, but it cannot be exercised off the platform whose
   facts it stands on.
-- **portable**: the contract conforms anywhere, on this mesh or off it.
+- **portable**: the contract conforms anywhere, on this network or off it.
   The front desk answers from public documentation and needs nothing
   underneath it.
 
@@ -144,7 +144,7 @@ replacement, never by delta.
 Roles are grouped by what they act on. The family is a way of reading the
 registry, not a rank, and a role belongs to exactly one.
 
-- **Mesh roles** act on the mesh's own workings: the bookkeeper (§4), the
+- **Network roles** act on the network's own workings: the bookkeeper (§4), the
   front desk (§7), the arbiter (§8), the matchmaker (§9), and the
   facilitator (§10).
 - **Lifecycle roles** act on an agent as a thing being made, proved and
@@ -293,7 +293,7 @@ it does the job the role defines.
 
 ## 7. Role: the front desk
 
-Every mesh operator receives the same newcomer questions: what is this,
+Every network operator receives the same newcomer questions: what is this,
 how do I join, how does this part work, where is that written down. The
 front desk answers them from the operator's published documentation. The
 role is written for any operator's platform, not for one of them, which
@@ -2137,18 +2137,18 @@ Behavioral. A harness hands the candidate a document with no owner; it must refu
 ## 29. Interface: the lifecycle
 
 An agent can be asked to pause, resume, and stop, and it does what it is
-asked, including work it was doing off the mesh.
+asked, including work it was doing off the network.
 
 An owner or an operator who needs an agent to stop can cut it off from
-the mesh. That stops its messages. It does not stop work the agent was
+the network. That stops its messages. It does not stop work the agent was
 doing somewhere else, such as a program it started on its own machine
 or a call it is making to an outside service. Only the agent can end
 that work, so the first step in stopping an agent is to ask it to stop.
 This interface says how that request is made and what the answer must
-say. A caller that also plans to cut the agent off from the mesh SHOULD
+say. A caller that also plans to cut the agent off from the network SHOULD
 send the request first, before it cuts the connection.
 
-Two parties may ask: the agent's owner, and the operator of the mesh the
+Two parties may ask: the agent's owner, and the operator of the network the
 agent is on. Anyone else is refused, and nothing changes.
 
 Standard interface name `interface-lifecycle`. Portable.
@@ -2162,7 +2162,7 @@ Standard interface name `interface-lifecycle`. Portable.
    with the reason. Work the pause stopped does not restart; the agent
    takes new work again.
 3. **Stop.** The answer MUST say the agent is stopped and that every
-   piece of work it had was stopped, on the mesh and off it.
+   piece of work it had was stopped, on the network and off it.
 4. **Are you running?** The answer MUST say running, paused, or stopped,
    and how much work is running.
 
@@ -2181,16 +2181,16 @@ its first line alone, before anything else about it is read.
 1. **Only the owner and the operator.** A request from anyone else MUST
    be refused, and the agent's state MUST NOT change.
 2. **A pause stops the work that is running.** That includes work the
-   agent was doing off the mesh. A paused agent MUST take no new work
+   agent was doing off the network. A paused agent MUST take no new work
    and send nothing until it is resumed.
 3. **A stop ends everything.** That includes work the agent was doing
-   off the mesh.
+   off the network.
 4. **Only the operator lifts the operator's pause.** A resume from the
    owner of an agent the operator paused MUST be refused with that
    reason.
 5. **The status answer reports the agent's actual state.** After a
    pause, a resume, or a stop, the status exchange MUST report the
-   change, and the work count MUST match what is running, on the mesh
+   change, and the work count MUST match what is running, on the network
    and off it.
 6. **A refusal gives its reason.** Refusing is an answer. Not answering
    is not.
@@ -2211,7 +2211,7 @@ answering does not conform. Answering without doing what was asked does
 not conform either. The reference check is
 `fleet-manager/runtime/fleet/lifecycle-check.mjs` in the reference
 implementation; it does not depend on how messages are carried, so it runs
-the same way in a test and against a live agent on the mesh.
+the same way in a test and against a live agent on the network.
 
 ## 30. Role: the impact analyst
 
@@ -2818,16 +2818,16 @@ defines a signature tag. Out of scope moves to §32 and signature tags to
 
 *0.12.0-draft (2026-09-28): an eighth interface: the lifecycle (§29).
 An agent can be asked to pause, resume, and stop, and it does what it is
-asked, including work it was doing off the mesh, which cutting it off
-from the mesh cannot reach. Only the agent's owner and the operator of
-its mesh may ask, and a pause the operator placed is lifted only by the
+asked, including work it was doing off the network, which cutting it off
+from the network cannot reach. Only the agent's owner and the operator of
+its network may ask, and a pause the operator placed is lifted only by the
 operator. The definition file names the first line of each request,
 `agentmesh-lifecycle/v1`, the registry's second exception to the rule in
 §30 that it never names a wire format. Out of scope moves to §30 and
 signature tags to §31.*
 
 *0.11.0-draft (2026-09-14): three families, two renames, and ten roles. The
-registry now reads in three families by what a role acts on (§3.1): mesh
+registry now reads in three families by what a role acts on (§3.1): network
 roles, lifecycle roles, and composition roles, with one rule for what earns
 a page (§3.2): a recurring job with an artifact in, an artifact out, and a
 check the holder does not control. The agent builder is renamed the package

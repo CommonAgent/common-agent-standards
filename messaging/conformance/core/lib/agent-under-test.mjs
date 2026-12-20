@@ -1,6 +1,6 @@
 // The AGENT under test, as opposed to the SDK module under test.
 //
-// The problem this solves: `../../peering/lib/sdk.mjs` imports a TypeScript
+// The problem this solves: `../../lib/sdk.mjs` imports a TypeScript
 // module, so every core test that needs a live agent has been an assertion
 // about the TypeScript SDK and nothing else. The Rust crate has never been run
 // against a real mesh by any test, and more SDKs are intended — each written
@@ -75,8 +75,8 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk, sdkUnderTest } from "../../peering/lib/sdk.mjs";
+import { jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk, sdkUnderTest } from "../../lib/sdk.mjs";
 
 const te = new TextEncoder();
 const td = new TextDecoder();

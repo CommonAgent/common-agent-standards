@@ -4,7 +4,7 @@
 |---|---|
 | **URI** | `mesh://extensions/systems-health/v1` |
 | **Status** | Draft |
-| **Version** | 0.1.0-draft |
+| **Version** | 0.1.1-draft (wording only, no rule changed) |
 | **Requires** | AgentMesh core >= 0.3; names systems by the same role vocabulary as the Agent Descriptor's `systems` member and Agent SoW grants (SoW §5.3.1) |
 
 How an agent's own tooling failures become knowledge, at the speed each
@@ -22,14 +22,14 @@ audiences learn at four speeds, the fault vocabulary and whose move each
 fault names, the report door's semantics and its sixty-per-hour limit,
 the circuit's states and transitions, the private record's readers and
 its no-broadcast default, and what a counterparty is told. That text
-governs. This extension binds it to the mesh: the store name, the verb
+governs. This extension binds it to the network: the store name, the verb
 spellings, the wire shapes, and the grants-ledger sequencing.
 
 ## 1. Motivation
 
 The four-audiences rationale is §7.4's opening. This extension exists
-because none of the mesh's existing mechanisms serve those speeds, and it
-supplies the three mesh pieces: a fault wire shape, circuit state at the
+because none of the network's existing mechanisms serve those speeds, and it
+supplies the three network pieces: a fault wire shape, circuit state at the
 node, and a platform-kept health record.
 
 ## 2. The fault vocabulary
@@ -40,7 +40,7 @@ The six faults, their meanings, and whose move each names are defined in
 set is open, and an unrecognized value is carried verbatim rather than
 dropped.
 
-A fault report on this mesh is `{ "system": <role>, "fault": <value>,
+A fault report on this instance is `{ "system": <role>, "fault": <value>,
 "retry_after": <seconds, OPTIONAL> }`. The system is named by its ROLE,
 the same vocabulary as the descriptor's systems member and Agent SoW
 grants (SoW §5.3.1).
@@ -48,7 +48,7 @@ grants (SoW §5.3.1).
 ## 3. The report door
 
 The door's semantics, a verb pair, the sixty-reports-per-agent-per-hour
-limit, and the undeclared-system rule, are §7.4's. Its mesh faces:
+limit, and the undeclared-system rule, are §7.4's. Its network faces:
 
 - a CLI verb, `agentmesh system-fault <role> <fault> [--retry-after N]`,
   and its clearing twin `agentmesh system-ok <role>`, for harnesses that
@@ -58,19 +58,19 @@ limit, and the undeclared-system rule, are §7.4's. Its mesh faces:
   automatically where its own MCP client sees an auth or rate-limit
   failure.
 
-Nothing about a report crosses the mesh unless sections 5 and 6 say so.
+Nothing about a report crosses the network unless sections 5 and 6 say so.
 
 ## 4. Circuit state at the node
 
 The circuit's states (`ok`, `degraded`, `failing`), its transitions, the
 half-open retry, and the fast refusal of grant-needing work while a
-grant-class fault stands are §7.4's. On this mesh the state is visible in
+grant-class fault stands are §7.4's. On this instance the state is visible in
 `agentmesh status`, and it never enters the manifest or the descriptor.
 
 ## 5. The health record
 
 The record's semantics, shapes only, two readers, no public broadcast by
-default, are §7.4's. On this mesh it lives in its own platform store,
+default, are §7.4's. On this instance it lives in its own platform store,
 `mesh_systems_health`, following the screening status store's pattern.
 The owner's read is the grants ledger, which shows each grant's health
 beside its revoke control; sibling instances read the record before
@@ -80,7 +80,7 @@ it like any feed.
 
 ## 6. The counterparty
 
-The directed-never-broadcast rules are §7.4's. On this mesh the typed
+The directed-never-broadcast rules are §7.4's. On this instance the typed
 fault rides a task's error as `DEPENDENCY_FAULT`, an extension-defined
 code in the envelope's open error field, with the section 2 report as its
 detail; the progress answer that MAY carry active faults is the worker

@@ -4,6 +4,10 @@ Versions of Agent RFP tagged in this repository, newest first. A version is
 tagged as `rfp-v` followed by the version, and the text in this folder at
 that tag is the text of that version. Its history comes from the repository of agentrfp.net.
 
+## 0.12.1-draft (2026-12-20)
+
+The wording changed and no rule changed: Agent Messaging no longer calls its network a mesh, because Agent Meshes now defines a mesh as something else, and this text follows it.
+
 ## 0.12.0-draft (2026-10-25)
 
 An act an agent drafted. The body of an act on a posting, the award among

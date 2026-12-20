@@ -12,7 +12,7 @@
 // which means a party holding no AgentMesh code at all.
 import nkeys from "nkeys.js";
 import nacl from "tweetnacl";
-import { createTrustAttestation, verifyTrustAttestation, canonicalJSON } from "../lib/sdk.mjs";
+import { createTrustAttestation, verifyTrustAttestation, canonicalJSON } from "../../lib/sdk.mjs";
 
 /** Decode an nkey public string to its raw 32-byte Ed25519 key: base32
  *  (RFC 4648, unpadded) of [prefix byte][32 key bytes][2 CRC bytes]. Written

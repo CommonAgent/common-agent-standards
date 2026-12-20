@@ -22,8 +22,8 @@
 // halves are statements about the mesh and the wire, not about the SDK's
 // self-report.
 import { createHash } from "node:crypto";
-import { bindingOf, connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk } from "../../peering/lib/sdk.mjs";
+import { bindingOf, connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk } from "../../lib/sdk.mjs";
 
 const te = new TextEncoder();
 const td = new TextDecoder();

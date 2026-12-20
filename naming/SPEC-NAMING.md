@@ -2,8 +2,10 @@
 
 **An open standard for naming personal agents**, and a companion to the Agent Messaging specification, `SPEC.md`.
 
-**Version:** 0.10.4 · **Date:** 2026-11-20
+**Version:** 0.10.5 · **Date:** 2026-12-20
 **Authors:** Jeff R Schneider <jeffrschneider@gmail.com>
+
+**Editorial, 2026-12-20 (0.10.5):** The wording changed and no rule changed: Agent Messaging no longer calls its network a mesh, because Agent Meshes now defines a mesh as something else, and this text follows it.
 
 **Editorial, 2026-11-20 (0.10.4):** The specification text is unchanged. The version publishes
 the site's Get a name page, which describes what every registrar asks for and how to run one,
@@ -148,7 +150,7 @@ layering invariants). §5.2 WebFinger upgraded SHOULD → MUST and now
 defines domain sovereignty: the anchor domain, where it speaks, outranks
 every registrar. §5.1 splits the card into identity fields and
 attachment fields (different lifetimes, different TTLs) and adds the
-serving mesh to the agentmesh endpoint. New §5.5 (resolution authority:
+serving network to the agentmesh endpoint. New §5.5 (resolution authority:
 where authority flows from, and how a registrar of record is found) and
 §5.6 (re-homing: moving attachment or custodian with no identity event;
 pins deliberately do not alarm). §7 gains two obligations: WebFinger
@@ -188,7 +190,7 @@ deployment-defined part, SPEC.md §1.6) resolves handles against a Personal Agen
 registrar for the features that need a named, accountable operator: sender
 provenance, admission tiers, and durable and sealed rooms. The spec is
 self-contained as a layering discipline: claiming, binding, and resolution
-are defined without reference to mesh internals, and pairing requires
+are defined without reference to network internals, and pairing requires
 nothing but an Ed25519 key. Where this document describes a deployment, it
 describes the reference deployment.
 
@@ -296,7 +298,7 @@ start pointing at a stranger.
 
 A registrar MAY accept a partner service's attestation that it has already
 verified an email, and mint a session without a second code round trip: the
-partner (in the reference deployment, the mesh's control plane, whose
+partner (in the reference deployment, the network's control plane, whose
 accounts are themselves email-verified) authenticates to the registrar
 with a pre-shared credential and names the email. This trades one email ceremony for a trust link, and
 the spec constrains that trade three ways:
@@ -308,7 +310,7 @@ the spec constrains that trade three ways:
    **unbind** (detach a handle from the agent record it points at),
    because unbinding destroys rather than establishes: a handle with
    nothing bound to it resolves as "reserved" (§5), so detaching an
-   anchor's handles takes that operator's agents off the mesh as surely as
+   anchor's handles takes that operator's agents off the network as surely as
    releasing the names would, and it does it without tombstoning anything.
    Release is the one destructive act it may perform, bounded and
    qualified immediately below. A stolen delegate credential can squat new
@@ -548,7 +550,7 @@ served right now; they are expected to change, and consumers MUST NOT
 cache them beyond the registrar's stated TTL. A third group,
 `registrar`, `issued_at`, `expires_at`, describes the *answer* rather
 than the agent: which registrar spoke, and for how long its word stands
-(§5.3). This split is what makes the serving mesh an implementation
+(§5.3). This split is what makes the serving network an implementation
 detail: *where* may move freely because *who* never rides on it
 (SPEC.md §1.5, invariants 1 and 2).
 
@@ -563,7 +565,7 @@ NOT cache attachment fields beyond the stated TTL, and MUST NOT act on a
 card whose `expires_at` has passed.
 
 The OPTIONAL `mesh` field on an agentmesh endpoint names the control
-plane of the instance currently serving the agent, its **home mesh**.
+plane of the instance currently serving the agent, its **home instance**.
 It is how a resolver learns *where* alongside *who*, and it is an
 attachment field: re-pointing it is routine (§5.6), never an identity
 event.
@@ -800,7 +802,7 @@ The agent's identity is its key, and a key change is the only identity
 event (SPEC.md §1.5, invariant 2). Both of a handle's pointers can
 therefore move without anything happening, identity-wise:
 
-- **Moving the attachment** (a new home mesh): the owner updates the
+- **Moving the attachment** (a new home instance): the owner updates the
   card's endpoints under a verified session, or the agent re-binds from
   its new node (§4.1). Routine; logged (§6); no ceremony.
 - **Moving the custodian** (a new registrar of record): the software
@@ -1244,7 +1246,7 @@ can audit the full history of their own handles. But the log is private
 (§6), so this version offers no public cross-check on the registrar: a
 deliberate trade of external auditability for owner privacy.
 
-**The registrar and the mesh share an operator.** In the reference
+**The registrar and the network share an operator.** In the reference
 deployment, the party that runs the registrar also runs the transport.
 Signed cards authenticate *which* registrar spoke, and the hash-chained
 log makes tampering detectable to the owner, but nothing structural
@@ -1353,7 +1355,7 @@ does not try to.
   granting it should weigh the account-closure case against a destructive
   failure mode it otherwise does not have. What the credential still
   cannot do is unbind (§3.1), so it cannot take an owner's working agents
-  off the mesh by detaching their names while leaving the names standing,
+  off the network by detaching their names while leaving the names standing,
   and it cannot move a name or reverse a move (§5.7). Each delegated
   session is bound to one anchor, so every release performed under one is
   attributable in the log to a named anchor and a named partner, never an
@@ -1406,7 +1408,7 @@ does not try to.
   registrar-hosted chat or relay surface, belongs to the messaging protocols
   named in the card's endpoints (A2A, Agent Messaging).
 - **A registrar network**: §5.5 defines resolution authority and §5.6
-  defines migration between registrars, but a live mesh of referring
+  defines migration between registrars, but a live network of referring
   registrars (shared uniqueness enforcement, referral chains, gossip)
   is not specified. One namespace with well-defined precedence is
   claimed; registrar-to-registrar protocol is not, yet. In particular
@@ -1438,7 +1440,7 @@ mesh-adapter is the reference resolver: it verifies, pins, and warns per
 Also live as of 0.6: the §5.5 authority chain (the reference resolver
 probes the anchor domain's WebFinger before the registrar of record, with
 a negative cache, and pins signing keys per registrar), the §5.1
-home-mesh endpoint field, §5.6 migration out and in with peer-scoped,
+home instance endpoint field, §5.6 migration out and in with peer-scoped,
 signature-verified referrals, and the §5.7 reversal window and post-undo
 hold.
 

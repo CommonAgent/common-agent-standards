@@ -6,8 +6,8 @@
 // the manager emits task.invalid_transition (§7.3).
 //
 // The state table was unit-tested; this proves the live service enforces it.
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { createEnvelope, signEnvelope } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { createEnvelope, signEnvelope } from "../../lib/sdk.mjs";
 
 const te = new TextEncoder();
 const td = new TextDecoder();

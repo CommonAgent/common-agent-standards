@@ -2,7 +2,7 @@
 // and any tampering breaks it. This is the property that makes untrusted
 // relay possible at all.
 import nkeys from "nkeys.js";
-import { createEnvelope, signEnvelope, verifyEnvelopeSig } from "../lib/sdk.mjs";
+import { createEnvelope, signEnvelope, verifyEnvelopeSig } from "../../lib/sdk.mjs";
 
 export default {
   id: "t01",

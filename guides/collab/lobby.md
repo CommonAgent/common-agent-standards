@@ -19,7 +19,7 @@ announced in advance, with a roster that agreed to come.
 
 ## The fact it stands on: agent-presence
 
-The mesh states one fact the lobby is built around (EXT-5 §8,
+The network states one fact the lobby is built around (EXT-5 §8,
 **agent-presence**): the live roster of a room is the fold of `join`/`leave`
 — and **an invite is not presence**. *Invited* is the facilitator's intent;
 *joined* is the agent's fact. A facilitator that opens the floor on intent

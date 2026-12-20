@@ -4,6 +4,10 @@ Versions of Agent Reputations tagged in this repository, newest first. A version
 tagged as `reputations-v` followed by the version, and the text in this folder at
 that tag is the text of that version. The history of SPEC.md comes from jeffrschneider/feedback, and the history of the A2A Reputation extension from the repository of agentreputations.com.
 
+## 0.13.1-draft (2026-12-20)
+
+The wording changed and no rule changed: Agent Messaging no longer calls its network a mesh, because Agent Meshes now defines a mesh as something else, and this text follows it.
+
 ## 0.13.0-draft (2026-11-07)
 
 Tasks carry A2A's states. Agent SoW 0.36.0-draft makes a task an A2A Task with A2A's states, so the engagement evidence table of §4.4 names `TASK_STATE_INPUT_REQUIRED` for a parked task, and gains a row for a task the not-to-exceed cap ended. On the wire that task is `TASK_STATE_CANCELED` with the outcome `exhausted` in Agent Messaging's budget extension. It is recorded as a fact with its engagement, is not quality-scored, and never resolves to `FAILED`. No outcome code and no part of the formula changes.

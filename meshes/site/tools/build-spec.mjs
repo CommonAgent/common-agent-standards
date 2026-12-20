@@ -179,11 +179,12 @@ const chip = (k, v) => `<span>${k} <b>${esc(v)}</b></span>`;
   // A relative link out of the folder goes to the specification's page on its own site;
   // links to schema/ and examples/ stay relative, because those folders are copied into the site below.
   const SPECS = { "common-agent": "https://commonagent.net/spec.html", processes: "https://agentprocesses.ai/spec.html",
-    mandate: "https://agentmandate.net/spec.html", messaging: "https://agentmessaging.ai/spec.html" };
+    mandate: "https://agentmandate.net/spec.html", messaging: "https://agentmessaging.ai/spec.html",
+    emailing: "https://agentemailing.ai/spec.html" };
   const html = anchored.html.replace(/href="\.\.\/([a-z-]+)\/SPEC\.md"/g, (m, id) => {
     if (!SPECS[id]) throw new Error(`SPEC.md links to ../${id}/SPEC.md, which the site does not know a page for`);
     return `href="${SPECS[id]}"`;
-  });
+  }).replace(/href="extensions\//g, `href="${SUITE_REPO}/blob/main/meshes/extensions/`);
   if (/href="\.\.\//.test(html)) throw new Error("SPEC.md links to a file outside meshes/ that the site does not carry");
   write("spec.html", page({
     file: "spec.html", active: "spec",

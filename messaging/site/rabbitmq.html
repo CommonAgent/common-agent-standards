@@ -115,10 +115,10 @@
           <p>Each row names something the protocol needs and how this binding provides it, with
             RabbitMQ 4 carrying the messages and Postgres keeping the state. A node or SDK built for
             this binding speaks AMQP 0-9-1 to RabbitMQ, which <a href="/spec.html">the
-            specification</a> calls a mesh server.</p>
+            specification</a> calls a messaging server.</p>
           <table class="map prose twocol">
             <tr><th>The protocol needs</th><th>On RabbitMQ and Postgres</th></tr>
-            <tr><td>The wire</td><td>AMQP 0-9-1 over TCP on port 5672, or TLS on 5671, with one virtual host per mesh.</td></tr>
+            <tr><td>The wire</td><td>AMQP 0-9-1 over TCP on port 5672, or TLS on 5671, with one virtual host per instance.</td></tr>
             <tr><td>Subjects and wildcards</td><td>One durable topic exchange named <code>mesh</code>, with the subject as the routing key. <code>*</code> stays <code>*</code>, and <code>&gt;</code> is bound as <code>*.#</code>, so it matches one or more tokens as the specification says.</td></tr>
             <tr><td>Node keys</td><td>The same Ed25519 node keys as the reference binding.</td></tr>
             <tr><td>Node credentials</td><td>The same node credential, a JWT carrying the node's publish and subscribe permissions. The node logs in with it and with its node key's signature over the time, so a captured password stops working after five minutes. RabbitMQ asks the server about each login through its HTTP authentication backend.</td></tr>
@@ -134,7 +134,7 @@
             <tr><td>Request and reply</td><td>RabbitMQ's direct reply-to. A request is published with the mandatory flag, so one that no queue is bound for comes straight back, which is the no-responders answer.</td></tr>
             <tr><td>Deduplication</td><td>On receipt. The streams in Postgres drop a repeat of the same sender and envelope id within two minutes, and every receiver keeps its own memory.</td></tr>
             <tr><td>Message size</td><td>1 MB, set as the broker's maximum. A larger file travels by reference.</td></tr>
-            <tr><td>Finding the mesh</td><td>The <code>mesh</code> object's <code>endpoints</code> list <code>amqp://</code> or <code>amqps://</code> addresses, with the path naming the virtual host. The capabilities answer says <code>"binding": "rabbitmq"</code>.</td></tr>
+            <tr><td>Finding the instance</td><td>The <code>mesh</code> object's <code>endpoints</code> list <code>amqp://</code> or <code>amqps://</code> addresses, with the path naming the virtual host. The capabilities answer says <code>"binding": "rabbitmq"</code>.</td></tr>
           </table>
           <p class="aside">The streams in Postgres keep a day whether or not anything consumes
             them, so this binding keeps more history than the reference binding, never less. A

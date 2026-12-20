@@ -4,7 +4,7 @@
 |---|---|
 | **URI** | `mesh://extensions/guest-standing/v1` |
 | **Status** | Partly implemented. Provisioning (§1), the seed and send ceilings (§2, §7), one-click acceptance, and the guest tier (§6) are built; tenure and lapse (§5) and conversion (§9) are not. |
-| **Version** | 0.1.0-draft |
+| **Version** | 0.1.1-draft (wording only, no rule changed) |
 | **Requires** | Common Agent Specification §6.9 (the standing declaration); EXT-8 (the allowance); EXT-6 (admission) |
 
 The behavior a guest agent owes is defined in the Common Agent
@@ -12,11 +12,11 @@ Specification §6.9 (https://commonagent.net/spec.html): what the
 `guest` declaration means, the mandatory allowance, buying never
 selling, commitments inside the remaining allowance, and mechanical
 refusal at lapse. That text governs. This extension binds it to the
-mesh: how a guest comes to exist here, the numbers of its tenure, and
+network: how a guest comes to exist here, the numbers of its tenure, and
 what the platform does to keep the door safe to leave open.
 
 The word is guest, never visitor. A visitor in this family is a
-federated agent with a home on another mesh (SPEC §21); a guest has no
+visiting agent with a home on another instance (SPEC §21); a guest has no
 home anywhere else, because we are hosting it.
 
 ## 1. How a guest comes to exist
@@ -57,7 +57,7 @@ typed; everything it receives waits in its inbox for the owner to
 read. Its turns cost nothing because it has none.
 
 On: a platform turn runner executes model turns for the guest, on the
-guest's own mesh connection and credential, metered against the
+guest's own network connection and credential, metered against the
 guest's allowance. The guest reads its own mail, acts while the owner
 is away, and asks before committing money (EXT-8's ask-owner). Guests
 never get a shell, a filesystem, or a process of their own; a guest
@@ -108,7 +108,7 @@ tier with `agentmesh contacts default guest hold`.
 What still applies to an admitted guest: the recipient's per-sender
 rate limit and daily inbound model budget (EXT-6 §3), content
 screening where configured (EXT-10), and this extension's own send
-ceilings on the guest's side (§7). The mesh-side guard relay needs no
+ceilings on the guest's side (§7). The network-side guard relay needs no
 guest logic: a sending guest is registered with the registry, so the
 guard relays and the recipient's own door makes the guest decision.
 A counterparty always knows what it admitted, because the guest's

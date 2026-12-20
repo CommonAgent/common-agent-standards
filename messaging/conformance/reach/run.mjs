@@ -1,4 +1,4 @@
-// Peering conformance harness (the run loop, the verdicts and the
+// Reach conformance harness (the run loop, the verdicts and the
 // expectations are in ../lib/harness.mjs, shared with ../core/run.mjs).
 //
 //   node run.mjs                  run everything, print the board
@@ -18,8 +18,8 @@
 // pass without citing which of the two it was is how a constitution dies.
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
-import { loadEnv } from "./lib/env.mjs";
-import { sdkUnderTest } from "./lib/sdk.mjs";
+import { loadEnv } from "../lib/env.mjs";
+import { sdkUnderTest } from "../lib/sdk.mjs";
 import { parseArgs, runSuites } from "../lib/harness.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -27,7 +27,7 @@ const opts = parseArgs(process.argv.slice(2), { defaultProfile: "all" });
 const env = loadEnv({ profile: opts.profile });
 
 await runSuites({
-  suites: [{ name: "peering", dir: HERE }],
+  suites: [{ name: "reach", dir: HERE }],
   env,
   opts,
   header: [`SDK under test — ${sdkUnderTest()}`],

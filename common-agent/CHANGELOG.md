@@ -2,6 +2,10 @@
 
 Every version of the Common Agent Specification and what it changed, newest first. Each entry was written into the specification when its version was drafted, and is reproduced here word for word. A version is tagged in the Common Agent Standards repository as `common-agent-v` followed by the version, such as `common-agent-v0.26.0-draft`, and the text of [SPEC.md](SPEC.md) at that tag is the text of that version. Versions before 0.26.0-draft were drafted before the specification moved to this repository and have no tags here.
 
+## 0.47.0 (2026-12-20)
+
+Section 2 defines a mesh, as Agent Meshes defines it, and Section 6.8 lists a mesh's rules as a reader of the Descriptor. The Access paragraph of Section 6.9 says network where it said mesh, because a mesh is now a group of agents, people and rules for one job, not the network that carries their messages. The example install word `mesh-coded` becomes `network-coded`. This version also publishes commonagent.net with Agent Messaging 0.13.0-draft and Agent Meshes 0.4.0-draft on the Every standard page. Nothing that conformed to 0.46.5 stops conforming, and no section number changes.
+
 ## 0.46.5 (2026-12-20)
 
 No change to the text of the specification. This version publishes commonagent.net with Agent Meshes 0.3.2-draft on the Every standard page. Nothing that conformed to 0.46.4 stops conforming, and no section number changes.

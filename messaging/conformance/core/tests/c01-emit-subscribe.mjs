@@ -2,8 +2,8 @@
 // had no tests of any kind before this. A subscriber receives a matching
 // emit with an intact, verifying envelope; a non-matching emit does not
 // deliver; wildcard patterns match per §14.2.
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk, verifyEnvelopeSig } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk, verifyEnvelopeSig } from "../../lib/sdk.mjs";
 
 const te = new TextEncoder();
 const td = new TextDecoder();

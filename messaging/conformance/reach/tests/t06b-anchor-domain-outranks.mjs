@@ -10,7 +10,7 @@
 // `--anchor-webfinger <base>` — a flag, not an env var, because whatever
 // answers this probe decides which key a name resolves to.
 import nkeys from "nkeys.js";
-import { canonicalJSON } from "../lib/sdk.mjs";
+import { canonicalJSON } from "../../lib/sdk.mjs";
 import { serve, runResolver, jsonFrom } from "../lib/resolver.mjs";
 
 const HANDLE = "Agent.someone@example.com";

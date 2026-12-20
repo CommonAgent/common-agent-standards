@@ -10,8 +10,8 @@
 // The PUBLISHER's agent identity is the credential's own key, deliberately:
 // §6.6a's transport grant is `mesh.feed.<own key>.*`, so a narrow credential
 // can only broadcast as itself — using it is also testing it.
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk, verifyEnvelopeSig } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk, verifyEnvelopeSig } from "../../lib/sdk.mjs";
 
 const te = new TextEncoder();
 const td = new TextDecoder();
