@@ -184,7 +184,7 @@ const chip = (k, v) => `<span>${k} <b>${esc(v)}</b></span>`;
   const html = anchored.html.replace(/href="\.\.\/([a-z-]+)\/SPEC\.md"/g, (m, id) => {
     if (!SPECS[id]) throw new Error(`SPEC.md links to ../${id}/SPEC.md, which the site does not know a page for`);
     return `href="${SPECS[id]}"`;
-  });
+  }).replace(/href="extensions\//g, `href="${SUITE_REPO}/blob/main/meshes/extensions/`);
   if (/href="\.\.\//.test(html)) throw new Error("SPEC.md links to a file outside meshes/ that the site does not carry");
   write("spec.html", page({
     file: "spec.html", active: "spec",

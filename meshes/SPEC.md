@@ -6,7 +6,7 @@ This standard defines a mesh, and how one mesh shares work with another.
 **Status:** Working Draft
 **Date:** 2026-12-20
 
-Agent Meshes defines the **mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time. It has the material its members share, the rules every agent in it must meet, and a lifetime. It also defines the **connection**: a grant, for a limited time, by which one mesh shares named items with another mesh of the same organization. The extension [Connections between organizations](https://github.com/CommonAgent/common-agent-standards/blob/main/meshes/extensions/EXT-1-connections-between-organizations.md) lets the two meshes belong to different organizations.
+Agent Meshes defines the **mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time. It has the material its members share, the rules every agent in it must meet, and a lifetime. It also defines the **connection**: a grant, for a limited time, by which one mesh shares named items with another mesh of the same organization. The extension [Connections between organizations](extensions/EXT-1-connections-between-organizations.md) lets the two meshes belong to different organizations.
 
 A mesh is described by one JSON document, and a connection by another. The rules in this specification are constraints on whoever keeps those documents, called the **host**: who may see a mesh, who may use what it offers, where work done in it belongs, and what may cross a connection.
 
@@ -153,7 +153,7 @@ These hold for every mesh. The host enforces them, at the point where data is re
 
 A connection is how two meshes work together without becoming one. The sharing mesh grants the receiving mesh the use of named items, in one direction, until a set time.
 
-In this specification, both meshes of a connection belong to the same organization. A host MUST NOT open a connection between meshes of two organizations unless it implements the extension [Connections between organizations](https://github.com/CommonAgent/common-agent-standards/blob/main/meshes/extensions/EXT-1-connections-between-organizations.md), which adds the rules such a connection needs.
+In this specification, both meshes of a connection belong to the same organization. A host MUST NOT open a connection between meshes of two organizations unless it implements the extension [Connections between organizations](extensions/EXT-1-connections-between-organizations.md), which adds the rules such a connection needs.
 
 ### 6.1. What a connection holds
 
