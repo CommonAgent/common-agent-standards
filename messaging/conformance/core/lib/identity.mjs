@@ -30,7 +30,7 @@
 // test makes a fresh tenant and deletes it afterwards.
 import http from "node:http";
 import { createHash, generateKeyPairSync, randomBytes, sign as cryptoSign, createHmac } from "node:crypto";
-import { nkeys } from "../../peering/lib/mesh.mjs";
+import { nkeys } from "../../lib/mesh.mjs";
 
 const te = new TextEncoder();
 const b64u = (buf) => Buffer.from(buf).toString("base64url");
@@ -268,7 +268,7 @@ export async function enrollNative(env, issuer, workload) {
 /** Connect an enrolled agent with the SDK under test, as the "Run it" guide
  *  does: the transport from the mesh object, the credential from the answer. */
 export async function connectEnrolled(env, agent, answer) {
-  const { sdkModule: sdk } = await import("../../peering/lib/sdk.mjs");
+  const { sdkModule: sdk } = await import("../../lib/sdk.mjs");
   const { servers } = sdk.transportFromMesh(answer.mesh);
   return sdk.AgentMesh.connect(servers, {
     nkeySeed: agent.seed,

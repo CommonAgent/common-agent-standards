@@ -31,8 +31,8 @@
 //
 // Needs an SDK with the drain (>= the offline-delivery commit): run with
 // AGENTMESH_SDK pointing at a local sdk-typescript build until published.
-import { connect, jwtAuthenticator, mailboxes, nkeys } from "../../peering/lib/mesh.mjs";
-import { createEnvelope, signEnvelope } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, mailboxes, nkeys } from "../../lib/mesh.mjs";
+import { createEnvelope, signEnvelope } from "../../lib/sdk.mjs";
 import { launchAgent, requireAgentOps } from "../lib/agent-under-test.mjs";
 import { cleanSlate, seedFor } from "../lib/test-agents.mjs";
 
@@ -100,7 +100,7 @@ export default {
     // Raw connection for the sender + JetStream inspection.
     const nc = await connect({ servers: env.meshWsUrl, authenticator: auth(), timeout: 15_000, maxReconnectAttempts: 0 });
     // The mailbox as the mesh holds it: a JetStream stream on NATS, a durable
-    // queue on RabbitMQ (mailboxes() in peering/lib/mesh.mjs).
+    // queue on RabbitMQ (mailboxes() in lib/mesh.mjs).
     const boxes = mailboxes(nc);
     const inboxS = `mesh.agent.${idS}.inbox`;
     const replies = [];

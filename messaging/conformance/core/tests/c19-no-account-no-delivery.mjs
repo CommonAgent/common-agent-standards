@@ -24,7 +24,7 @@
 // whatever the naming setting (docs/agent-messaging-server-plan.md, the
 // release fixes). expectations.json records pass, so such a mint reports a
 // regression.
-import { connect, jwtAuthenticator, nkeyAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
+import { connect, jwtAuthenticator, nkeyAuthenticator, nkeys } from "../../lib/mesh.mjs";
 import { createHash } from "node:crypto";
 
 const te = new TextEncoder();

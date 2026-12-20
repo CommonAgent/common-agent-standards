@@ -56,7 +56,7 @@ Each transport runs where it lives and writes its transcript:
   again as a real carrier carries it.
   `node lane-email.mjs --aes <a built agent-emailing-server checkout>`.
 - **Broker and HTTPS:** [lane-broker-a2a.ts](lane-broker-a2a.ts) runs on a
-  mesh host from an Agent Messaging Server release (0.4.6 or later), against
+  network host from an Agent Messaging Server release (0.4.6 or later), against
   one throwaway supplier agent. Over the broker the buyer is a key that signs
   its own envelopes and publishes them through a node. Over HTTPS it carries
   its own signed envelopes through the A2A Bridge (EXT-14).
@@ -64,7 +64,7 @@ Each transport runs where it lives and writes its transcript:
 ## Results
 
 [results/](results/) holds the transcripts of each run. The run of
-29 October 2026 used AgentMesh's dev mesh and its A2A gateway (the Agent
+29 October 2026 used AgentMesh's dev network and its A2A gateway (the Agent
 Messaging Server 0.4.6) for the broker and HTTPS, and the Agent Emailing
 Server at commit 7123bbf on its loopback network for email. Every check
 passed on all three:

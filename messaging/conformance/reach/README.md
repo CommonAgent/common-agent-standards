@@ -1,21 +1,24 @@
-# Peering conformance suite
+# Reach conformance suite
 
-Executable form of the peered-mesh acceptance criteria of Agent Messaging
-(https://agentmessaging.ai): SPEC.md §1.5 (the
-five layering invariants), §21 (federation preconditions), §10.14
-(`describe`), §8.7 (the public block), §9.7 (portable attestations), and
-SPEC-NAMING §5.3/§5.5/§5.6 (signed cards, resolution authority, re-homing).
+Executable form of the acceptance criteria for reaching an agent on another
+instance, in Agent Messaging (https://agentmessaging.ai): SPEC.md §1.5 (the
+five layering invariants), §21 (the preconditions of reaching another
+instance), §10.14 (`describe`), §8.7 (the public block), §9.7 (portable
+attestations), and SPEC-NAMING §5.3/§5.5/§5.6 (signed cards, resolution
+authority, re-homing). Most of it tests naming, describe, re-homing and
+attestations.
 
 Written **before** the implementation, deliberately: the red tests are the
-Phase 1–3 work list, and §21's sentence — *a second production instance must
-be connectable without amending the spec* — stops being prose and becomes
-`node run.mjs` the day the peer exists.
+work list, and §21's sentence, *an agent on a second production instance must
+be reachable from the first without amending the spec*, stops being prose and
+becomes `node run.mjs`.
 
 ## Run
 
 ```
-cd conformance/peering
+cd conformance
 npm install
+cd reach
 node run.mjs            # the board
 node run.mjs --only t05 # one test
 node run.mjs --ci       # exit 1 on any REGRESSION vs expectations.json
@@ -48,8 +51,8 @@ the baseline.
 ## Profiles
 
 Each test names its conformance profile (SPEC.md §1.6) in its `profile`
-field: core (t01 to t05, t06a, t06b, t09, t14), platform (t05b, the HTTPS
-describe door, and t10, federation) or naming (t07, t08, t11, t12, t13, which
+field: core (t01 to t03, t05, t06a, t06b, t09, t14), platform (t05b, the HTTPS
+describe door) or naming (t07, t08, t11, t12, t13, which
 test registrars and belong to Agent Naming's suite). `node run.mjs --profile
 core` runs one profile; `../run.mjs` runs the core profile of both suites on
 one board. See `../README.md`.
@@ -63,7 +66,7 @@ agent for t02 and t05 (`lib/echo-agent.mjs`).
 
 **The defaults are agentmesh.ai.** Any run in which an endpoint falls back to
 its default prints a banner naming every fallen-back variable and stating
-that the run is testing agentmesh.ai, not your mesh. If you operate your own
+that the run is testing agentmesh.ai, not your network. If you operate your own
 instance, export the variables below — a board produced under the banner is
 evidence about the reference deployment only.
 
@@ -77,7 +80,6 @@ evidence about the reference deployment only.
 | `STOREFRONT_BASE` | `https://api.agentmesh.ai` | t05b (HTTPS storefront, §10.14) |
 | `RESOLVER_MJS` | `../../mesh-adapter/mesh-adapter.mjs` | t06a t06b (resolver under test) |
 | `REGISTRAR_A`, `REGISTRAR_B` | unset → env-skip | t07 t08 (two registrars; Phase 2) |
-| `PEER_MESH_URL` | unset → pending-peer | t10 (the second instance; Phase 3) |
 | `AGENTMESH_SDK` | unset → the published tarball | test a release candidate instead (see below) |
 
 **Which SDK is under test.** By default the suite runs against the published
@@ -128,12 +130,10 @@ by pointing the suite at something that cannot answer. Converted so far: `c03`.
   MUST honor the flag per invocation and MUST NOT read the old variable.
   Loopback card URLs are followed only when this flag is present.
 
-## Current board (2026-07-24, pre-Phase-1)
+## Current board
 
-Green today: t01 (carrier independence), t04 (subject mappability),
-t06a (unsigned cards die). Red by design until the phase that turns them:
-t02 hops guard, t03 reserved namespace (Phase 1/infra), t05 describe +
-storefront (Phase 1), t06b anchor-domain authority (Phase 2), t09 portable
-attestations (Phase 3 groundwork). Env-skipped: t07/t08 re-homing pair
-(Phase 2 brings the registrar pair). Pending peer: t10 (Phase 3, the
-acceptance run).
+Green today: t01 (carrier independence), t06a (unsigned cards die).
+Red by design until the work that turns them: t02 hops guard, t03 reserved
+namespace, t05 describe and storefront, t06b anchor-domain authority, t09
+portable attestations. Env-skipped: t07 and t08 (re-homing, which need two
+registrars).

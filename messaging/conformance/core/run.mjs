@@ -1,4 +1,4 @@
-// Core conformance harness (same discipline as ../peering/run.mjs; the run
+// Core conformance harness (same discipline as ../reach/run.mjs; the run
 // loop, the verdicts and the expectations are in ../lib/harness.mjs).
 //
 //   node run.mjs                  run everything, print the board
@@ -28,12 +28,12 @@
 // it throws `env-skip: <reason>` for an absent prerequisite.
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
-import { loadEnv } from "../peering/lib/env.mjs";
-import { sdkUnderTest } from "../peering/lib/sdk.mjs";
+import { loadEnv } from "../lib/env.mjs";
+import { sdkUnderTest } from "../lib/sdk.mjs";
 import { agentSdkLabel, mintedAgentKeys } from "./lib/agent-under-test.mjs";
 import { standingKeys } from "./lib/test-agents.mjs";
 import { nameStandingAgents } from "./lib/name-test-agents.mjs";
-import { nkeys } from "../peering/lib/mesh.mjs";
+import { nkeys } from "../lib/mesh.mjs";
 import { parseArgs, runSuites } from "../lib/harness.mjs";
 
 /**

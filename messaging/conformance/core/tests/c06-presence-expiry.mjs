@@ -3,8 +3,8 @@
 // offline within the staleness window — but the manifest is untouched and
 // the agent remains discoverable by description. The split that makes a
 // sleeping laptop a normal state, proven on the live mesh.
-import { jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk } from "../../peering/lib/sdk.mjs";
+import { jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk } from "../../lib/sdk.mjs";
 import { cleanSlate, seedFor } from "../lib/test-agents.mjs";
 
 const te = new TextEncoder();

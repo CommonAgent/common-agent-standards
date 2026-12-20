@@ -15,8 +15,8 @@
 // handler, it is in the fact that there were two of them and only one was
 // guarded. It asserts the property that matters — a blocked sender's text never
 // reaches the command — rather than the shape of any particular fix.
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { createEnvelope, signEnvelope } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { createEnvelope, signEnvelope } from "../../lib/sdk.mjs";
 import { deregisterAdapter } from "../lib/deregister.mjs";
 import { adapterIdentity, adapterMeshApiEnv } from "../lib/test-agents.mjs";
 import { spawn } from "node:child_process";

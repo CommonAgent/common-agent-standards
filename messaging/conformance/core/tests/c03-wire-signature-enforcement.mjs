@@ -12,8 +12,8 @@
 // SDK implements for itself from the spec, and it is precisely what a second
 // implementation is most likely to get wrong. The forging is all done here on
 // raw NATS, and the registry half is not agent-side at all, so both stay put.
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { createEnvelope, signEnvelope } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { createEnvelope, signEnvelope } from "../../lib/sdk.mjs";
 import { launchAgent, requireAgentOps } from "../lib/agent-under-test.mjs";
 import { cleanSlate, seedFor } from "../lib/test-agents.mjs";
 

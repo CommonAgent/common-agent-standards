@@ -28,7 +28,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
-import { nkeys } from "../peering/lib/mesh.mjs";
+import { nkeys } from "../lib/mesh.mjs";
 import { STANDING_TEST_AGENTS, TEST_ANCHOR } from "./lib/test-agents.mjs";
 import { nameStandingAgents } from "./lib/name-test-agents.mjs";
 
@@ -60,7 +60,7 @@ if (cmd === "keys") {
   }
   console.log("\nKeep this file private: it holds seeds. Next: install it for the nightly (repository secret MESH_CONFORMANCE_AGENTS), then run `node setup-test-agents.mjs name` or let the nightly name them.");
 } else if (cmd === "name") {
-  const { loadEnv } = await import("../peering/lib/env.mjs");
+  const { loadEnv } = await import("../lib/env.mjs");
   process.env.MESH_CONFORMANCE_AGENTS_FILE ??= FILE;
   const env = loadEnv();
   const out = await nameStandingAgents(env);

@@ -23,8 +23,8 @@
 // The two SENDERS stay on the reference SDK. They are the mesh's side of the
 // boundary rather than the subject of this test, and holding them fixed is what
 // makes a red result a statement about the agent under test.
-import { jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk } from "../../peering/lib/sdk.mjs";
+import { jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk } from "../../lib/sdk.mjs";
 import { launchAgent, requireAgentOps } from "../lib/agent-under-test.mjs";
 import { cleanSlate, seedFor } from "../lib/test-agents.mjs";
 

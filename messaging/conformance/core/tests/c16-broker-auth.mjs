@@ -11,7 +11,7 @@
 // authorization violation, or by a violation arriving on the status stream —
 // and the absence of both, on a live connection that flushes traffic, is a
 // loud FAIL, not a shrug.
-import { connect } from "../../peering/lib/mesh.mjs";
+import { connect } from "../../lib/mesh.mjs";
 
 const te = new TextEncoder();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
