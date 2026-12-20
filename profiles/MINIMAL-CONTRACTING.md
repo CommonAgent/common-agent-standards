@@ -1,9 +1,9 @@
 # The minimal contracting profile
 
-**Version:** 0.7.4-draft
+**Version:** 0.7.5-draft
 **Status:** Working Draft
-**Date:** 2026-11-14
-**Applies to:** Agent Mandate 0.10.0-draft · Agent SoW 0.36.0-draft · Agent Messaging 0.12.0-draft
+**Date:** 2026-12-20
+**Applies to:** Agent Mandate 0.10.0-draft · Agent SoW 0.36.1-draft · Agent Messaging 0.13.0-draft
 
 The contracting standards of the Common Agent suite cover a lot of ground. They say how a client finds a provider, how two parties agree confidentiality before any work exists, how an engagement is formed, changed and ended, how a dispute is settled in four different ways, and how reputations are recorded afterwards. Implementing all of that before contracting anything is a large first step.
 
@@ -67,7 +67,7 @@ Sections 1, 10, 11 and 12 are informative.
 
 `mandate-proxy.json` is left out with §7.1, and `mandate-treasury.json` with §8.
 
-## 4. Agent SoW 0.36.0-draft
+## 4. Agent SoW 0.36.1-draft
 
 Agent SoW is the contract: who the parties are, what work is in scope, what it costs, and how it ends. Both owners sign the same document, and the runtimes enforce what it says.
 
@@ -135,7 +135,7 @@ Sections 1, 10 and 11 are informative.
 
 The fixtures for amendments, the formation messages, the review window of a proposal, the Agent NDA reference, provider contact, reporting, subcontracting, liability and service floors are left out with their sections.
 
-## 5. Agent Messaging 0.12.0-draft
+## 5. Agent Messaging 0.13.0-draft
 
 The two agents exchange tasks over Agent Messaging, and this profile assumes its core profile (Agent Messaging §1.6) without repeating it. On top of the core, a profile implementation implements two sections.
 
@@ -173,6 +173,8 @@ Each part this profile leaves out adds members, acts or documents that a profile
 A test runner that implements this profile runs the groups the file names and skips the rest. `tools/check-profiles.mjs` in the standards repository checks that every version, section, file, path and case the file names exists, and runs on every change, so a renamed case or a moved section breaks the check and is fixed in the same change.
 
 ## Changelog
+
+**0.7.5-draft** (2026-12-20). The profile applies to Agent SoW 0.36.1-draft and Agent Messaging 0.13.0-draft. Both changed their wording and no rule: the network of Agent Messaging is no longer called a mesh, and its §21 is renamed "Reaching an agent on another instance". Nothing a profile implementation must do changes, so the patch version moves.
 
 **0.7.4-draft** (2026-11-14). The profile applies to Agent Messaging 0.12.0-draft, which specifies a visit between instances (§21.14 to §21.20), outside the sections this profile names. The patch version moves because an implementation of 0.7.3-draft meets this version unchanged.
 
