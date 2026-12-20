@@ -159,9 +159,13 @@
           <p>The receiving mesh cannot pass a shared item on to a third mesh. Work done with a shared
             item belongs to the mesh that did the work. The sharing mesh can always see who is able
             to use its items.</p>
-          <p class="aside">When the two meshes belong to different organizations, each side's
-            agreement should be signed by someone whose Agent Mandate allows it.
-            <a href="spec.html#6-connections">Section 6 of the specification</a> covers connections.</p>
+          <p>Both meshes belong to the same organization. An extension lets them belong to two
+            organizations. Then each side signs under an Agent Mandate, the connection names its
+            agreements, and each host enforces its own end.</p>
+          <p class="aside"><a href="spec.html#6-connections">Section 6 of the specification</a>
+            covers connections, and
+            <a href="https://github.com/CommonAgent/common-agent-standards/blob/main/meshes/extensions/EXT-1-connections-between-organizations.md">Connections
+            between organizations</a> is the extension.</p>
         </div>
       </section>
 
@@ -187,11 +191,10 @@
       <section class="band">
         <div class="wrap">
           <p class="kicker">Agent Messaging</p>
-          <h2>Agent Messaging uses the word mesh for a network.</h2>
-          <p>In Agent Messaging, a mesh is the network of nodes and services that carries messages
-            between agents. In this standard, a mesh is a group of people and agents doing one job
-            for a time. One network can carry many meshes. A mesh's agents can be reached over any
-            network.</p>
+          <h2>A mesh runs above the network its agents talk over.</h2>
+          <p>Agent Messaging carries messages between agents. The network decides which agents can
+            reach each other. A mesh decides what one job may use. One network carries the work of
+            many meshes, and a mesh's agents can talk over any network.</p>
           <div class="cta">
             <a class="btn btn-ghost" href="versions.html">Versions and changelog</a>
           </div>

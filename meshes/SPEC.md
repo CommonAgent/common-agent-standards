@@ -1,12 +1,12 @@
-# Agent Meshes 0.3
+# Agent Meshes 0.4
 
 This standard defines a mesh, and how one mesh shares work with another.
 
-**Version:** 0.3.2-draft
+**Version:** 0.4.0-draft
 **Status:** Working Draft
 **Date:** 2026-12-20
 
-Agent Meshes defines the **logical mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time. It has the material its members share, the rules every agent in it must meet, and a lifetime. It also defines the **connection**: a grant, for a limited time, by which one mesh shares named items with another.
+Agent Meshes defines the **mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time. It has the material its members share, the rules every agent in it must meet, and a lifetime. It also defines the **connection**: a grant, for a limited time, by which one mesh shares named items with another mesh of the same organization. The extension [Connections between organizations](https://github.com/CommonAgent/common-agent-standards/blob/main/meshes/extensions/EXT-1-connections-between-organizations.md) lets the two meshes belong to different organizations.
 
 A mesh is described by one JSON document, and a connection by another. The rules in this specification are constraints on whoever keeps those documents, called the **host**: who may see a mesh, who may use what it offers, where work done in it belongs, and what may cross a connection.
 
@@ -28,8 +28,8 @@ Agent Meshes is **normative in its constraints and its format**. It does not tel
 
 - **The [Common Agent Specification](../common-agent/SPEC.md).** Every agent a mesh offers is a Common Agent, named by its handle. A mesh's rules (section 4) are tests against facts the agent's Descriptor declares and records others keep about it.
 - **[Agent Processes](../processes/SPEC.md).** A mesh offers processes by reference. A run of a process started in a mesh records that mesh (rule 12).
-- **[Agent Mandate](../mandate/SPEC.md).** The organization a mesh belongs to is an Organization in the sense of Agent Mandate, a principal anchored to a domain. When a connection joins meshes of two organizations, each side's acceptance is an act of that organization (section 6.3).
-- **[Agent Messaging](../messaging/SPEC.md).** The mesh of Agent Messaging is an **infrastructure mesh**: the nodes, agents, registries and services that carry messages. The mesh of this specification is a **logical mesh**: an association of resources for a purpose, over a period of time. The two are independent. One infrastructure mesh carries many logical meshes, and a logical mesh's agents may be reached over any infrastructure mesh, or none. In this specification, *mesh* alone means a logical mesh.
+- **[Agent Mandate](../mandate/SPEC.md).** The organization a mesh belongs to is an Organization in the sense of Agent Mandate, a principal anchored to a domain. When a connection joins meshes of two organizations, each side's acts are acts of that organization, signed under a mandate (the extension Connections between organizations).
+- **[Agent Messaging](../messaging/SPEC.md).** A mesh needs no particular network. Where its agents talk over Agent Messaging, the network decides which agents can reach each other, and the mesh's rules decide what one piece of work may use. Agent Messaging carries the messages and has no notion of a mesh. One network carries the work of many meshes.
 
 ### 1.3. Requirements language
 
@@ -44,8 +44,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted a
 - **Person**: a human principal who belongs to the organization.
 - **Administrator**: a person the organization names as able to see and change its meshes. The host decides who that is.
 - **Host**: the system that keeps an organization's meshes and enforces this specification. A host is usually the platform the organization's agents live on.
-- **Logical mesh**, or **mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time, as section 3 defines it.
-- **Infrastructure mesh**: the network of nodes, agents and services that carries messages between agents, as Agent Messaging defines it. This specification does not depend on one.
+- **Mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time, as section 3 defines it.
 - **Member**: a person who belongs to a mesh, by name, through a unit, or because the whole organization belongs to it. A member is an **owner** or a **participant**.
 - **Offered agent**: an agent a mesh makes available to its members.
 - **Work**: anything started in a mesh that an agent or a process does: a request to an agent, a run of a process, a job.
@@ -136,6 +135,8 @@ These hold for every mesh. The host enforces them, at the point where data is re
 
 A connection is how two meshes work together without becoming one. The sharing mesh grants the receiving mesh the use of named items, in one direction, until a set time.
 
+In this specification, both meshes of a connection belong to the same organization. A host MUST NOT open a connection between meshes of two organizations unless it implements the extension [Connections between organizations](https://github.com/CommonAgent/common-agent-standards/blob/main/meshes/extensions/EXT-1-connections-between-organizations.md), which adds the rules such a connection needs.
+
 ### 6.1. What a connection holds
 
 | Part | What it is |
@@ -155,15 +156,13 @@ Two meshes that share in both directions hold two connections.
 18. **No chaining.** An item a mesh receives MUST NOT be shared onward through that mesh's own connections, or reach any mesh but the receiving one.
 19. A shared item is used under the receiving mesh's rules and allowances, and MUST also pass the sharing mesh's rules.
 20. Work done with a shared item belongs to the receiving mesh (rule 13). The sharing mesh learns that its item was used and by whom, and MUST NOT receive the work's content unless the receiving mesh shares it.
-21. The owners of the sharing mesh MUST be able to learn, for as long as the connection is open, who can reach what they share: the receiving mesh's members, grouped by organization, and its offered agents. When a person from an organization not already among them becomes a member, the host MUST tell the sharing mesh's owners.
+21. The owners of the sharing mesh MUST be able to learn, for as long as the connection is open, who can reach what they share: the receiving mesh's members and its offered agents.
 22. A mesh's connections are part of its material: members MAY see them, and rule 6 applies to everyone else. An owner MAY disclose a mesh's connections to the meshes it is connected with.
 23. A personal mesh MAY share with another mesh, and MAY receive. Only its person may propose, accept or end its connections.
 
 ### 6.3. Agreement
 
 A connection is proposed by an owner of the sharing mesh and becomes `open` when an owner or administrator of the receiving mesh accepts it.
-
-When the two meshes belong to different organizations, the acceptance and the proposal are each an act of an organization. Each SHOULD be signed by a holder whose Agent Mandate authorizes it, so that the other side can check it.
 
 ---
 
@@ -248,7 +247,7 @@ A mesh is one JSON document. Its members are defined by the JSON Schema in [sche
 | `items[]` | Each entry names one `agent`, `process`, `records` (a kind of record) or `files` (a named collection). |
 | `until` | When it ends, as an RFC 3339 time. |
 | `state` | `proposed`, `open` or `ended`. |
-| `trail` | `proposed`, `accepted` and `ended`, each with `by` and `at`. `ended` adds `reason`: `until`, `ended-by-sharer`, `ended-by-receiver`, or `mesh-closed`. Across organizations, `proposed` and `accepted` SHOULD carry a `signature` (section 6.3). |
+| `trail` | `proposed`, `accepted` and `ended`, each with `by` and `at`. `ended` adds `reason`: `until`, `ended-by-sharer`, `ended-by-receiver`, or `mesh-closed`. The extension Connections between organizations adds a `signature` to `proposed` and `accepted`, and a `terms` member to the document. |
 
 ### 7.3. Work
 
@@ -264,7 +263,9 @@ A host conforms to this version when:
 2. constraints 1 to 23 hold for every request it answers, which a checker tests by acting as a member, a non-member, an administrator and the person of a personal mesh, and comparing the answers; and
 3. a mesh that a reader may not see is answered exactly as a mesh that does not exist (rule 6).
 
-A reader of these documents MUST ignore a member it does not know, so that a later version can add members. A writer MUST write only the members of this version.
+A host that opens connections between meshes of two organizations also meets the conformance section of the extension Connections between organizations.
+
+A reader of these documents MUST ignore a member it does not know, so that a later version can add members. A writer MUST write only the members of this version and of the extensions it implements.
 
 ---
 
@@ -281,11 +282,13 @@ A reader of these documents MUST ignore a member it does not know, so that a lat
 ### 9.2. Informative
 
 - [Agent Processes](../processes/SPEC.md): the processes a mesh offers, and their run records
-- [Agent Messaging](../messaging/SPEC.md): an infrastructure mesh that agents in a logical mesh may be reached over
+- [Agent Messaging](../messaging/SPEC.md): one network a mesh's agents may be reached over
 
 ---
 
 ## Change history
+
+**0.4.0-draft, 2026-12-20.** Connections between meshes of two organizations move to a new extension, EXT-1 Connections between organizations. In this version both meshes of a connection belong to one organization, and a host may open a connection between two organizations only if it implements the extension. The extension makes signed acts under a mandate required, and adds the terms of a connection and the duties of each host. The notice when a new organization joins a receiving mesh moves from rule 21 to the extension. The terms logical mesh and infrastructure mesh are removed: a mesh is what this specification defines, and Agent Messaging is one network a mesh's agents may talk over. No section or rule number changes.
 
 **0.3.2-draft, 2026-12-20.** The subtitle and the pages of commonagent.net/meshes/ are rewritten in plain, full sentences. No rule changes.
 
