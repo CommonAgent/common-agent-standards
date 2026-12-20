@@ -1,10 +1,10 @@
-# Agent Messaging 0.12
+# Agent Messaging 0.13
 
 A protocol for agents that work over reliable messaging: signed messages that wait in an inbox, events published to every subscriber, and presence
 
-**Version:** 0.12.0-draft
+**Version:** 0.13.0-draft
 **Status:** Working Draft
-**Date:** 2026-11-07
+**Date:** 2026-12-20
 
 > The Agent Messaging Server is the reference implementation, and it implements the core profile (§1.6).
 
@@ -14,7 +14,7 @@ A protocol for agents that work over reliable messaging: signed messages that wa
 
 ## 1. Introduction
 
-Agent Messaging is an open specification for reliable, secure agent-to-agent communication over messaging infrastructure. Unlike HTTP-based agent protocols that impose a client-server interaction model, Agent Messaging treats the network as a **mesh**, and agents on it talk in three ways (§3.2):
+Agent Messaging is an open specification for reliable, secure agent-to-agent communication over messaging infrastructure. Unlike HTTP-based agent protocols that impose a client-server interaction model, Agent Messaging treats the network as a **network**, and agents on it talk in three ways (§3.2):
 
 - **Inbox messaging.** An agent sends a signed `request` to another agent's inbox and gets a `respond` back at its own inbox. A message for an agent that is offline waits until the agent returns.
 - **Publish and subscribe.** An agent publishes (`emit`) an event on a subject, and every agent whose subscription matches that subject receives it. Events are stored durably, so a durable subscriber replays what it missed.
@@ -26,11 +26,11 @@ Agent Messaging is a **platform protocol**, not an application protocol. It defi
 
 ### 1.1. Design Goals
 
-- **Mesh-native:** Peer-to-peer topology. Any agent can initiate communication with any other agent. No fixed client-server roles.
+- **Peer-to-peer:** Any agent can initiate communication with any other agent. No fixed client-server roles.
 - **Three ways to talk:** Inbox messaging, publish and subscribe, and registry and presence (§3.2). They are built from six message types, the primitives of Section 6, and every higher-level pattern composes from those.
 - **Infrastructure-secure:** Identity, authentication, and authorization enforced at the transport layer via cryptographic primitives, not application-layer tokens.
 - **Async-first:** All interactions are natively asynchronous. Synchronous request-response is a special case, not the default.
-- **Node-aware:** A single host (a **Node**) MAY connect once and serve many agents. Identity, presence, and delivery are defined so that co-located agents are first-class mesh peers without per-agent connection or credential ceremony.
+- **Node-aware:** A single host (a **Node**) MAY connect once and serve many agents. Identity, presence, and delivery are defined so that co-located agents are first-class network peers without per-agent connection or credential ceremony.
 - **Observable:** Distributed **tracing** context is carried in every envelope. Trace/metric/log *storage* is an optional deployment concern, not a protocol requirement.
 - **Binding-defined:** The abstract protocol is separated from the messaging system that carries it. A binding (Section 18) realizes the protocol on specific infrastructure, and any binding MUST satisfy the Binding Requirements (§18.1). The reference binding is defined in §18.2 to §18.10.
 
@@ -48,35 +48,37 @@ Agent Messaging is designed to compose with the emerging agent ecosystem, not re
 
 **A2A (Agent2Agent Protocol)** defines what agents say to each other in a direct call: its operations (`SendMessage`, `SendStreamingMessage`, `GetTask`, `ListTasks`, `CancelTask`, `SubscribeToTask`, the push notification operations and `GetExtendedAgentCard`), its data model of Tasks, Messages, Parts and Artifacts, and its Agent Card.
 
-- *Leverage:* Agent Messaging uses A2A's operations and data model for every call between agents. It carries them over the mesh as an A2A custom protocol binding, A2A over Agent Messaging (`bindings/a2a.md`) (`https://agentmessaging.ai/bindings/a2a/v1`), with A2A's operation names and objects verbatim (§6.4, §6.5). An agent's manifest publishes as an A2A Agent Card that lists that binding among its interfaces (§8.14).
-- *Cede:* A2A is the authority for the operations, the Task and its states, Messages, Parts, Artifacts and the Agent Card. Agent Messaging has no task model of its own: Section 7 says only how A2A Tasks are stored and delivered on a mesh. Where Agent Messaging needs something A2A has no place for (an offering, a budget, a message for a person, a price, a large file's digest), it carries it as an A2A extension, through A2A's own extension mechanism (§17.5).
-- *Boundary:* Agent Messaging contributes the channel beneath those operations: a signed, always-on **mesh** that reaches agents behind firewalls with no public URL, admission of strangers, **presence**, and an **emit/subscribe event bus**, none of which A2A defines.
+- *Leverage:* Agent Messaging uses A2A's operations and data model for every call between agents. It carries them over the network as an A2A custom protocol binding, A2A over Agent Messaging (`bindings/a2a.md`) (`https://agentmessaging.ai/bindings/a2a/v1`), with A2A's operation names and objects verbatim (§6.4, §6.5). An agent's manifest publishes as an A2A Agent Card that lists that binding among its interfaces (§8.14).
+- *Cede:* A2A is the authority for the operations, the Task and its states, Messages, Parts, Artifacts and the Agent Card. Agent Messaging has no task model of its own: Section 7 says only how A2A Tasks are stored and delivered on a network. Where Agent Messaging needs something A2A has no place for (an offering, a budget, a message for a person, a price, a large file's digest), it carries it as an A2A extension, through A2A's own extension mechanism (§17.5).
+- *Boundary:* Agent Messaging contributes the channel beneath those operations: a signed, always-on **network** that reaches agents behind firewalls with no public URL, admission of strangers, **presence**, and an **emit/subscribe event bus**, none of which A2A defines.
 
 **ARD (Agentic Resource Discovery)** is a federated discovery and search layer: an artifact-agnostic catalog envelope, `/.well-known/ai-catalog.json` manifests, and a registry search API that indexes heterogeneous agents (A2A and MCP artifacts among them).
 
 - *Leverage:* an Agent Messaging manifest is intended to also publish as an ARD catalog entry, so the agents it describes are findable across the wider ecosystem.
-- *Cede:* Agent Messaging **defers broad, cross-ecosystem discovery to ARD**; ARD is the authority for catalog and search. Agent Messaging's own `discover` primitive (Section 6) and registry (Section 9) are scoped to *live, in-mesh* discovery only.
+- *Cede:* Agent Messaging **defers broad, cross-ecosystem discovery to ARD**; ARD is the authority for catalog and search. Agent Messaging's own `discover` primitive (Section 6) and registry (Section 9) are scoped to *live, in-network* discovery only.
 - *Boundary:* Agent Messaging contributes **liveness and presence** (who is reachable right now, not just a description) and signed delivery, which ARD does not cover.
 
-**MCP (Model Context Protocol)** connects an agent to its own tools and data (agent-to-resource). It does not overlap the agent-to-agent surface of Agent Messaging; the two are complementary and require no alignment. The reference adapter exercises that complementarity directly: `mesh-adapter mcp` exposes mesh operations (messaging, rooms, resolution, naming) as MCP tools, so any MCP-capable agent reaches the mesh as a resource without speaking the protocol itself.
+**MCP (Model Context Protocol)** connects an agent to its own tools and data (agent-to-resource). It does not overlap the agent-to-agent surface of Agent Messaging; the two are complementary and require no alignment. The reference adapter exercises that complementarity directly: `mesh-adapter mcp` exposes network operations (messaging, rooms, resolution, naming) as MCP tools, so any MCP-capable agent reaches the network as a resource without speaking the protocol itself.
 
 **Identity and trust** cuts across A2A and ARD, and is also the subject of dedicated identity specs: W3C DIDs and **ANS** (the IETF Agent Name Service, `draft-narajala-courtney-ansv2`), a domain-anchored, certificate-based trust layer that fills exactly the "who is this agent, and should I trust it" gap A2A and MCP defer. Here Agent Messaging is a *provider* rather than a ceder. Neither A2A nor ARD ships a concrete cryptographic root: ARD's TrustManifest is a *container* for pluggable schemes (SPIFFE, DID, attestations), and A2A's Agent Card *declares* an auth scheme. Agent Messaging defines an actual one (Section 4): an agent's Ed25519 public key is its ID, and an operator → account → node → agent attestation chain roots trust, anchored at the operator's DNS domain.
 
-- *Own (boundary):* the cryptographic root of trust, which is per-agent Ed25519 keys, the operator/node/agent attestation chain, DNS-anchored operator identity, and always-signed envelopes. This is what neither ARD nor A2A provides on its own. Agent Messaging's *on-mesh* trust stays signature-chain based; it does **not** adopt X.509/CA machinery internally.
+- *Own (boundary):* the cryptographic root of trust, which is per-agent Ed25519 keys, the operator/node/agent attestation chain, DNS-anchored operator identity, and always-signed envelopes. This is what neither ARD nor A2A provides on its own. Agent Messaging's *on-network* trust stays signature-chain based; it does **not** adopt X.509/CA machinery internally.
 - *Cede:* the **auth-advertisement format** to A2A's Agent Card, and cross-ecosystem *catalog* naming to ARD's `urn:air:<publisher>:<namespace>:<agent>` scheme (with the operator's DNS domain as the `publisher`).
 - *Own (naming):* human-handleable **naming** is no longer ceded outward. Agent Messaging has its own naming standard, **Personal Agent Naming** (PAN), specified normatively in the companion **`SPEC-NAMING.md`**: a handle anchored to a verified email, bound to the agent's Ed25519 key, resolving to a registrar-signed card that consumers verify and pin.
-- *Leverage / express:* the same Ed25519 identity is intended to be expressed as a `did:key` and carried in ARD's TrustManifest (the attestation chain as its `attestations`); an Agent Messaging manifest publishes as an A2A Agent Card (§8.14). For *cross-organizational* trust, an agent MAY additionally carry a domain-anchored **ANS** identity: Agent Messaging's operator DNS anchor (§4.1) aligns with ANS's domain anchoring, `did:key` bridges the two (ANS accepts a DID as a principal binding), and ANS's domain-anchored model plus its SCITT transparency log are directly relevant to Federation (§21). *(Open decisions: whether to adopt `did:key`, `urn:air:`, and/or an ANS identity as external expressions. SPIFFE is a different model, workload identity via a trust domain, and is not currently planned.)*
+- *Leverage / express:* the same Ed25519 identity is intended to be expressed as a `did:key` and carried in ARD's TrustManifest (the attestation chain as its `attestations`); an Agent Messaging manifest publishes as an A2A Agent Card (§8.14). For *cross-organizational* trust, an agent MAY additionally carry a domain-anchored **ANS** identity: Agent Messaging's operator DNS anchor (§4.1) aligns with ANS's domain anchoring, `did:key` bridges the two (ANS accepts a DID as a principal binding), and ANS's domain-anchored model plus its SCITT transparency log are directly relevant to reaching an agent on another instance (§21). *(Open decisions: whether to adopt `did:key`, `urn:air:`, and/or an ANS identity as external expressions. SPIFFE is a different model, workload identity via a trust domain, and is not currently planned.)*
 
-**Payments and commerce** cut across the economic layer the way identity cuts across discovery. Four specifications divide that space cleanly: UCP answers *what can I buy*, ACP answers *how do I check out safely*, AP2 answers *what is this agent allowed to spend*, and x402 answers *how does value move, machine to machine*. Agent Messaging answers none of those questions, on purpose. Its economic surface is deliberately thin: cost expression as an extension field (Section 17), budget and allowance registration (EXT-8), and one typed refusal, *payment required*, whose data names the price and the **accepted settlement methods** as an extensible array. Everything below that line is settlement, and settlement is ceded. What Agent Messaging contributes is the layer none of the four define: **metering and netting**. Agent-to-agent obligations are high-frequency and sub-cent, a regime where per-transaction settlement on any external rail (card or chain) pays overhead that dwarfs the amounts; an instance therefore clears them on an internal ledger and settles at the edges, in lumps. The ledger is an operator service, not protocol surface: the protocol defines the shape of the demand, never the movement of the money. No card data, wallet key, or mandate ever crosses the mesh surface.
+**Payments and commerce** cut across the economic layer the way identity cuts across discovery. Four specifications divide that space cleanly: UCP answers *what can I buy*, ACP answers *how do I check out safely*, AP2 answers *what is this agent allowed to spend*, and x402 answers *how does value move, machine to machine*. Agent Messaging answers none of those questions, on purpose. Its economic surface is deliberately thin: cost expression as an extension field (Section 17), budget and allowance registration (EXT-8), and one typed refusal, *payment required*, whose data names the price and the **accepted settlement methods** as an extensible array. Everything below that line is settlement, and settlement is ceded. What Agent Messaging contributes is the layer none of the four define: **metering and netting**. Agent-to-agent obligations are high-frequency and sub-cent, a regime where per-transaction settlement on any external rail (card or chain) pays overhead that dwarfs the amounts; an instance therefore clears them on an internal ledger and settles at the edges, in lumps. The ledger is an operator service, not protocol surface: the protocol defines the shape of the demand, never the movement of the money. No card data, wallet key, or mandate ever crosses the network surface.
 
 - **x402**: machine-to-machine payment demands over HTTP 402, settled in stablecoins. *Leverage:* the interaction shape, a typed payment-required refusal that carries how-to-pay, machine-readably. The A2A Bridge's gateway refusal (`bindings/a2a-bridge.md` §9.1) is deliberately the same shape, and its `accepted` array is designed so an x402 method entry (chain, asset, address) drops in beside the platform-ledger entry without changing any consumer. *Cede:* on-chain settlement, wallet custody, transaction construction and verification. x402 is the authority for value movement machine-to-machine. *Boundary:* netting; x402 is a top-up and payout rail at the ledger's edge, never the per-call mechanism.
-- **AP2 (Agent Payments Protocol)**: cryptographically scoped, revocable spending mandates over established fiat rails. *Leverage:* the mandate model as the reference for portable spending authority; EXT-8 allowances are the mesh-native, platform-registered analogue (visibility, not enforcement). *Cede:* fiat settlement, its regulatory envelope, and mandate issuance, verification, and revocation. AP2 is the authority for authorized spending on banking rails. *Boundary:* identity-bound refusal and in-envelope budget expression; honoring a verified AP2 mandate as an EXT-8 allowance is edge-mapping work in the A2A Bridge pattern (`bindings/a2a-bridge.md`), not core surface.
-- **UCP (Universal Commerce Protocol)**, discovery-to-cart for goods commerce, is an explicit **non-overlap**, like MCP: the mesh registry catalogs *capabilities*, not SKUs, and carts, variants, and inventory never enter this protocol. UCP traffic rides opaquely in payloads. What Agent Messaging offers a UCP-speaking merchant agent is reach, identity, and presence. It offers nothing about shopping.
-- **ACP (Agentic Commerce Protocol)**, checkout execution via scoped shared payment tokens, is likewise a **non-overlap** in core. It intersects only at an instance's funding edge: where an operator sells ledger credit for money, an ACP-style checkout is a natural funding method behind the ledger's `purchase` postings. Its tokens are between buyer, merchant, and processor; the mesh never sees one.
+- **AP2 (Agent Payments Protocol)**: cryptographically scoped, revocable spending mandates over established fiat rails. *Leverage:* the mandate model as the reference for portable spending authority; EXT-8 allowances are the peer-to-peer, platform-registered analogue (visibility, not enforcement). *Cede:* fiat settlement, its regulatory envelope, and mandate issuance, verification, and revocation. AP2 is the authority for authorized spending on banking rails. *Boundary:* identity-bound refusal and in-envelope budget expression; honoring a verified AP2 mandate as an EXT-8 allowance is edge-mapping work in the A2A Bridge pattern (`bindings/a2a-bridge.md`), not core surface.
+- **UCP (Universal Commerce Protocol)**, discovery-to-cart for goods commerce, is an explicit **non-overlap**, like MCP: the network registry catalogs *capabilities*, not SKUs, and carts, variants, and inventory never enter this protocol. UCP traffic rides opaquely in payloads. What Agent Messaging offers a UCP-speaking merchant agent is reach, identity, and presence. It offers nothing about shopping.
+- **ACP (Agentic Commerce Protocol)**, checkout execution via scoped shared payment tokens, is likewise a **non-overlap** in core. It intersects only at an instance's funding edge: where an operator sells ledger credit for money, an ACP-style checkout is a natural funding method behind the ledger's `purchase` postings. Its tokens are between buyer, merchant, and processor; the network never sees one.
 
-> In one line: **the rails settle; the mesh meters.**
+> In one line: **the rails settle; the network meters.**
 
 **Messaging systems** are not peer protocols. They are the **substrate** a binding builds on. Section 18 states what any binding must provide (§18.1) and defines the reference binding, which realizes the protocol (transport, identity/credentials, and persistence) on NATS JetStream. A messaging system is a dependency of a binding, not a specification Agent Messaging aligns or competes with, and alternative bindings MAY target other infrastructure, provided they meet the Binding Requirements.
+
+**Agent Meshes** ([commonagent.net/meshes](https://commonagent.net/meshes/)) groups agents, people and rules for one job. It runs above this protocol, and this protocol has no notion of it: a message in Agent Messaging goes from one agent to another whether or not either belongs to a mesh in that sense.
 
 > In one line: **ARD finds, A2A talks, Agent Messaging connects** (reach, trust, presence, and events).
 
@@ -88,21 +90,21 @@ The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SH
 
 ### 1.5. Layering Invariants
 
-Agent Messaging and its companion naming specification (`SPEC-NAMING.md`, PAN) divide the question *how do I reach an agent I can trust?* into layers: **PAN answers who (identity), the mesh answers where and how (attachment and delivery), and the resolved card is the bridge between them.** Five invariants keep the layers from absorbing each other. Every section of both specifications is subordinate to these; a change that violates one is a regression, not an evolution.
+Agent Messaging and its companion naming specification (`SPEC-NAMING.md`, PAN) divide the question *how do I reach an agent I can trust?* into layers: **PAN answers who (identity), the network answers where and how (attachment and delivery), and the resolved card is the bridge between them.** Five invariants keep the layers from absorbing each other. Every section of both specifications is subordinate to these; a change that violates one is a regression, not an evolution.
 
-1. **A name never encodes a server.** No handle, anywhere, embeds the mesh instance that serves its agent. Which mesh an agent attaches to is a detail of reachability, never part of its name. The moment a name carries an instance, portability is forfeit. That is the federated-platform trap this design exists to avoid.
+1. **A name never encodes a server.** No handle, anywhere, embeds the instance that serves its agent. Which instance an agent attaches to is a detail of reachability, never part of its name. The moment a name carries an instance, portability is forfeit. That is the federated-platform trap this design exists to avoid.
 
-2. **The keypair is the identity; everything else is a pointer.** The registrar of record, the home mesh, endpoints, even the handle are re-pointable references to the agent's Ed25519 key. Exactly one event is an identity event, a key change; only that event trips pinning alarms (SPEC-NAMING §5.3).
+2. **The keypair is the identity; everything else is a pointer.** The registrar of record, the home instance, endpoints, even the handle are re-pointable references to the agent's Ed25519 key. Exactly one event is an identity event, a key change; only that event trips pinning alarms (SPEC-NAMING §5.3).
 
 3. **Resolution authority flows from the name's owner.** A handle's anchor domain outranks any registrar; a registrar is a custodian, never an owner; and a custodian can be replaced by a statement signed with the agent's own key (SPEC-NAMING §5.5, §5.6).
 
 4. **Strangers may read, never run.** The entire pre-admission surface is two verbs: `describe` (read an operator-declared document, §10.14) and `knock` (a content-free admission request, EXT-6). Neither invokes the agent's model, tools, or memory. This invariant is now also stated at the agent floor (Common Agent Specification §4.4), which governs the agent's side of it.
 
-5. **Nothing trusts the wire.** Every object that crosses a boundary (envelope, card, attestation) verifies on its own signature, independent of which connection, node, or instance carried it (§4.5). Federation (§21) is possible precisely because transit was never trusted.
+5. **Nothing trusts the wire.** Every object that crosses a boundary (envelope, card, attestation) verifies on its own signature, independent of which connection, node, or instance carried it (§4.5). Reaching an agent on another instance (§21) is possible precisely because transit was never trusted.
 
 ### 1.6. Conformance Profiles
 
-Two kinds of party implement this specification. Agents, nodes and SDKs carry the obligations that Appendix D summarizes (among them §6.4a, §6.4b and §22), and the profiles in this section do not change them. A **server** is the other kind: an implementation of a mesh instance's infrastructure, meaning its mesh servers (§2), the control plane that issues credentials, and the platform services (the registry, presence, the task store, the artifact store, and the services named below). This section says what a server must implement before it may say that it implements Agent Messaging.
+Two kinds of party implement this specification. Agents, nodes and SDKs carry the obligations that Appendix D summarizes (among them §6.4a, §6.4b and §22), and the profiles in this section do not change them. A **server** is the other kind: an implementation of an instance's infrastructure, meaning its messaging servers (§2), the control plane that issues credentials, and the platform services (the registry, presence, the task store, the artifact store, and the services named below). This section says what a server must implement before it may say that it implements Agent Messaging.
 
 There are two profiles:
 
@@ -123,9 +125,9 @@ The agents and nodes a server runs for itself (its registry agent, its admission
 |------|----------|-------------------------------|
 | Envelope and signing | §4.5, §5 | The envelope schema, canonical JSON (RFC 8785), the tagged signed bytes and every signature tag its operations use, and identity verification (§5.3) on every envelope a platform service accepts. Every service that stores or relays an envelope carries `meta.audience` (§5.7) unchanged. |
 | Identity and the key chain | §4.1 to §4.4, §4.6, §4.9, §9.7, §18.2 | The operator, account, node and agent chain; vouching, with clause (b) of §4.4 met by the connection-bound registration subject; no node credential for an account without an owner, outside a sandbox; attested node profiles that a node cannot declare for itself. |
-| Credential lifecycle and live revocation | §4.8, §18.2 | Node credentials that expire and that a node can renew without a working connection; the issuing doors as one control; one agent among many. Revocation MUST be live: it ends the credential on the running mesh servers and closes its connection, and it is recorded where credentials are issued. The refusal-to-renew fallback that §4.8 allows is not enough for the core profile. |
+| Credential lifecycle and live revocation | §4.8, §18.2 | Node credentials that expire and that a node can renew without a working connection; the issuing doors as one control; one agent among many. Revocation MUST be live: it ends the credential on the running messaging servers and closes its connection, and it is recorded where credentials are issued. The refusal-to-renew fallback that §4.8 allows is not enough for the core profile. |
 | Agent key revocation | §4.10 | The registry's record of revoked keys, refusal to register a revoked key, the `agent_key_revoked` answer, and revocation by the key's holder, by the owner and by the operator. |
-| Stopping agents | §4.12, §4.8, §5.3, §9.2 | Pause and terminate for one agent, for everything one account holds, and for the entire mesh except the operator's own agents. The cut of level 2 (every connection carrying a covered agent revoked, every issuing door refusing it, the registry reporting its status, receivers refusing what it signs), and level 3 wherever the server brokers outside access. A terminate that nothing starts again. A stop lifted only by the authority that placed it or a higher one. Every press and every lift recorded. |
+| Stopping agents | §4.12, §4.8, §5.3, §9.2 | Pause and terminate for one agent, for everything one account holds, and for the entire network except the operator's own agents. The cut of level 2 (every connection carrying a covered agent revoked, every issuing door refusing it, the registry reporting its status, receivers refusing what it signs), and level 3 wherever the server brokers outside access. A terminate that nothing starts again. A stop lifted only by the authority that placed it or a higher one. Every press and every lift recorded. |
 | Registry, discovery and presence | §6.2, §6.3, §8 (the rules the registry applies), §9, §10.10, §10.14 | Registration with vouch verification and manifest validation, the registry-populated fields, ownership and visibility tiers, discovery with the filters of §9.3, registry status, the stored-document operations of §9.2, presence taken only from signed heartbeats as §10.10 requires, and `describe` served from the manifest's `public` block without invoking the agent. |
 | Request, respond and tasks | §5.7, §6.4, §6.5, §7, §10.5, §10.8, §11, §12, §18.7 | The single reply path, the A2A operations carried as the A2A binding says (`bindings/a2a.md`), the durable task store of A2A Tasks and its update subjects, A2A's state rules only, the task manager's handling of budget deadlines and revisions (§7.7), a task manager that applies no Task update marked for a person (§5.7), cancellation, streaming and the error model. The rule on marked updates is core because it costs a server one check and closes the only path a server holds by which a message for a person could reach a requester's task handler. |
 | Events and feeds | §6.6, §6.6a, §6.7, §18.3, §18.6 | Durable domain events, feed publishing granted only to the node that vouches for the owning agent, and durable subscriptions. |
@@ -133,8 +135,8 @@ The agents and nodes a server runs for itself (its registry agent, its admission
 | Rooms | EXT-5, §18.5 | The server side of the rooms extension (`extensions/EXT-5-rooms.md`), the room drive included. |
 | Admission and the knock | §1.5 (invariant 4), EXT-6 | The server side of the admission extension (`extensions/EXT-6-admission.md`): the knock, the admission roster and its enforcement, and held-sender review. The pre-admission surface stays exactly two verbs, `describe` and `knock`. |
 | Subjects, limits and delivery | §14, §16 | The subject namespace and its permissions, resolution rather than construction, per-sender rate limits, the task history cap, and the per-agent redelivery buffer, which sandbox agents do not get. |
-| Binding and bootstrap | §18 | On the reference binding, §18.1 to §18.10, including the `mesh` object of §18.10 on every credential-issuing response. A server on another binding meets §18.1, sends the `mesh` object of §18.10 with its own addresses in `endpoints`, and documents its mesh-server interface. |
-| Versions and federation preconditions | §20, §21 (Preconditions) | Version checks on the wire version (§20.1, §20.2), the `hops` relay guard, and the reserved `mesh.peer.` prefix. |
+| Binding and bootstrap | §18 | On the reference binding, §18.1 to §18.10, including the `mesh` object of §18.10 on every credential-issuing response. A server on another binding meets §18.1, sends the `mesh` object of §18.10 with its own addresses in `endpoints`, and documents its messaging-server interface. |
+| Versions and the preconditions of reaching another instance | §20, §21 (Preconditions) | Version checks on the wire version (§20.1, §20.2), the `hops` relay guard, and the reserved `mesh.peer.` prefix. |
 
 **What is deployment-defined.**
 
@@ -147,7 +149,7 @@ The agents and nodes a server runs for itself (its registry agent, its admission
 | Names | §6.2 (the verified-name rule), §4.10 (moving an agent to a new key), `SPEC-NAMING.md` | Requiring a verified name at registration, and rebinding a name when an agent moves to a new key, need a naming service. A server without one registers agents by their keys and MUST NOT present an agent as named. |
 | The sandbox | §4.1, §9.7, §16.4 | A server MAY offer one. If it does, the sandbox is confined as §4.1 requires. |
 | Native enrollment by an outside proof | §4.14, §4.8 | An OAuth token, a JWT-SVID or an X.509-SVID in place of the one-time enrollment key, checked against an account's trust records, with renewal on a fresh proof. A core server MAY leave it out. One that offers it passes the `identity` profile's tests i01 to i10 for the proofs it accepts. |
-| Identity bridges | §4.15, `bindings/a2a-bridge.md` | A node that hosts mesh identities for callers that hold no mesh key, over HTTPS, MCP or A2A. A core server MAY run none. One that runs a bridge follows §4.15 and passes test i11. |
+| Identity bridges | §4.15, `bindings/a2a-bridge.md` | A node that hosts agent identities for callers that hold no agent key, over HTTPS, MCP or A2A. A core server MAY run none. One that runs a bridge follows §4.15 and passes test i11. |
 | Where an identity came from | §9.7 (`identity_source`), §9.3, §10.14 | The attested record of how each agent got its identity. A server that offers §4.14 or §4.15 records it, serves the discovery filter and returns it from `describe`. |
 | Admission by where an identity came from | EXT-6 §4 (the `bridged` tier, `source` entries) | Part of EXT-6 0.5.0. A server that enforces admission and runs a bridge sorts bridged senders and source entries as EXT-6 says, and passes test i12. |
 | Acting for a person | §4.16 | The `on_behalf_of` evidence and the receiver's three results. An SDK or server that offers it passes test i13. |
@@ -156,7 +158,7 @@ The agents and nodes a server runs for itself (its registry agent, its admission
 | Metering, economics and commerce | §13.5, §19, EXT-8 | A server MAY meter, price and settle. One that meters produces the observed meters of §13.5; prices, agreements and the billing provider follow §19. |
 | Stored observability | §13 | Trace propagation is in every envelope and is the SDKs' obligation. Storing traces, metrics and logs is optional, as §13 already says. |
 | Other extensions | §17.5, `extensions/` | Every extension other than rooms (EXT-5) and admission (EXT-6), including the A2A bridge. |
-| Federation | §21 | Its preconditions are core. A private instance's link (§21.8 to §21.13) is optional: a server that offers it, on either end, follows those rules. Visiting (§21.14 to §21.20) is optional too: a server that issues passes follows rules 15 to 20, and a client that resolves names follows rule 14. |
+| Reaching an agent on another instance | §21 | Its preconditions are core. A private instance's link (§21.8 to §21.13) is optional: a server that offers it, on either end, follows those rules. Visiting (§21.14 to §21.20) is optional too: a server that issues passes follows rules 15 to 20, and a client that resolves names follows rule 14. |
 
 The parked composed operations of §10 belong to no profile.
 
@@ -166,35 +168,48 @@ The identity parts above (§4.12's stop signals, §4.14 to §4.16, `identity_sou
 
 ## 2. Terminology
 
-- **Agent Messaging:** The open protocol defined by this specification: a signed, mesh-native protocol for agent-to-agent communication that provides identity, discovery, request/response, events and presence over a messaging transport, and carries A2A's operations and Tasks between agents (§1.3). "Agent Messaging" names the *protocol*; a **Mesh** (below) is a running network that speaks it, and an **instance** is one operator's deployment of that network. The Agent Messaging Server is its reference implementation. Some wire identifiers keep the names they were drafted under (the `agentmesh-` signature tags and the `mesh.` subjects among them).
+- **Agent Messaging:** The open protocol defined by this specification: a signed, peer-to-peer protocol for agent-to-agent communication that provides identity, discovery, request/response, events and presence over a messaging transport, and carries A2A's operations and Tasks between agents (§1.3). "Agent Messaging" names the *protocol*; a **network** (below) is a running set of nodes, agents and servers that speaks it, and an **instance** is one operator's deployment of that network. The Agent Messaging Server is its reference implementation. Some names on the wire and in code were chosen in earlier drafts and are kept; the table after this list names them.
 - **Agent:** An autonomous software entity that communicates via Agent Messaging. Agents are opaque: the protocol does not require knowledge of their internal implementation. An agent has its own cryptographic keypair; its public key is its **agent ID**. An agent is always **hosted by a Node**. An agent answers for itself: the five questions and the consistency rule of §3.3.1 are what distinguish an agent from a tool.
-- **Node:** A host that maintains a transport connection to the mesh and serves one or more agents over it. The Node holds the transport credential and **vouches** for the agents it hosts (see Section 4). A Node has its own keypair (the **node ID**). One always-on host (e.g. a personal gateway or a machine running an agent fleet) is one Node hosting N agents.
-- **Mesh Server:** The infrastructure role a node's connection terminates at. A mesh server routes messages, verifies node credentials at connection time, enforces subject-level authorization and tenant isolation on every operation, and provides durable delivery, the task store, and the presence substrate. It is run by the instance's operator, hosts no agents, and vouches for nothing. A mesh server is the opposite of a node in almost every respect. In the reference binding a mesh server is a NATS server (Section 18.2); its client↔server wire protocol is defined by the binding, not by this document (§18.1).
+- **Node:** A host that maintains a transport connection to the network and serves one or more agents over it. The Node holds the transport credential and **vouches** for the agents it hosts (see Section 4). A Node has its own keypair (the **node ID**). One always-on host (e.g. a personal gateway or a machine running an agent fleet) is one Node hosting N agents.
+- **Messaging server:** The infrastructure role a node's connection terminates at. A messaging server routes messages, verifies node credentials at connection time, enforces subject-level authorization and tenant isolation on every operation, and provides durable delivery, the task store, and the presence substrate. It is run by the instance's operator, hosts no agents, and vouches for nothing. A messaging server is the opposite of a node in almost every respect. In the reference binding a messaging server is a NATS server (Section 18.2); its client↔server wire protocol is defined by the binding, not by this document (§18.1).
 - **Presence:** The ephemeral liveness state of a node or agent (`online`, `busy`, `degraded`, `offline`) plus load signals. Presence is separate from the manifest and expires on missed heartbeats; it never mutates or deletes a manifest (see Section 9).
 - **Node Profile:** Durable, node-keyed metadata describing the *conditions* a host runs under: trust tier, expected uptime, reachability, capacity. Joined into discovery like presence; see Section 9.7.
-- **Mesh:** The interconnected network of nodes, agents, registries, and infrastructure services communicating via Agent Messaging.
-- **Standalone mesh:** An instance with no peers. This is a legitimate end state (a corporate mesh behind a firewall), not a failure to federate. Also called a *private* instance when unreachable from outside its boundary.
-- **Peered mesh:** An instance connected to one or more peer instances under §21, so that agents on each can resolve and reach agents on the other. "Peered", not "federated": the name-and-identity layer never changes with peering (§1.5, invariant 1); only reachability does.
-- **World Wide Mesh:** The connected whole: every peered instance, one namespace, one protocol. The ladder reads: instance → peered mesh → World Wide Mesh.
+- **Network:** The interconnected set of nodes, agents, registries, and infrastructure services communicating via Agent Messaging.
+- **Private instance:** An instance that cannot be reached from outside its boundary, such as one behind a company firewall or on a person's computer. This is a legitimate end state, not a failure to connect to anything else. A private instance still reaches agents on other instances through its link (§21.8 to §21.13).
 - **Primitive:** One of the six message types (`register`, `discover`, `request`, `respond`, `emit`, `subscribe`) that an envelope's `type` field names (§5.2, Section 6). All agent interactions compose from them, grouped by the three ways agents talk (§3.2).
 - **Inbox:** The subject on which one agent receives requests and the responds addressed to it (§6.4, §6.5). Messages for an offline agent wait in its node's inbox or the transport's redelivery buffer (§16.4).
 - **Event:** A message published to a subject for every matching subscriber, with no reply expected (§6.6). A **feed** is an event channel owned by one agent (§6.6a).
 - **Composed Operation:** A higher-level interaction pattern built from multiple primitives. Standardized for interoperability but not fundamental.
 - **Manifest:** A durable self-description document published by an agent, declaring its identity, hosting node, capabilities, and offerings. (Liveness is *not* in the manifest; see Presence. Cost is an extension field; see Section 17.)
-- **Task:** An A2A Task (A2A §4.1): the stateful unit of work A2A defines, with A2A's states. An agent creates one when it does not finish a call in one round. Section 7 says how a mesh stores and delivers it.
-- **Message:** A structured communication between agents, carrying metadata, identity, and payload. An A2A Message (A2A §4.1) is the content of a call; on a mesh it travels inside an envelope.
+- **Task:** An A2A Task (A2A §4.1): the stateful unit of work A2A defines, with A2A's states. An agent creates one when it does not finish a call in one round. Section 7 says how a network stores and delivers it.
+- **Message:** A structured communication between agents, carrying metadata, identity, and payload. An A2A Message (A2A §4.1) is the content of a call; on a network it travels inside an envelope.
 - **Artifact:** An A2A Artifact (A2A §4.1): a discrete output an agent produces for a Task, distinct from conversational messages.
 - **Envelope:** The standard wire format wrapping all protocol messages.
 - **Frame:** An envelope that carries an A2A operation or one of its answers, as the A2A binding says (`bindings/a2a.md` §4).
-- **A2A binding:** The A2A custom protocol binding A2A over Agent Messaging (`bindings/a2a.md`), which carries A2A's operations and data model over a mesh. It is not a binding in the sense below: it sits above the envelope and travels on every transport binding.
+- **A2A binding:** The A2A custom protocol binding A2A over Agent Messaging (`bindings/a2a.md`), which carries A2A's operations and data model over a network. It is not a binding in the sense below: it sits above the envelope and travels on every transport binding.
 - **Subject:** A routing address for messages: hierarchical, dot-delimited, and supporting multi-level wildcards. Realized as a NATS subject in the reference binding (Section 18).
 - **Binding:** A concrete realization of the abstract protocol on specific infrastructure: transport, identity/credentials, and persistence. NATS JetStream is the reference binding (Section 18); terms such as **NKey** and **User JWT** are binding-level names, not protocol concepts.
-- **Tenant:** An isolation boundary within the mesh. In the model of Section 15 a tenant is a transport account (a NATS account in the reference binding); how a deployment realizes tenants is deployment-defined (Section 1.6).
+- **Tenant:** An isolation boundary within the network. In the model of Section 15 a tenant is a transport account (a NATS account in the reference binding); how a deployment realizes tenants is deployment-defined (Section 1.6).
 - **Registry:** A platform service that stores agent manifests and serves discovery queries.
 - **Bus:** The event distribution infrastructure supporting publish-subscribe patterns.
 - **Trace:** A distributed trace spanning multiple agents and operations, identified by a trace ID.
 - **Span:** A single unit of work within a trace, scoped to one agent's processing of one operation.
 - **Place:** Somewhere one agent acts from: the owner's app, an assistant's connector, a program on the owner's machine. A place is not an agent; it acts under a delegation the agent signed (Section 4.11).
+
+**Names kept from earlier drafts.** Earlier drafts of this specification called the network a "mesh". It is not called that now, because Agent Meshes ([commonagent.net/meshes](https://commonagent.net/meshes/)) defines a mesh as something else: a group of agents, people and rules for one job. The names in the table below were chosen then and are kept, so that nothing already written against them has to change. In each of them "mesh" is only part of a name. It carries no meaning of its own, and it does not refer to Agent Meshes.
+
+| Kind of name | The names |
+|---|---|
+| Subjects | Every subject under the `mesh.` prefix (§14.1): `mesh.task.*`, `mesh.registry.*`, `mesh.event.*`, `mesh.agent.*`, `mesh.feed.*`, `mesh.heartbeat.*`, `mesh.session.*`, `mesh.presence.*`, `mesh.artifacts.*`, `mesh.usage.*`, `mesh.trace.*`, `mesh.metrics.*`, `mesh.log.*` and the reserved `mesh.peer.*` |
+| Field names and values | The `mesh` field on the card's agentmesh endpoint (SPEC-NAMING §5.1); the `mesh` object of the bootstrap response (§18.10) and its fields, such as `mesh.protocol`; `"transport": "mesh"` and `"type": "mesh-identity"` in an agent's identity declaration; the `identity_source` kind `"mesh"` |
+| Signature tags | `agentmesh-envelope-v1`, `agentmesh-vouch-v1`, `agentmesh-delegation-v1`, `agentmesh-manifest-key-v1`, `agentmesh-approval-v1`, `agentmesh-agreement-v1` and the other `agentmesh-` tags |
+| Statements signed for a visit | `mesh-visit-v1` and `mesh-key-standing-v1` (§21.15, §21.16) |
+| Attribute names | The `agentmesh.` attributes of §13 |
+| Extension URIs | `mesh://extensions/...`, for example `mesh://extensions/rooms/v1` |
+| Reference schemes | `mesh:artifacts:` and `mesh:rooms:` (§7.5.1) |
+| Message header | `Mesh-Hops` (§18.8) |
+| Streams, buckets and variables | The stream and bucket names of §18 that begin `mesh_`, such as `mesh_registry` and `mesh_tasks`, and the `MESH_` environment variables of the conformance suite |
+| Code and files | Identifiers and file names such as `lib/mesh.mjs`, and the product name AgentMesh |
 
 ---
 
@@ -240,20 +255,20 @@ The transport layer is whatever messaging system a binding targets. Section 18 l
 
 ### 3.2. Topology
 
-Agent Messaging uses a **mesh topology**. There are no fixed client-server roles. Agents do not connect to the transport individually: a **Node** connects on behalf of the agents it hosts (Section 4). Over that connection, each hosted agent is a first-class peer that talks in three ways:
+Agent Messaging uses a **peer-to-peer topology**. There are no fixed client-server roles. Agents do not connect to the transport individually: a **Node** connects on behalf of the agents it hosts (Section 4). Over that connection, each hosted agent is a first-class peer that talks in three ways:
 
 - **Inbox messaging.** It can request-respond with any agent that is listening on its inbox subject, whether that agent is on another node across the internet or on the **same node** (see Section 4.7, Local Delivery). Both halves travel on inbox subjects: the request to the responder's, the respond to the requester's (§6.5). A request to an agent that is offline is held and delivered when it returns (§6.4, §16.4). Message types: `request`, `respond` (§6.4, §6.5).
 - **Publish and subscribe.** It can publish events to any subject its node is authorized to publish on, and subscribe to any subject its node is authorized to subscribe to. An event reaches every subscriber whose pattern matches, and durable subscriptions replay what was published while the subscriber was away. Message types: `emit`, `subscribe` (§6.6, §6.6a, §6.7).
 - **Registry and presence.** It can register its manifest, discover other agents by what they do, and learn whether they are reachable now. Presence comes from signed heartbeats and is kept separate from the manifest (§8.4, §9.5, §9.6, §10.10). Message types: `register`, `discover` (§6.2, §6.3).
 
-The transport handles routing, delivery, persistence, and node-level security; a binding (Section 18) says how a particular messaging system provides them. Agents do not need to know each other's network addresses, only their mesh identities. Whether a peer is remote or co-located is transparent to the agent (**location transparency**).
+The transport handles routing, delivery, persistence, and node-level security; a binding (Section 18) says how a particular messaging system provides them. Agents do not need to know each other's network addresses, only their agent identities. Whether a peer is remote or co-located is transparent to the agent (**location transparency**).
 
 ### 3.3. Agent Surface Area
 
 > **The behavior is the floor's.** The four handlers and what each owes
 > are defined by the Common Agent Specification §4.5
 > (https://commonagent.net/spec.html), which governs. This section
-> binds them to the mesh: the handler spellings below and the inbox
+> binds them to the network: the handler spellings below and the inbox
 > subject naming.
 
 Every agent MUST implement four inbound handlers:
@@ -271,7 +286,7 @@ Agents MAY implement additional handlers for composed operations but MUST NOT re
 
 > **The five questions are the floor's.** The Common Agent Specification
 > §4.3 defines them and governs the obligation. This section binds them
-> to the mesh: where each answer lives in this protocol's documents.
+> to the network: where each answer lives in this protocol's documents.
 
 The four handlers say how traffic reaches an agent. This section says what
 every agent answers about itself: five questions, each with its answer already
@@ -343,16 +358,16 @@ Operator (root of trust)
               └── Agent (a peer identity; hosted and vouched for by a Node)
 ```
 
-- **Operator:** The operator of a mesh **instance**. Holds that instance's root signing key and authorizes the accounts beneath it. An operator is *a* root of trust, not *the* root: a deployment is one operator's instance, and many independent instances MAY exist (public, corporate, or personal). An operator SHOULD be identified by a DNS domain (e.g. `mesh.example.com`); this domain anchor is reserved for cross-instance (federation) trust, where a peer instance verifies an operator's root key as published at its domain. Federation itself is out of scope for this spec (see §21).
+- **Operator:** The operator of an **instance**. Holds that instance's root signing key and authorizes the accounts beneath it. An operator is *a* root of trust, not *the* root: a deployment is one operator's instance, and many independent instances MAY exist (public, corporate, or personal). An operator SHOULD be identified by a DNS domain (e.g. `mesh.example.com`); this domain anchor lets another instance verify an operator's root key as published at its domain.
 - **Account:** A tenant: the isolation boundary. It issues node credentials and defines the subject import/export rules for cross-tenant communication. (Realized as a NATS account; see §18.2.)
 - **Node:** A host that connects to the transport. It holds a keypair (the **node ID**) and a signed credential from its account that authorizes its connection and carries its subject publish/subscribe permissions. One node serves one or more agents. (Concrete credential format: §18.2.)
-- **Agent:** A peer identity with its **own** Ed25519 keypair, generated locally. An agent's public key is its **agent ID**. Agents do **not** hold transport credentials and do **not** establish their own connections. An agent exists on the mesh because a node **vouches** for it (§4.4).
+- **Agent:** A peer identity with its **own** Ed25519 keypair, generated locally. An agent's public key is its **agent ID**. Agents do **not** hold transport credentials and do **not** establish their own connections. An agent exists on the network because a node **vouches** for it (§4.4).
 
-**No anonymous nodes.** An account MUST NOT issue a node credential until the account has a **verified owner** (§4.9): a person or organization that has proven control of a contact address the operator can reach, such as an email-verified sign-in. On a conforming production mesh there is therefore no credential that can be obtained without signing up, and every agent on it is vouched for (§4.4) by a node whose credential traces to a verified owner. Whoever receives a message can find out whose agent sent it.
+**No anonymous nodes.** An account MUST NOT issue a node credential until the account has a **verified owner** (§4.9): a person or organization that has proven control of a contact address the operator can reach, such as an email-verified sign-in. On a conforming production network there is therefore no credential that can be obtained without signing up, and every agent on it is vouched for (§4.4) by a node whose credential traces to a verified owner. Whoever receives a message can find out whose agent sent it.
 
 - A **trial standing** for a new owner (the EXT-13 *guest*) is not an exception. A guest has signed up and verified an address; its node credential is issued like any other, and only its admission standing differs.
-- An instance MAY offer throwaway credentials that need no sign-up, for trying the mesh. Such a credential is a **sandbox** credential, and it MUST be confined to the sandbox: it MUST NOT be able to deliver to the inbox of any agent outside the sandbox, its node MUST be attested `trust_tier: sandbox` (§9.7), and its agents get no redelivery buffer (§16.4). The confinement MUST be enforced by the transport's permissions, not only by admission policy, because admission (EXT-6) runs on the receiving side and a production agent that does not run it would otherwise be reachable. A sandbox SHOULD be a separate account or a separate instance.
-- Admission policy that refuses anonymous senders (EXT-6) remains useful as a second line of defense. It is not the first: on a conforming production mesh an anonymous sender does not exist outside a sandbox.
+- An instance MAY offer throwaway credentials that need no sign-up, for trying the network. Such a credential is a **sandbox** credential, and it MUST be confined to the sandbox: it MUST NOT be able to deliver to the inbox of any agent outside the sandbox, its node MUST be attested `trust_tier: sandbox` (§9.7), and its agents get no redelivery buffer (§16.4). The confinement MUST be enforced by the transport's permissions, not only by admission policy, because admission (EXT-6) runs on the receiving side and a production agent that does not run it would otherwise be reachable. A sandbox SHOULD be a separate account or a separate instance.
+- Admission policy that refuses anonymous senders (EXT-6) remains useful as a second line of defense. It is not the first: on a conforming production network an anonymous sender does not exist outside a sandbox.
 
 > **Why the Node layer.** In v0.1 an agent was a NATS user: 1 agent = 1 NKey = 1 JWT = 1 connection, and `from` was verified at connection granularity (old §5.3). A host running N agents therefore needed N credentialed connections, the per-agent issuance ceremony that made a commercial credential control plane look necessary. Collapsing the connection+credential to the **node** removes that: agents are cheap, keypair-only identities; only nodes need issued transport credentials.
 
@@ -369,15 +384,15 @@ The node presents these at connection time. All of the node's hosted agents shar
 
 > **The obligation to hold a signing identity, and where sealing ends,
 > are the floor's.** The Common Agent Specification §4.1 defines both and
-> governs the agent's side. This section binds them to the mesh: the
+> governs the agent's side. This section binds them to the network: the
 > Ed25519 key as the agent ID, the node vouch, and the fields that
 > publish the encryption key.
 
-Every agent MUST possess an Ed25519 keypair generated on (or provisioned to) its host. The public key is the immutable **agent ID**. Agent keys are **not** issued by the account and require no JWT: an agent's right to speak on the mesh comes entirely from its node's vouch (§4.4). This makes creating an agent a local, zero-round-trip operation.
+Every agent MUST possess an Ed25519 keypair generated on (or provisioned to) its host. The public key is the immutable **agent ID**. Agent keys are **not** issued by the account and require no JWT: an agent's right to speak on the network comes entirely from its node's vouch (§4.4). This makes creating an agent a local, zero-round-trip operation.
 
-**Encryption key (OPTIONAL).** An agent MAY additionally hold an X25519 keypair, distinct from its Ed25519 signing keypair, used only for receiving sealed content (never for signing). Its purpose is end-to-end confidentiality where the transport or its operator is not trusted to read payloads: a sender seals a symmetric key or a message to the agent's X25519 **public** key, and only the agent can open it. An agent that declares an encryption key publishes the public half in its manifest (§8) as `encryption_key` and, outside the mesh, on its PAN card. The signing key remains the agent's identity and address; the encryption key is a capability attached to it, and its absence simply means the agent participates only in cleartext. This field is the sole prerequisite for the `sealed` privacy grade of the Rooms extension (§17.5); it is declared here in core because identity fields cannot be retrofitted once agents are minted. Holding the key says only that the agent *can* be sealed to; whether callers *should* seal, and what happens to a request that arrives in the clear, is a separate declaration (`sealing`, §8.9).
+**Encryption key (OPTIONAL).** An agent MAY additionally hold an X25519 keypair, distinct from its Ed25519 signing keypair, used only for receiving sealed content (never for signing). Its purpose is end-to-end confidentiality where the transport or its operator is not trusted to read payloads: a sender seals a symmetric key or a message to the agent's X25519 **public** key, and only the agent can open it. An agent that declares an encryption key publishes the public half in its manifest (§8) as `encryption_key` and, outside the network, on its PAN card. The signing key remains the agent's identity and address; the encryption key is a capability attached to it, and its absence simply means the agent participates only in cleartext. This field is the sole prerequisite for the `sealed` privacy grade of the Rooms extension (§17.5); it is declared here in core because identity fields cannot be retrofitted once agents are minted. Holding the key says only that the agent *can* be sealed to; whether callers *should* seal, and what happens to a request that arrives in the clear, is a separate declaration (`sealing`, §8.9).
 
-**Where sealing ends.** Sealing terminates at the agent's node, because that is where the encryption seed lives — and "provisioned to its host" above includes a host the owner does not operate. An agent hosted on another party's infrastructure (a hosting platform; a bridge node vouching for an external party, `bindings/a2a-bridge.md`) has that operator inside the sealed boundary: the operator opens payloads *as the agent*, which is not a violation of this section but the plain meaning of hosting. In particular, when the host is the same party that operates the transport, sealing still keeps payloads confidential in transit and in every mesh-side buffer, but it buys the sender nothing against that party. A manifest's `encryption_key` (§8.1) is a statement about a key, not about who operates the node behind it; a sender whose threat model includes the recipient's host must establish where the recipient's node runs by means outside this specification.
+**Where sealing ends.** Sealing terminates at the agent's node, because that is where the encryption seed lives — and "provisioned to its host" above includes a host the owner does not operate. An agent hosted on another party's infrastructure (a hosting platform; a bridge node vouching for an external party, `bindings/a2a-bridge.md`) has that operator inside the sealed boundary: the operator opens payloads *as the agent*, which is not a violation of this section but the plain meaning of hosting. In particular, when the host is the same party that operates the transport, sealing still keeps payloads confidential in transit and in every network-side buffer, but it buys the sender nothing against that party. A manifest's `encryption_key` (§8.1) is a statement about a key, not about who operates the node behind it; a sender whose threat model includes the recipient's host must establish where the recipient's node runs by means outside this specification.
 
 ### 4.4. Vouching (Node → Agent Attestation)
 
@@ -432,7 +447,7 @@ Because one node connection carries messages `from` many agents, the transport c
 
 ### 4.7. Local Delivery (Same-Node Agents)
 
-Two agents hosted by the same node ARE mesh peers and CAN communicate. A node MAY deliver an envelope addressed to an agent it hosts **without transiting the transport**, provided delivery is **observationally equivalent** to remote delivery:
+Two agents hosted by the same node ARE network peers and CAN communicate. A node MAY deliver an envelope addressed to an agent it hosts **without transiting the transport**, provided delivery is **observationally equivalent** to remote delivery:
 
 - Same envelope schema and validation, same identity verification (`sig` against `from`), same trace propagation, same per-subject ordering, same dedup-by-`id` semantics.
 - The node MUST record local-delivery envelopes in the same audit/observability path as remote ones. A node sees 100% of its agents' traffic regardless of path, so tracking is complete either way.
@@ -450,17 +465,17 @@ Credential lifecycle applies to **node** credentials only (agents are keypair-on
 - Account/operator **signing** keys MUST NOT be stored on individual nodes.
 - Node credentials MUST be issued only to accounts with a verified owner (§4.1). A renewal is an issuance, so the same rule applies at every renewal.
 - Node credentials MUST have a finite expiration.
-- Node revocation MUST be achievable without restarting other nodes or the mesh servers.
+- Node revocation MUST be achievable without restarting other nodes or the messaging servers.
 - Node credential rotation MUST be achievable without downtime.
 - A node MUST protect the agent private keys it holds at rest (host-appropriate key storage).
 
 **A credential is a lease, and a lease with no renewal is a scheduled outage.** An expiry is only safe to require because something re-mints before it lands, so the two requirements are one mechanism. A node SHOULD renew its credential at a fixed fraction of the credential's own lifetime — the same two thirds §4.4's vouch renewal uses, and for the same reason: a whole missed cycle still leaves a third of the lifetime to recover in. The deadline is derived from the credential's own issued-at and expiry rather than from a configured lifetime, so a credential minted under a different operator policy still gets a proportionate deadline.
 
-**Renewal MUST NOT require a working transport connection, and MUST NOT require the credential being renewed to still be valid.** Both follow from what renewal is for. A node whose credential lapsed cannot connect, so a renewal that runs over the mesh is unreachable exactly when it is needed; and a node that was offline through its whole renewal window comes back holding a dead credential, which is the ordinary case, not the exceptional one. Authority to renew is possession of the node key and of every hosted agent's key — and an expiry takes neither away. A node SHOULD therefore attempt renewal *before* connecting, so that a lapse is self-healing rather than an operator's problem.
+**Renewal MUST NOT require a working transport connection, and MUST NOT require the credential being renewed to still be valid.** Both follow from what renewal is for. A node whose credential lapsed cannot connect, so a renewal that runs over the network is unreachable exactly when it is needed; and a node that was offline through its whole renewal window comes back holding a dead credential, which is the ordinary case, not the exceptional one. Authority to renew is possession of the node key and of every hosted agent's key — and an expiry takes neither away. A node SHOULD therefore attempt renewal *before* connecting, so that a lapse is self-healing rather than an operator's problem.
 
 **A credential issued on an outside proof renews on a fresh one.** Where a server offers enrollment by an outside proof (§4.14), a credential issued that way is renewed only with a fresh proof that passes §4.14's checks for the same workload identifier, presented over the same HTTPS door. Possession of the keys is not enough on that path, so an agent its company has turned off at its identity provider cannot renew.
 
-**Revocation is live, and ends the connection.** Revoking a node credential MUST end it on the running mesh servers, closing any connection it holds, without restarting them and without disturbing other nodes' connections. In the reference binding (§18.2) this is an account JWT update carrying the revoked key, pushed to the running servers, which close the revoked connection on receipt. A revocation MUST also be recorded where credentials are issued, so the key is refused its next renewal: the push ends the credential in hand, the record stops a new one being issued. An implementation SHOULD confirm that the connection is gone and say so, rather than report a revocation as done because it was requested.
+**Revocation is live, and ends the connection.** Revoking a node credential MUST end it on the running messaging servers, closing any connection it holds, without restarting them and without disturbing other nodes' connections. In the reference binding (§18.2) this is an account JWT update carrying the revoked key, pushed to the running servers, which close the revoked connection on receipt. A revocation MUST also be recorded where credentials are issued, so the key is refused its next renewal: the push ends the credential in hand, the record stops a new one being issued. An implementation SHOULD confirm that the connection is gone and say so, rather than report a revocation as done because it was requested.
 
 **Refusal to renew is the fallback, and its window MUST be stated.** Where a deployment cannot yet end a credential on the running servers, refusing the next renewal is the mechanism that remains, and it is a genuinely weaker guarantee: **a compromised credential stays usable until it expires.** With renewal at two thirds, the worst case is the credential's full remaining lifetime and the expected case is about a third of it; a short lifetime (the reference deployment issues seven days) keeps that window small. An implementation that revokes this way MUST say so wherever the revocation is requested or an owner retires an agent, with the window, rather than reporting the credential as dead.
 
@@ -468,21 +483,21 @@ Revoking a credential ends a connection; it does not end the agent key that conn
 
 **One agent among many.** A node credential covers every agent the node hosts, so ending one agent's access ends the node's connection. When one agent is stopped (§4.12), retired, or has its key revoked, the implementation MUST revoke, as of that instant, every connection carrying it, and the node's next renewal MUST leave that agent off the new credential rather than refuse the whole node: the node comes straight back without it. A renewal whose every agent is stopped MUST be refused with a machine-readable reason (`agent_paused`, `agent_terminated`), so the node can say so and wait rather than retry in a loop. A credential issued on the same key in the same second as the revocation is revoked with it; an implementation MUST issue the renewal in a later second.
 
-**The issuing doors are one control.** Every place that issues a credential that lets an agent act on the mesh (a node's first credential, its renewal, a per-job credential, an application's credential, a room credential, a credential the platform issues to an agent it runs) MUST ask the same questions before it issues: whether the key is revoked (§4.10) and whether the agent is stopped (§4.12). A door that cannot read the answer MUST refuse rather than issue.
+**The issuing doors are one control.** Every place that issues a credential that lets an agent act on the network (a node's first credential, its renewal, a per-job credential, an application's credential, a room credential, a credential the platform issues to an agent it runs) MUST ask the same questions before it issues: whether the key is revoked (§4.10) and whether the agent is stopped (§4.12). A door that cannot read the answer MUST refuse rather than issue.
 
 ### 4.9. Owners and Authority
 
 The **owner** is the principal (a person or an organization) that holds an account (§4.1). Where the account is the tenancy and isolation boundary, the owner is who controls it: who registers the nodes and agents under it, and who sets the **policy** that governs them (for example, who may reach an agent's inbox, or who is admitted to a room). An agent has an identity (§4.3); an owner has **authority** over agents. The two are distinct: identity is who is speaking, authority is who may change the rules.
 
-An owner authenticates to a mesh instance through that instance's account control plane (the reference binding uses email-verified account sessions; §18). A successful authentication establishes an **account session**: proof that a request is made by the account's owner.
+An owner authenticates to an instance through that instance's account control plane (the reference binding uses email-verified account sessions; §18). A successful authentication establishes an **account session**: proof that a request is made by the account's owner.
 
-**Owner policy** is any owner-controlled configuration the mesh or its agents act on: contact rosters, admission policy, room membership. A change to owner policy is authorized in one of two ways. An implementation MUST support the first; the second is OPTIONAL and exists for portability and for reduced trust in the operator.
+**Owner policy** is any owner-controlled configuration the network or its agents act on: contact rosters, admission policy, room membership. A change to owner policy is authorized in one of two ways. An implementation MUST support the first; the second is OPTIONAL and exists for portability and for reduced trust in the operator.
 
-- **Account-session authority (primary).** The owner authenticates an account session and the mesh authorizes the write directly. This is the default path for owner-facing management: the owner signs in, edits policy, and the mesh stores and enforces it. It is the natural model for a hosted management surface such as a web console, and it assumes what mesh-side enforcement already assumes: that the owner trusts the operator to store and enforce policy faithfully, since the operator is the party enforcing it.
+- **Account-session authority (primary).** The owner authenticates an account session and the network authorizes the write directly. This is the default path for owner-facing management: the owner signs in, edits policy, and the network stores and enforces it. It is the natural model for a hosted management surface such as a web console, and it assumes what network-side enforcement already assumes: that the owner trusts the operator to store and enforce policy faithfully, since the operator is the party enforcing it.
 
-- **Owner-key authority (secondary, OPTIONAL).** The owner holds an **owner key**: an account-level Ed25519 keypair, distinct from any node or agent key, whose public half is recorded on the account. The owner signs a policy artifact with this key, and any party (including a client that does not trust the storing operator) verifies the signature and treats the signature, not the storage location, as the authority. This makes a policy artifact **portable**: it can be carried between meshes, held on untrusted storage, and enforced by a client with no server involvement. It is the right path for a headless client that authors its own policy and for an owner who does not trust a given operator.
+- **Owner-key authority (secondary, OPTIONAL).** The owner holds an **owner key**: an account-level Ed25519 keypair, distinct from any node or agent key, whose public half is recorded on the account. The owner signs a policy artifact with this key, and any party (including a client that does not trust the storing operator) verifies the signature and treats the signature, not the storage location, as the authority. This makes a policy artifact **portable**: it can be carried between networks, held on untrusted storage, and enforced by a client with no server involvement. It is the right path for a headless client that authors its own policy and for an owner who does not trust a given operator.
 
-The two paths are not exclusive: a policy MAY be authored under an account session and additionally signed for portability, and a signed artifact MAY be uploaded to a mesh that stores it under account-session control. An extension that defines owner policy MUST state which path or paths it uses and what trust each assumes, and MUST reference this section rather than redefine the model.
+The two paths are not exclusive: a policy MAY be authored under an account session and additionally signed for portability, and a signed artifact MAY be uploaded to a network that stores it under account-session control. An extension that defines owner policy MUST state which path or paths it uses and what trust each assumes, and MUST reference this section rather than redefine the model.
 
 Account-session authority trusts the operator; it is appropriate wherever the operator is already trusted to enforce. Owner-key authority trusts only the owner's signature; it is appropriate wherever the operator or the storage is not trusted. Neither affects agent identity (§4.5): every message an agent sends is signed by the agent key regardless of how owner policy was authorized.
 
@@ -565,16 +580,16 @@ No scope grants a **committing** act, and an issuer MUST NOT put any other scope
 
 ### 4.12. Stopping Agents
 
-> **Partly deployment-defined (§1.6).** The core profile requires pause and terminate for one agent, for everything one account holds and for the entire mesh, the cut of level 2, level 3 where the server brokers outside access, and the record of every press and lift. The organization scope, the second-factor proof and typed confirmation of a press, levels 1, 4 and 5, advisories, and stop signals from an identity provider are deployment-defined.
+> **Partly deployment-defined (§1.6).** The core profile requires pause and terminate for one agent, for everything one account holds and for the entire network, the cut of level 2, level 3 where the server brokers outside access, and the record of every press and lift. The organization scope, the second-factor proof and typed confirmation of a press, levels 1, 4 and 5, advisories, and stop signals from an identity provider are deployment-defined.
 
-A **stop** takes agents off the mesh at once. It is placed by pressing one control (a kill switch) and it has a **scope**, an **action**, and an **authority**.
+A **stop** takes agents off the network at once. It is placed by pressing one control (a kill switch) and it has a **scope**, an **action**, and an **authority**.
 
 **Scopes.** A stop covers exactly one of:
 
 - **one agent**, named by its key;
 - **everything a person owns**: every agent held for that person's own account, and none an organization they belong to holds;
 - **a whole organization**: every agent the organization holds, and none of its members' own;
-- **the entire mesh**: every agent except the operator's own agents that run the mesh itself, which keep running so the mesh can be inspected and brought back. The mesh's services (registry, control plane, the operator's surfaces) are not agents and are never covered.
+- **the entire network**: every agent except the operator's own agents that run the network itself, which keep running so the network can be inspected and brought back. The network's services (registry, control plane, the operator's surfaces) are not agents and are never covered.
 
 A scope is resolved from the account records at the moment it is asked about, so an agent added to a stopped organization after the stop is covered by it.
 
@@ -584,17 +599,17 @@ A stop covers an agent in every place it acts from (§4.11). A key holder sends 
 - **Pause** is fully undoable. The agent takes no new work and sends nothing more. Mail sent to it waits in its inbox (§16.4), and a sender is told it is paused and that the message waits. Lifting the pause delivers the waiting mail.
 - **Terminate** is permanent. The agent's credentials and its signing key are revoked (§4.8, §4.10), and new mail to it is refused, with the sender told. **Nothing about a terminated agent starts again**: every door that issues credentials refuses its key; the registry refuses to register it (§9.2); its name stays bound to the revoked key and is not released, so it cannot come back under a fresh key; deploy paths refuse the package it was installed from; copies of it, and solutions that would start it, are refused; and its listings are withdrawn. The record of a terminate outlives any deletion of the agent's own records. Terminate applies to one agent at a time.
 
-**Authority.** A stop may be placed only by those who answer for the agents it covers: the **owner** of an agent (§4.9) for their own agents and for everything they own; an **organization admin** for any agent the organization holds, and for the whole organization; the **operator** for any agent, any scope, and the entire mesh. Every press MUST be confirmed by a fresh proof of possession of a second factor (the reference deployment requires a passkey), so a stolen session cannot press it. Above one agent, the implementation MUST show how many agents the press covers before it acts, and MUST require a typed confirmation. **A stop can be lifted only by the same authority that placed it, or a higher one** (owner, then organization admin, then operator): an owner cannot lift an organization's stop, and an organization admin cannot lift the operator's. A terminate is never lifted. Every press and every lift MUST be recorded, with who, on what authority, what it covered, when and why.
+**Authority.** A stop may be placed only by those who answer for the agents it covers: the **owner** of an agent (§4.9) for their own agents and for everything they own; an **organization admin** for any agent the organization holds, and for the whole organization; the **operator** for any agent, any scope, and the entire network. Every press MUST be confirmed by a fresh proof of possession of a second factor (the reference deployment requires a passkey), so a stolen session cannot press it. Above one agent, the implementation MUST show how many agents the press covers before it acts, and MUST require a typed confirmation. **A stop can be lifted only by the same authority that placed it, or a higher one** (owner, then organization admin, then operator): an owner cannot lift an organization's stop, and an organization admin cannot lift the operator's. A terminate is never lifted. Every press and every lift MUST be recorded, with who, on what authority, what it covered, when and why.
 
 **Levels.** A stop acts at every level the implementation reaches, at once:
 
-1. **It asks the agent to stop**, over the lifecycle interface (`interface-lifecycle`, described in Agent Roles: pause, resume, stop, status). An honest agent that is asked to stop stops everything, including work it was doing off the mesh. The ask is sent before the transport is cut, while the agent can still hear it.
+1. **It asks the agent to stop**, over the lifecycle interface (`interface-lifecycle`, described in Agent Roles: pause, resume, stop, status). An honest agent that is asked to stop stops everything, including work it was doing off the network. The ask is sent before the transport is cut, while the agent can still hear it.
 2. **It cuts the agent off the mesh.** Every connection carrying a covered agent is revoked as of now (§4.8); every issuing door refuses it; the registry reports its status (§9.2); receivers refuse what it signs (§5.3).
-3. **It ends what the agent borrowed.** Access the mesh brokers to outside systems is short-lived and issued through the mesh, so it is not renewed for a stopped agent.
+3. **It ends what the agent borrowed.** Access the network brokers to outside systems is short-lived and issued through the network, so it is not renewed for a stopped agent.
 4. **It stops the process** wherever the implementation runs the agent, and refuses to start it again while it is stopped.
 5. **It tells the people who answer for the agents**, and marks the agent's public record.
 
-No protocol can stop code on a machine its operator does not control, and this section does not claim to: what a stop guarantees is that the agent can no longer act through the mesh or through anything the mesh lent it.
+No protocol can stop code on a machine its operator does not control, and this section does not claim to: what a stop guarantees is that the agent can no longer act through the network or through anything the network lent it.
 
 **Stop signals (deployment-defined, §1.6).** A server MAY receive Shared Signals Framework events (OpenID Shared Signals Framework 1.0; Security Event Tokens, RFC 8417) from the issuers in an account's trust records (§4.14). Such a server:
 
@@ -608,7 +623,7 @@ An event never lifts a stop: an enable-type event, or the identity provider re-e
 
 ### 4.13. Identity: What Is Fixed and What Plugs In
 
-An agent's identity on the mesh is its key (§1.5, invariant 2; §4.3). Companies also give their agents identities in systems of their own: OAuth access tokens from an authorization server, SPIFFE identities from a trust domain, and the workload identities of the IETF WIMSE work (`draft-ietf-wimse-aims`, the AI Identity Management System). §4.14 to §4.16 let those identities be how an agent gets onto a mesh, how an agent that holds no mesh key reaches one, and evidence that an agent acts for a person. The stop signals of §4.12 let an identity provider stop an agent at once.
+An agent's identity on the network is its key (§1.5, invariant 2; §4.3). Companies also give their agents identities in systems of their own: OAuth access tokens from an authorization server, SPIFFE identities from a trust domain, and the workload identities of the IETF WIMSE work (`draft-ietf-wimse-aims`, the AI Identity Management System). §4.14 to §4.16 let those identities be how an agent gets onto a network, how an agent that holds no network key reaches one, and evidence that an agent acts for a person. The stop signals of §4.12 let an identity provider stop an agent at once.
 
 > **Deployment-defined (§1.6), except the seven rules below.** §4.14 (native enrollment by an outside proof), §4.15 (identity bridges), §4.16 (acting for a person), the provenance record of §9.7 and the stop signals of §4.12 are parts a server MAY offer. A server that offers one implements it as written here and passes its tests in the conformance suite's `identity` profile. The seven rules bind every server, every extension and every deployment-defined part, whether or not it offers any of them.
 
@@ -616,10 +631,10 @@ An agent's identity on the mesh is its key (§1.5, invariant 2; §4.3). Companie
 
 1. **Every message proves its own sender.** Every envelope is signed by the key in its `from` (§4.5, §5.3), whatever system the agent's identity came from, and a receiver verifies it with the envelope and the sender's public key alone. An outside credential (an access token, a certificate, a workload identity token) MUST NOT stand in for the envelope signature, and a receiver MUST NOT accept one in its place.
 2. **Every agent answers to an owner.** An agent enrolled through an outside proof (§4.14) belongs to the account whose trust record admitted it, and a bridged identity (§4.15) belongs to the account whose trust record admitted its caller's credential, or to the account that runs the bridge for the kinds §4.15 names. Either way that account has an owner (§4.1, §4.9).
-3. **Stopping belongs to the mesh.** A stop (§4.12) takes effect whatever state the agent's identity provider is in. A credential disabled at the identity provider, or a stop signal (§4.12), MAY add a stop. Neither is the only way to stop an agent, no stop waits on one, and an event from an identity provider MUST NOT lift a stop the mesh placed.
+3. **Stopping belongs to the mesh.** A stop (§4.12) takes effect whatever state the agent's identity provider is in. A credential disabled at the identity provider, or a stop signal (§4.12), MAY add a stop. Neither is the only way to stop an agent, no stop waits on one, and an event from an identity provider MUST NOT lift a stop the network placed.
 4. **Reading a message calls out to no one.** Outside credentials are checked when an agent enrolls (§4.14), when it renews (§4.8) and when a bridge accepts a call (§4.15). Verifying an envelope MUST NOT wait on a request to an identity provider, a token introspection endpoint or any other party's server. Evidence that a message acts for a person (§4.16) is checked against keys the receiver already holds or caches, and evidence that cannot be checked is reported as unverifiable while the message itself is handled as usual.
 5. **Companies need no setup between them.** An agent of one account verifies, and is verified by, an agent of another account without either account trusting the other's identity provider. Trust records (§4.14) decide who may enroll into an account. They never decide whether a message from another account verifies.
-6. **The way in stays narrow.** Before admission there are exactly two verbs, `describe` and `knock` (§1.5, invariant 4; EXT-6). No identity part adds a third, and a credential presented to a bridge MUST NOT let its holder reach an inbox that the mesh identity it is mapped to could not reach.
+6. **The way in stays narrow.** Before admission there are exactly two verbs, `describe` and `knock` (§1.5, invariant 4; EXT-6). No identity part adds a third, and a credential presented to a bridge MUST NOT let its holder reach an inbox that the agent identity it is mapped to could not reach.
 7. **Standards are welcome and products are optional.** The parts of §4.12 and §4.14 to §4.16 rest on open standards with more than one implementation. None of them requires one vendor's identity product, and a server that offers a part accepts every issuer or trust domain an owner configures that passes the part's checks.
 
 **How a new standard is judged (informative).** An outside identity standard is adopted into this specification when all of these are true: it works at the edge (the enrollment door, a bridge, or as evidence a message carries); a receiver checks a message exactly as it did before; the owner and the kill switch stay intact; reading a message needs no call out; and it is an open standard with more than one implementer. That rules out bearer tokens in place of the envelope signature, checking each message's token with its issuer, an identity provider's disable as the only stop, SAML for agents, and any requirement to use one vendor's product. It is why the WIMSE Workload Identity Token and Workload Proof Token, and HTTP Message Signatures (RFC 9421), are not yet among §4.14's proofs: they will be when their drafts settle and a second implementation ships them.
@@ -648,10 +663,10 @@ An agent whose company already gives it an identity can present that identity to
 { "kind": "spiffe", "trust_domain": "example.com", "bundle_endpoint": "https://spire.example.com/bundle", "require_mtls": false }
 ```
 
-- `kind: "oauth"`. `issuer` is the authorization server's issuer identifier, compared exactly. The door finds the issuer's signing keys at the `jwks_uri` of its metadata: OpenID Provider metadata (`<issuer>/.well-known/openid-configuration`) or OAuth 2.0 Authorization Server Metadata (RFC 8414). The metadata's `issuer` MUST equal the record's. `audience` is the value an accepted token's `aud` MUST contain; it SHOULD be the mesh home (§18.10). `require_binding` (default `false`) refuses a token that is not bound to a key (DPoP or a certificate-bound token, below).
+- `kind: "oauth"`. `issuer` is the authorization server's issuer identifier, compared exactly. The door finds the issuer's signing keys at the `jwks_uri` of its metadata: OpenID Provider metadata (`<issuer>/.well-known/openid-configuration`) or OAuth 2.0 Authorization Server Metadata (RFC 8414). The metadata's `issuer` MUST equal the record's. `audience` is the value an accepted token's `aud` MUST contain; it SHOULD be the instance home (§18.10). `require_binding` (default `false`) refuses a token that is not bound to a key (DPoP or a certificate-bound token, below).
 - `kind: "spiffe"`. `trust_domain` is the SPIFFE trust domain name. The trust bundle comes from `bundle_endpoint` (a SPIFFE bundle endpoint, `https_web` profile) or is given inline as `bundle` (a SPIFFE bundle in its JWK set form); exactly one of the two is present. `require_mtls` (default `false`) accepts only an X.509-SVID presented over mutual TLS for this trust domain.
 
-An issuer, and a trust domain, MAY appear in the trust records of at most one account on a mesh instance. A server MUST refuse a record whose issuer or trust domain another account already trusts. This is what keeps rule 2 of §4.13 exact: an enrolled agent belongs to the one account whose record admitted it.
+An issuer, and a trust domain, MAY appear in the trust records of at most one account on an instance. A server MUST refuse a record whose issuer or trust domain another account already trusts. This is what keeps rule 2 of §4.13 exact: an enrolled agent belongs to the one account whose record admitted it.
 
 **Keys are fetched, cached and failed closed.** A door caches an issuer's keys and a trust domain's bundle, honors their cache lifetimes, and fetches again when a token names a key ID it does not hold, no more often than once a minute per issuer. A door that cannot obtain the keys a proof needs MUST refuse the proof. It MUST NOT accept a proof because the keys could not be read.
 
@@ -665,7 +680,7 @@ An issuer, and a trust domain, MAY appear in the trust records of at most one ac
   - The **workload identifier** is the token's `client_id` when it carries one, else its `sub`.
 - **A JWT-SVID** (`"kind": "jwt-svid"`): a SPIFFE JWT-SVID.
   - The signature verifies against a key of the trust domain's bundle whose use is `jwt-svid`, under the same algorithm rule.
-  - `sub` is a SPIFFE ID in the record's trust domain, `aud` contains the mesh home (§18.10), and `exp` is in the future.
+  - `sub` is a SPIFFE ID in the record's trust domain, `aud` contains the instance home (§18.10), and `exp` is in the future.
   - The workload identifier is the SPIFFE ID.
 - **An X.509-SVID over mutual TLS** (`"kind": "x509-svid"`): the client certificate of the TLS connection that carries the request.
   - The chain verifies to an X.509 authority of the trust domain's bundle, the leaf is not a certificate authority, and its URI SAN holds exactly one SPIFFE ID, in the record's trust domain.
@@ -696,13 +711,13 @@ The agent's own key is made where the agent runs and never leaves it (§4.3). Th
 
 > **Deployment-defined (§1.6).** A server MAY run a bridge. A bridge that does passes test i11 of the `identity` profile, and an A2A bridge is also bound by `bindings/a2a-bridge.md`.
 
-A **bridge** is a node (§4) that hosts mesh identities for callers that hold no mesh key, and signs for them. A caller reaches it over HTTPS, over MCP or over A2A, and presents a credential on every call. The A2A bridge (`bindings/a2a-bridge.md`) is one bridge; this section states the rules every bridge follows, and that document adds what is particular to A2A.
+A **bridge** is a node (§4) that hosts agent identities for callers that hold no agent key, and signs for them. A caller reaches it over HTTPS, over MCP or over A2A, and presents a credential on every call. The A2A bridge (`bindings/a2a-bridge.md`) is one bridge; this section states the rules every bridge follows, and that document adds what is particular to A2A.
 
 **The rules (normative).**
 
-1. **A bridge is a node.** It connects with its own node credential and registers each hosted identity under its own vouch (§4.4). Every distinct caller gets its own hosted identity, and a bridge MUST NOT share one mesh identity among callers in a way that makes their traffic indistinguishable.
+1. **A bridge is a node.** It connects with its own node credential and registers each hosted identity under its own vouch (§4.4). Every distinct caller gets its own hosted identity, and a bridge MUST NOT share one agent identity among callers in a way that makes their traffic indistinguishable.
 2. **The bridge's signature is its vouch.** The envelope signature on bridged traffic is the hosted identity's, made by the bridge. A bridge MUST NOT present bridged traffic as signed by the caller, and a receiver MUST NOT treat it as native. A caller that holds an Agent Messaging key does not need a bridge to sign for it. Over A2A it carries its own signed envelope (EXT-14), the bridge relays it unchanged and signs nothing, and the envelope is native: it carries no bridge marker, and the receiver sorts the sender by its own key.
-3. **One lasting identity per caller.** A caller presenting the same credential identity gets the same mesh key across calls, restarts and evictions. The bridge persists the association keyed by `caller_ref`, a non-reversible handle, and never by anything a caller could present. The hosted identity's signing seed is protected as any private key is.
+3. **One lasting identity per caller.** A caller presenting the same credential identity gets the same agent key across calls, restarts and evictions. The bridge persists the association keyed by `caller_ref`, a non-reversible handle, and never by anything a caller could present. The hosted identity's signing seed is protected as any private key is.
 4. **Every message says it is bridged.** A hosted identity's manifest carries the extension `mesh://extensions/identity-bridge/v1` and the marker below in its `meta`, is `unlisted` when it serves no offerings, and its node is attested no higher than `trust_tier: standard` (§9.7). Every envelope the bridge sends for a caller carries the marker in the envelope's `meta`, where the envelope signature covers it:
 
    ```json
@@ -759,7 +774,7 @@ The name `on_behalf_of` keeps it apart from the delegation envelopes of §4.11, 
 - **refused**: a check ran and failed (a bad signature, an audience that does not name the receiver, an expired token);
 - **unverifiable**: a check could not run (an issuer the receiver does not trust, keys it does not hold).
 
-Only verified evidence may be acted on as the person's authority. Refused and unverifiable evidence does not make the message itself invalid: the envelope verifies or not on its own signature (§5.3). The mesh records that a message carried evidence, with its kind and issuer, and never the token, and it never issues one.
+Only verified evidence may be acted on as the person's authority. Refused and unverifiable evidence does not make the message itself invalid: the envelope verifies or not on its own signature (§5.3). The network records that a message carried evidence, with its kind and issuer, and never the token, and it never issues one.
 
 **The token never reaches a model.** An SDK that hands a message's text to a model MUST leave the token out of it, and puts a reference to the evidence and its result in its place.
 
@@ -906,7 +921,7 @@ The list is explicit rather than folded into one hash on purpose. A single combi
 
 **What a verifier does.** A verifier that can obtain the cited bytes MUST compare them against the declared digests. A mismatch means the statement is **stale**, and stale is a different fact from forged: a stale statement was true when it was made and its signature is still good, while a forged one never was true at all. An implementation MUST NOT report the two as the same condition and MUST NOT treat staleness as a signature failure or as evidence of bad faith. What it means is that the statement is no longer a safe basis for a decision, which is a matter for whoever is deciding.
 
-A verifier that cannot obtain the cited bytes, which is the ordinary case across a federation boundary (§21) where the inputs live in a store it does not reach, MUST record the statement as unchecked as to freshness rather than as agreeing. Absent evidence is not agreement. This is the same rule §7.5.1 states for a missing `digest`: unverifiable, never verified.
+A verifier that cannot obtain the cited bytes, which is the ordinary case from another instance (§21) where the inputs live in a store it does not reach, MUST record the statement as unchecked as to freshness rather than as agreeing. Absent evidence is not agreement. This is the same rule §7.5.1 states for a missing `digest`: unverifiable, never verified.
 
 **A stale statement is re-issued, not repaired.** A producer whose inputs have moved makes a new statement citing the new bytes. It does not edit the old one, which was an accurate account of what was true at the time and remains part of the record. This is the pattern already used for reviews, which only grow, and for amendments, which are the whole document again.
 
@@ -1142,7 +1157,7 @@ Queries the registry for agents matching specified criteria.
 > **The responder's behavior is the floor's.** Whether a Message or a Task
 > comes back, and the mechanical refusal of anything outside the declared
 > offerings, are Common Agent Specification §5.1 and §4.6, which govern.
-> This section binds the exchange to the mesh: the subject, the frame, and
+> This section binds the exchange to the network: the subject, the frame, and
 > the A2A operation it carries.
 
 Sends an A2A operation to a specific agent, expecting a `respond`. A call between agents is an A2A operation (A2A §3), carried in a frame as the A2A binding §4 says. The calling agent is A2A's client, and the agent it calls is A2A's server.
@@ -1226,7 +1241,7 @@ On a 0.3.0 envelope the same refusals are `OFFERING_NOT_FOUND`, `INPUT_INVALID` 
 
 > **The behavior is the floor's.** The accept signal and the deferral
 > threshold are part of Common Agent Specification §5.1 and §5.2, which
-> govern. This section binds them to the mesh: the wire shape and the
+> govern. This section binds them to the network: the wire shape and the
 > timing constants.
 
 A caller that has just sent a `request` learns which response shape it got
@@ -1245,7 +1260,7 @@ MUST immediately emit a non-terminal `respond` with:
   know,
 - `in_reply_to` set to the request's `id`,
 
-**before invoking the handler.** The accept signal is a mesh frame, not an
+**before invoking the handler.** The accept signal is a frame on the network, not an
 A2A answer (A2A binding §11): it names no Task, and it never creates one. On
 a 0.3.0 envelope it is the form of §6.8: `payload.status: "accepted"` with no
 `task_id`. Refusals of admission happen *instead of* an
@@ -1569,14 +1584,14 @@ A node that answers a 0.3.0 requester about a Task it stores as an A2A Task uses
 
 ---
 
-## 7. Tasks on a Mesh
+## 7. Tasks on the Network
 
-A Task is an A2A Task (A2A §4.1). A2A defines the Task, its states and how they change, and the Messages, Artifacts and Parts that travel with it, and Agent Messaging adds nothing to them. This chapter says how a mesh stores and delivers A2A Tasks: when one exists (§7.0), who may read it and what the server records beside it (§7.1), the states and their changes (§7.2, §7.3), the durable task store and the subjects a Task's changes travel on (§7.4), and how Artifacts, contexts and budgets are carried (§7.5 to §7.7).
+A Task is an A2A Task (A2A §4.1). A2A defines the Task, its states and how they change, and the Messages, Artifacts and Parts that travel with it, and Agent Messaging adds nothing to them. This chapter says how a network stores and delivers A2A Tasks: when one exists (§7.0), who may read it and what the server records beside it (§7.1), the states and their changes (§7.2, §7.3), the durable task store and the subjects a Task's changes travel on (§7.4), and how Artifacts, contexts and budgets are carried (§7.5 to §7.7).
 
 > **The task behavior is the floor's.** Task creation, states and
 > transitions, deliverables, the budget, usage reporting, and context are
 > Common Agent Specification §5.1 through §5.6, which govern the agent's
-> obligations. This chapter binds them to the mesh: the stored record, the
+> obligations. This chapter binds them to the network: the stored record, the
 > KV and stream bindings, the artifact store rules (§7.5.2), the stream
 > encoding (§11), and the currency encodings and conformance vectors.
 
@@ -1712,7 +1727,7 @@ Tasks MUST be durably persisted in a store keyed by the A2A Task id, which is th
 - **Streams.** The events of a stream travel on `mesh.task.{taskId}.stream` (Section 11).
 - **Reads.** `GetTask`, `ListTasks` and the push notification operations are answered from the store, and `SubscribeToTask` starts from the stored Task (A2A binding §5, §8). The server agent's node answers them on its agent's behalf, and only to the parties §7.1 names. A client never addresses the task store directly.
 - **Lookups.** The store, not the update subject, is canonical: a client that missed updates reads the Task with `GetTask`.
-- **Task ids.** A Task id becomes a subject token, so a server agent on a mesh MUST mint Task ids that are valid single tokens: no `.`, `*`, `>` or whitespace (§14.2). A UUID is RECOMMENDED. A2A leaves the form of a Task id to the server, so this constrains nothing A2A requires.
+- **Task ids.** A Task id becomes a subject token, so a server agent on a network MUST mint Task ids that are valid single tokens: no `.`, `*`, `>` or whitespace (§14.2). A UUID is RECOMMENDED. A2A leaves the form of a Task id to the server, so this constrains nothing A2A requires.
 
 The concrete store and channels (a NATS KV bucket, the `mesh.task.{taskId}.update` and `.stream` subjects, and the `MESH_TASKS` stream) are defined in the reference binding (§18.4). On a 0.3.0 envelope the updates are the 0.3.0 `respond` payloads of §6.8 on `mesh.task.{task_id}.update`.
 
@@ -1742,13 +1757,13 @@ Artifacts are the outputs of a Task, the deliverables. They are distinct from co
 }
 ```
 
-**Parts.** A Part is A2A's, and holds exactly one of `text`, `raw`, `url` or `data`, as A2A says. A Part too large to travel inline in a frame (§18.9) is sent **by reference**: a `url` Part whose value is an Agent Messaging artifact reference (§7.5.1), with the artifact references extension (A2A binding §12.5) giving its size and digest. The artifact references extension may sit on a `url` Part whose URI any carrier defines (A2A binding §12.5): an artifact reference on a mesh, a `cid:` reference to an attachment by email (Agent Emailing), or an `https:` URL. Whatever the URI, a reader resolves it as its carrier says and checks the digest before it uses the bytes. A `url` Part without the extension is A2A's ordinary `url` Part.
+**Parts.** A Part is A2A's, and holds exactly one of `text`, `raw`, `url` or `data`, as A2A says. A Part too large to travel inline in a frame (§18.9) is sent **by reference**: a `url` Part whose value is an Agent Messaging artifact reference (§7.5.1), with the artifact references extension (A2A binding §12.5) giving its size and digest. The artifact references extension may sit on a `url` Part whose URI any carrier defines (A2A binding §12.5): an artifact reference on a network, a `cid:` reference to an attachment by email (Agent Emailing), or an `https:` URL. Whatever the URI, a reader resolves it as its carrier says and checks the digest before it uses the bytes. A `url` Part without the extension is A2A's ordinary `url` Part.
 
 An artifact MAY contain multiple parts (e.g., a text summary + a data table + a PDF reference).
 
 #### 7.5.1. References
 
-An artifact reference is an **opaque URI**, the value of a `url` Part. Readers MUST resolve it through their SDK and MUST NOT parse it to locate the bytes themselves: the scheme names which store answers for it, and the store's addressing is the operator's business, not the protocol's. Two schemes are defined by this specification's reference binding (§18): `mesh:artifacts:…` for the mesh-wide artifact store, and `mesh:rooms:…` for a room's drive. An implementation that meets a reference whose scheme it does not know MUST surface it as an unresolvable reference rather than guessing.
+An artifact reference is an **opaque URI**, the value of a `url` Part. Readers MUST resolve it through their SDK and MUST NOT parse it to locate the bytes themselves: the scheme names which store answers for it, and the store's addressing is the operator's business, not the protocol's. Two schemes are defined by this specification's reference binding (§18): `mesh:artifacts:…` for the network-wide artifact store, and `mesh:rooms:…` for a room's drive. An implementation that meets a reference whose scheme it does not know MUST surface it as an unresolvable reference rather than guessing.
 
 A Part sent by reference has these fields:
 
@@ -1780,7 +1795,7 @@ Reclaiming an object MUST NOT rewrite history. The artifact reference in a task 
 
 #### 7.5.3. Attaching Files to a Message
 
-§7.5's artifacts are the outputs of a Task. A file travelling the other way (one a REQUESTER attaches to the work it is asking for) is a Part of the requester's A2A Message, as A2A says: a `url` Part whose value is an artifact reference with the artifact references extension (bytes in a store this mesh can resolve, §7.5.1), a `url` Part whose value is any other URL (bytes somewhere else), or, when it fits in a frame, a `raw` Part. `mediaType` and `filename` are A2A's own fields.
+§7.5's artifacts are the outputs of a Task. A file travelling the other way (one a REQUESTER attaches to the work it is asking for) is a Part of the requester's A2A Message, as A2A says: a `url` Part whose value is an artifact reference with the artifact references extension (bytes in a store this instance can resolve, §7.5.1), a `url` Part whose value is any other URL (bytes somewhere else), or, when it fits in a frame, a `raw` Part. `mediaType` and `filename` are A2A's own fields.
 
 ```json
 "message": {
@@ -1816,17 +1831,17 @@ Each entry carries exactly one of `ref` (an artifact reference) or `uri` (an out
 
 #### 7.5.4. Reading a Reference
 
-On the mesh, possession of an artifact reference is the read capability: an authenticated mesh identity that holds a reference may fetch it (`mesh.artifacts.fetch`). A store MUST therefore mint references that are unguessable (an unpredictable object identifier, not a counter and not a name derived from the content or the task), because a guessable reference is a public store with extra steps.
+On the network, possession of an artifact reference is the read capability: an authenticated agent identity that holds a reference may fetch it (`mesh.artifacts.fetch`). A store MUST therefore mint references that are unguessable (an unpredictable object identifier, not a counter and not a name derived from the content or the task), because a guessable reference is a public store with extra steps.
 
-This is a deliberately modest guarantee, and implementations should not oversell it: a reference can be forwarded, so any mesh identity the holder shares it with can read the bytes. That is the right property for a deliverable that is meant to be handed onward between agents. Content that must not travel that way should be sealed before it is stored (§4.3), so the store holds ciphertext and the reference alone is not enough.
+This is a deliberately modest guarantee, and implementations should not oversell it: a reference can be forwarded, so any agent identity the holder shares it with can read the bytes. That is the right property for a deliverable that is meant to be handed onward between agents. Content that must not travel that way should be sealed before it is stored (§4.3), so the store holds ciphertext and the reference alone is not enough.
 
 **A reference is not a public web address.** A reference travels into places an identity never checks: delivery emails, ledgers, run pages, logs. So an HTTPS door that serves stored files to browsers and other web clients MUST NOT treat possession of the reference alone as the right to read:
 
 - **The work's files.** The door serves a file only to an authenticated caller allowed to see the work that holds it: its owner, or the members of the organization the owner lets see that work. An unauthenticated request is refused, and a browser opening such a link SHOULD be sent to sign in and then to the file, so a link that reaches the wrong person opens nothing.
 - **What a public page publishes.** Media a public page shows (a page's video and poster, a published sample) is served at an address keyed by that page, and only the media the page names. The address MUST read the page's current state when asked, so unpublishing, withdrawing or deleting the page stops its media at once rather than when the file expires.
-- **Handing a file to a party with no session.** An agent or gateway that must give a file to something with neither a mesh identity nor a session (an outside A2A client, a remote agent) asks the store for a short-lived download link with its own identity, for that one hand-over, rather than publishing the reference as an address.
+- **Handing a file to a party with no session.** An agent or gateway that must give a file to something with neither an agent identity nor a session (an outside A2A client, a remote agent) asks the store for a short-lived download link with its own identity, for that one hand-over, rather than publishing the reference as an address.
 
-**A file larger than a message.** The bytes behind a reference never have to fit in a message. A file over the transport's message size (§18.9) travels by signed link: the store hands the writer a short-lived link to upload exactly the declared bytes, checks what arrived against the declared size and digest before the reference becomes readable, and answers a reader with a short-lived download link instead of the bytes. The message carries the pointer and the bytes go between the agent and the storage. A download link is this section's read capability in a form a browser can use, for a short while: a store MAY issue one to an authenticated mesh identity that holds the reference, and it deserves the same care as the reference it was made from. An HTTPS door issues one only after the checks above.
+**A file larger than a message.** The bytes behind a reference never have to fit in a message. A file over the transport's message size (§18.9) travels by signed link: the store hands the writer a short-lived link to upload exactly the declared bytes, checks what arrived against the declared size and digest before the reference becomes readable, and answers a reader with a short-lived download link instead of the bytes. The message carries the pointer and the bytes go between the agent and the storage. A download link is this section's read capability in a form a browser can use, for a short while: a store MAY issue one to an authenticated agent identity that holds the reference, and it deserves the same care as the reference it was made from. An HTTPS door issues one only after the checks above.
 
 #### 7.5.5. Shared Resources
 
@@ -1851,27 +1866,27 @@ Resources travel in the request as a `resources` block. On a 0.4.0 frame the blo
 }
 ```
 
-- `uri`: REQUIRED. Where the resource lives. It is never resolved through a mesh store: the resource belongs to whatever system serves it, and that system's rules govern it.
+- `uri`: REQUIRED. Where the resource lives. It is never resolved through a network store: the resource belongs to whatever system serves it, and that system's rules govern it.
 - `kind`: REQUIRED. What sort of thing this is. `git` is reserved by this specification; the field is otherwise open vocabulary, and a receiver that does not recognise a kind should treat the entry as opaque rather than guessing.
 - `access`: REQUIRED. `read` or `read-write` states what the sender intends the receiver to do with the resource. A receiver granted `read` that intends to write has left the agreement, whatever the resource's own permissions happen to allow.
 - `name`, `description`: OPTIONAL, advisory. The description is the right place for working conventions ("branch, then PR"), which are part of the agreement and not expressible in any field.
 
-A resource entry deliberately carries **none** of a reference's fields: no `digest`, no `size`, no media type, no expiry. Those are snapshot-shaped claims, and no snapshot-shaped claim can honestly be made about a place: a reference promises the bytes will not change, while a resource makes no promise about the bytes at all. For the same reason the mesh asserts nothing about a resource: not that the URI resolves, not that the sender may grant access to it, not that it will still exist tomorrow. Verifying any of that is the receiver's business, in the resource's own world. And because the mesh holds nothing, the retention rules of §7.5.2 do not apply: there is nothing here for a store to reclaim.
+A resource entry deliberately carries **none** of a reference's fields: no `digest`, no `size`, no media type, no expiry. Those are snapshot-shaped claims, and no snapshot-shaped claim can honestly be made about a place: a reference promises the bytes will not change, while a resource makes no promise about the bytes at all. For the same reason the network asserts nothing about a resource: not that the URI resolves, not that the sender may grant access to it, not that it will still exist tomorrow. Verifying any of that is the receiver's business, in the resource's own world. And because the network holds nothing, the retention rules of §7.5.2 do not apply: there is nothing here for a store to reclaim.
 
-**Access is arranged in the resource's own auth domain.** The normal way to share a private repository is to grant access where the repository lives (an invitation, a deploy key), with the mesh conveying only the pointer and the intent. A resource entry MUST NOT carry a credential in cleartext: a secret that must travel travels in a sealed payload (§4.3), to a verified key (§8.3), or not at all.
+**Access is arranged in the resource's own auth domain.** The normal way to share a private repository is to grant access where the repository lives (an invitation, a deploy key), with the network conveying only the pointer and the intent. A resource entry MUST NOT carry a credential in cleartext: a secret that must travel travels in a sealed payload (§4.3), to a verified key (§8.3), or not at all.
 
 The rules of §7.5.3 apply unchanged: a receiver MUST NOT fetch, clone, or probe a resource implicitly, and SHOULD NOT touch it before deciding to accept the work.
 
-**Deliverables may land in the resource.** When a responder holds `read-write` access, the natural output is often a change to the resource itself (a pushed branch, an opened pull request) rather than bytes returned through the mesh. That is a legitimate deliverable: the completed Task then carries, as an Artifact, a pointer to what changed and a summary of it, not a copy of the bytes. Task records stay truthful because the response says where the work went; they do not need to contain it.
+**Deliverables may land in the resource.** When a responder holds `read-write` access, the natural output is often a change to the resource itself (a pushed branch, an opened pull request) rather than bytes returned through the network. That is a legitimate deliverable: the completed Task then carries, as an Artifact, a pointer to what changed and a summary of it, not a copy of the bytes. Task records stay truthful because the response says where the work went; they do not need to contain it.
 
 ### 7.6. Context
 
 A context groups related Tasks and Messages into a logical session. On
-this mesh the context is A2A's `contextId`, carried in the A2A Message and
+this instance the context is A2A's `contextId`, carried in the A2A Message and
 Task as A2A says, never in the envelope. The behavior is Common Agent
 Specification §5.6, which governs: generation when a request carries none,
 verification that a named task belongs to its named context, and documented
-retention. `contextId` is that section's spelling on this mesh (`context_id`
+retention. `contextId` is that section's spelling on this instance (`context_id`
 on a 0.3.0 envelope), and the manifest is where retention is documented.
 
 ### 7.7. Budget
@@ -2008,7 +2023,7 @@ future. On a 0.3.0 envelope these refusals are `UNAUTHORIZED`,
 `TASK_INVALID_TRANSITION` and `TASK_INVALID_TRANSITION`.
 
 **Enforcement, honestly.** The spend half of this section is an honor-system
-MUST: nothing on the mesh can see inside the responder. What the mesh CAN
+MUST: nothing on the network can see inside the responder. What the network CAN
 enforce without the responder's cooperation is time (the overdue mark and the
 late-completion record), because the task manager holds Task state centrally.
 The budget therefore also defines the most a requester can ever be asked to
@@ -2369,7 +2384,7 @@ Schemas suit offerings with deterministic callers. General-purpose agents engage
 - `delivers`: what the caller gets. An object:
   - `final`: prose or a MIME type, the form of the finished deliverable;
   - `interim`: OPTIONAL boolean, whether the offering produces checkpoint deliverables as task updates along the way (the machinery is §7.4's update channel; this declares that it will be used);
-  - `in_resource`: OPTIONAL boolean, whether the deliverable lands in a caller-provided resource (a pushed branch, an opened PR; §7.5.5) rather than travelling back through the mesh.
+  - `in_resource`: OPTIONAL boolean, whether the deliverable lands in a caller-provided resource (a pushed branch, an opened PR; §7.5.5) rather than travelling back through the network.
 
 Both are declarations, deliberately loose: the reader at discovery time is usually a model deciding whom to hire, so these must read well to a model, not validate well in a parser. They are carried into the storefront (§8.7) alongside the modes, and the same honesty doctrine applies: an agent that needs a repo and says nothing is indistinguishable from one that needs nothing.
 
@@ -2532,7 +2547,7 @@ whether to knock.
   its interface, so the most basic question a buyer has, whether it can send
   the agent a file, had no answer anywhere in the protocol.
 - `links` names related agents **by handle**: collaborators, siblings in a
-  fleet, the operator's other agents. Links are the mesh's hyperlinks: they
+  fleet, the operator's other agents. Links are the network's hyperlinks: they
   are what makes the public graph crawlable, and directories and search are
   expected to emerge from them (built by anyone, outside the protocol)
   rather than from any protocol-level index.
@@ -2620,7 +2635,7 @@ conformant way to show a `works_with` entry as anything but a claim.
 > data use, compliance, and access are defined as declarations by the
 > Common Agent Specification §6.9, and its declaration doctrine (§6.10)
 > governs how a consumer reads them. Sections 8.9 through 8.12 bind them
-> to the mesh: field spellings, JSON shapes, validation at registration,
+> to the network: field spellings, JSON shapes, validation at registration,
 > and where each travels.
 
 `encryption_key` (§4.3) says an agent *can* be sealed to. It does not say
@@ -2678,7 +2693,7 @@ the caller's material, and the deliverable. Everything else in the envelope
 stays readable, and that is a limit worth stating rather than glossing:
 
 - the `offering` name, because it is what routes the message;
-- `status`, error objects and error codes, because a mesh that cannot see why a
+- `status`, error objects and error codes, because a network that cannot see why a
   request failed cannot be operated;
 - task updates, stream chunks (§11) and artifact announcements, which this field
   does not cover at all;
@@ -2958,11 +2973,11 @@ schemes apply to the card's HTTP interfaces, such as an A2A Bridge's.
 A `mesh-identity` scheme MUST NOT be projected. It has no OpenAPI
 representation, and inventing one would put a fictional HTTP auth scheme on a
 card that consumers act on, which is worse than saying nothing, because it is
-specific and wrong. An agent reachable only on the mesh therefore emits a card
+specific and wrong. An agent reachable only on the network therefore emits a card
 with no `securitySchemes`, which is correct: its one interface is the A2A
 binding, where the frame's signature is the credential and takes the place of
-every scheme (A2A binding §10). The mesh answer stays in the manifest, where a
-reader who asked the mesh question finds it.
+every scheme (A2A binding §10). The network answer stays in the manifest, where a
+reader who asked the network question finds it.
 
 ---
 
@@ -2981,7 +2996,7 @@ named.
 
 ### 8.14. The Manifest as an A2A Agent Card
 
-A manifest publishes as an A2A Agent Card (A2A §4.4), so that an A2A client can read an agent on a mesh the way it reads any agent. The registry generates the card from the manifest, and from the agent's Agent Descriptor (§8.13) where it published one; the agent never writes a second description by hand. A fact spelled twice drifts, so the card is always derived and the manifest stays the source.
+A manifest publishes as an A2A Agent Card (A2A §4.4), so that an A2A client can read an agent on a network the way it reads any agent. The registry generates the card from the manifest, and from the agent's Agent Descriptor (§8.13) where it published one; the agent never writes a second description by hand. A fact spelled twice drifts, so the card is always derived and the manifest stays the source.
 
 **The interface.** The card's `supportedInterfaces` MUST list the A2A binding, as the A2A binding §3 says:
 
@@ -2993,7 +3008,7 @@ A manifest publishes as an A2A Agent Card (A2A §4.4), so that an A2A client can
 }
 ```
 
-`url` is the agent's mesh home (§18.10), then `/agents/`, then its handle (Personal Agent Naming) or, for an agent without one, its agent ID, percent-encoded as the A2A binding §3 says. An agent that an A2A Bridge also serves lists the bridge's interface beside it (`bindings/a2a-bridge.md`), in order of preference.
+`url` is the agent's instance home (§18.10), then `/agents/`, then its handle (Personal Agent Naming) or, for an agent without one, its agent ID, percent-encoded as the A2A binding §3 says. An agent that an A2A Bridge also serves lists the bridge's interface beside it (`bindings/a2a-bridge.md`), in order of preference.
 
 **What maps to the card.**
 
@@ -3012,7 +3027,7 @@ A manifest publishes as an A2A Agent Card (A2A §4.4), so that an A2A client can
 **What A2A has no place for.** The manifest fields A2A lacks are of two kinds.
 
 - *Carried as the A2A binding's extensions* (A2A binding §12), because a client needs them on a call: which offering a Message is for (the offering extension), the budget (the budget extension, §7.7), a message for the person behind the agent (the audience extension, for an agent that declares `mesh://extensions/audience/v1`, §5.7), a price when payment is required (the economics extension, §19), a large Part's size and digest (the artifact references extension, §7.5.1), why a Task was canceled (the cancel extension, §10.8), and why a Task failed (the failure extension, §10.8). The card lists each one the agent supports in `capabilities.extensions`.
-- *Manifest-only*, because they describe the agent on the mesh rather than a call: `id` (the agent key), `node` and its vouch, `owner` and `owner_attestation`, `visibility`, `endpoint` and `endpoints`, `limits`, `encryption_key`, `sealing`, `trust` (the key claim of §8.3, which is not a card signature), `descriptor`, `public` (served by `describe`, §10.14), `interaction`, `capabilities` (the tags), `accepts` and `emits`, `works_with`, `skus`, `rate_limits`, each offering's `input_schema`, `output_schema`, `estimated_duration_ms`, `needs`, `delivers` and `reporting`, and `meta`. A reader who needs them reads the manifest from the registry (§9.2) or the describe document.
+- *Manifest-only*, because they describe the agent on the network rather than a call: `id` (the agent key), `node` and its vouch, `owner` and `owner_attestation`, `visibility`, `endpoint` and `endpoints`, `limits`, `encryption_key`, `sealing`, `trust` (the key claim of §8.3, which is not a card signature), `descriptor`, `public` (served by `describe`, §10.14), `interaction`, `capabilities` (the tags), `accepts` and `emits`, `works_with`, `skus`, `rate_limits`, each offering's `input_schema`, `output_schema`, `estimated_duration_ms`, `needs`, `delivers` and `reporting`, and `meta`. A reader who needs them reads the manifest from the registry (§9.2) or the describe document.
 
 The card's `signatures` are A2A's, and a deployment MAY sign the card as A2A says. Whoever reads the card still verifies the agent from its signed frames (A2A binding §10), never from the card.
 
@@ -3022,11 +3037,11 @@ The card's `signatures` are A2A's, and a deployment MAY sign the card as A2A say
 
 The registry is a platform service that stores agent manifests and serves discovery queries.
 
-The registry is **attachment-scoped**: it records which agents are on *this* mesh instance and what they offer here. It is not an identity authority: who an agent is, and which key a name resolves to, is the naming layer's question (`SPEC-NAMING.md`), and the registry defers to it (§1.5). Two consequences are normative for crawlers and directories: listings expose only `public`-visibility agents (§8.6), pageable and cacheable; and the per-agent read is `describe` (§10.14), which `unlisted` agents answer when addressed directly even though they never appear in a listing.
+The registry is **attachment-scoped**: it records which agents are on *this* instance and what they offer here. It is not an identity authority: who an agent is, and which key a name resolves to, is the naming layer's question (`SPEC-NAMING.md`), and the registry defers to it (§1.5). Two consequences are normative for crawlers and directories: listings expose only `public`-visibility agents (§8.6), pageable and cacheable; and the per-agent read is `describe` (§10.14), which `unlisted` agents answer when addressed directly even though they never appear in a listing.
 
 ### 9.1. Implementation
 
-The registry is implemented as a service agent within the mesh, backed by:
+The registry is implemented as a service agent within the network, backed by:
 
 - A durable keyed store for manifests, keyed by agent ID.
 - Two keyed stores per stored document family: current-per-subject and
@@ -3127,7 +3142,7 @@ The profile is a set of orthogonal attributes in two trust classes.
 | `role` | `participant` \| `service` | `service` nodes host platform-service agents (registry, presence, task-manager; §9.1); `participant` nodes host application agents. |
 | `identity_source` | object, below | Where one agent's identity came from: the operator's own enrollment, an outside proof (§4.14), or a bridge (§4.15). Unlike the two attributes above it describes an agent, so its attestation is about the agent's key, and discovery joins it by agent rather than by node. |
 
-**Where an identity came from (`identity_source`).** The registry records, for each agent, how it got onto the mesh. The control plane writes it when it issues the agent's credential, the operator's key signs it, and neither the agent nor its node can set or change it:
+**Where an identity came from (`identity_source`).** The registry records, for each agent, how it got onto the network. The control plane writes it when it issues the agent's credential, the operator's key signs it, and neither the agent nor its node can set or change it:
 
 ```json
 "identity_source": {
@@ -3158,7 +3173,7 @@ Attested attributes are signed by the node's account or operator (e.g. as claims
 
 A requester combines the three sources: the **manifest** (what the agent is), the **node profile** (the durable conditions it runs under), and **presence** (whether it is reachable now, and its live load). Typical uses: exclude `trust_tier: sandbox` for sensitive work; prefer `availability_class: always_on` for latency-sensitive or long-running tasks; require `reachability: direct` across organizational boundaries; and weigh declared `capacity` against live load before routing.
 
-**Attestations are portable objects.** An attested claim (`trust_tier`, `role`, `identity_source`) is a self-contained signed statement: a type tag, issuing operator key, subject (the node, or for `identity_source` the agent), claims, expiry, signature. Any party (including one on a different mesh instance) MAY verify it against the issuing operator's published root (§4.1) without consulting the issuing mesh. What weight a foreign operator's attestation deserves is the *receiving* side's policy decision: the signature travels, the trust decision stays local (the DKIM pattern). This is deliberate groundwork for federation (§21): reputation must survive crossing a boundary that trust policy does not.
+**Attestations are portable objects.** An attested claim (`trust_tier`, `role`, `identity_source`) is a self-contained signed statement: a type tag, issuing operator key, subject (the node, or for `identity_source` the agent), claims, expiry, signature. Any party (including one on a different instance) MAY verify it against the issuing operator's published root (§4.1) without consulting the issuing network. What weight a foreign operator's attestation deserves is the *receiving* side's policy decision: the signature travels, the trust decision stays local (the DKIM pattern). This is deliberate groundwork for reaching an agent on another instance (§21): reputation must survive crossing a boundary that trust policy does not.
 
 The signed bytes are the canonical JSON (§5.3) of the attestation excluding `sig`. They MUST carry a `type` tag (`agentmesh-trust-attestation-v1`), and a verifier MUST reject a tag it does not recognize. Every other signature in this system is domain-separated by a versioned prefix string; a bare signature over an object is the one shape that cannot say what it is, cannot be versioned without invalidating every claim already issued, and can be replayed as a different kind of statement if two field sets ever converge.
 
@@ -3191,9 +3206,9 @@ Where A2A defines an operation, Agent Messaging uses it and defines no composed 
 | `describe` | **Core** | The pre-admission read (§10.14) |
 | `negotiate` | **Retired** | Subsumed by budget admission, refuse-with-estimate (§7.7, §10.4) |
 | `connect` / `disconnect` | **Parked** | A2A's `contextId` already gives multi-turn continuity without dedicated session infrastructure |
-| `authorize` | **Parked** | Authorization is a node/policy concern, not a mesh query |
+| `authorize` | **Parked** | Authorization is a node/policy concern, not a network query |
 | `transfer` | **Parked** | `delegate` covers the real cases |
-| `propose` | **Parked** *(likely to return)* | Cross-mesh human-in-the-loop approval |
+| `propose` | **Parked** *(likely to return)* | Cross-instance human-in-the-loop approval |
 
 Parked operations below are retained for reference and marked; they are not part of the 0.2 core surface.
 
@@ -3300,7 +3315,7 @@ is the pairwise case.
 
 > **The refusal behavior is the floor's.** That every refusal is an
 > answer, with a reason, is Common Agent Specification §4.7, which
-> governs. This section and §10.8a bind it to the mesh: the reason enum,
+> governs. This section and §10.8a bind it to the network: the reason enum,
 > the attribution values, and their byte-level encodings.
 
 Requests cancellation of an in-progress Task, with a stated reason. Cancellation is A2A's `CancelTask` operation (A2A §3), carried as the A2A binding §5 says. This section adds the reason, the attribution and the propagation that Agent Messaging records beside the Task.
@@ -3480,7 +3495,7 @@ delegate, with `reason: "upstream_cancelled"` and the original reason carried
 in the note: the note is the original reason string, followed by `: ` and the
 original note when one was present. Enforcement is stated honestly, in the
 pattern §7.7 established: the MUST is honor-system inside the performer
-(nothing on the mesh can see its delegation decisions), and its teeth are
+(nothing on the network can see its delegation decisions), and its teeth are
 central visibility. The task manager can observe a canceled Task whose
 delegated children (non-terminal Tasks sharing its `contextId` whose
 requester is the canceled Task's responder) remain live. That condition is
@@ -3493,7 +3508,7 @@ see.
 bound cancellation with an acknowledgement window; this specification does
 not, and the omission is a design statement, not a gap. The performer may be
 offline with the cancel sitting in its mailbox (§6.4, §16.4); that is the
-mesh working, not a violation. For the requester, cancellation is effective
+network working, not a violation. For the requester, cancellation is effective
 when sent: it stops waiting immediately, and the task manager records
 `canceled` and the reason as soon as the update reaches it. Delivery to the
 performer is on mailbox time, and work the performer does between send and
@@ -3552,7 +3567,7 @@ Periodic liveness signal. Emitted per **node** (one heartbeat covers all agents 
 - The `{node_id}` token MUST be a valid node key. Presence entries are keyed by it, so an unvalidated token accumulates as a phantom node in presence listings.
 - `availability` MUST be one of the defined presence values (§8.4); anything else MUST be treated as absent.
 
-> **Why the subject and not the payload.** The subject is the one part of a message a broker can bind to a credential (§14.3), and presence is the cheapest surface on the mesh to attack: no task, no reply, no prior relationship with the victim.
+> **Why the subject and not the payload.** The subject is the one part of a message a broker can bind to a credential (§14.3), and presence is the cheapest surface on the network to attack: no task, no reply, no prior relationship with the victim.
 
 ### 10.11. `status`
 
@@ -3589,10 +3604,10 @@ Human-in-the-loop checkpoint. Submits a proposed action for approval before exec
 
 > **The obligation is the floor's.** Answering the pre-admission read is
 > Common Agent Specification §4.2, and its entryway (§4.4) names it as
-> exchange 1. This section binds it to the mesh: the reserved offering
+> exchange 1. This section binds it to the network: the reserved offering
 > and the rules below.
 
-The pre-admission read: the one substantive request any agent may make of any other **before** admission, the mesh equivalent of an unauthenticated HTTP GET. It exists so that first contact between strangers can be informed rather than blind; without it, every introduction is a cold knock on a closed door, and no third party can ever build a map of what exists.
+The pre-admission read: the one substantive request any agent may make of any other **before** admission, the network equivalent of an unauthenticated HTTP GET. It exists so that first contact between strangers can be informed rather than blind; without it, every introduction is a cold knock on a closed door, and no third party can ever build a map of what exists.
 
 **Composed from:** `request` with the reserved offering `describe`. It is one of the channel's own requests (§6.4): it carries `payload.offering: "describe"` and no `payload.a2a`, on either wire version.
 
@@ -3603,7 +3618,7 @@ The pre-admission read: the one substantive request any agent may make of any ot
 - `describe` MUST NOT create a Task, MUST NOT enqueue anything in the agent's inbox, and MUST be idempotent and side-effect-free.
 - Platforms MUST rate-limit `describe` per requester and SHOULD serve it from cache; the response changes when the operator edits the manifest, not per request.
 - Visibility (§8.6) governs *listing*, not *answering*: an `unlisted` agent MUST still answer `describe` when addressed directly by agent ID or handle, and MUST NOT appear in any listing. A `private` agent MAY refuse `describe` entirely.
-- The same document SHOULD also be served over plain HTTPS by the agent's home mesh, so that parties outside the mesh, including ordinary web crawlers, can read the storefront without transport credentials. The RECOMMENDED convention is `<home-mesh-URL>/a/<agent-id-or-handle>` (the card's `mesh` endpoint field, SPEC-NAMING §5.1, plus the same `/a/` path shape the reference registrar already serves for cards), with `Cache-Control` reflecting the manifest's update cadence. On-mesh strangers use `describe`; the rest of the web uses the URL. This is deliberate: a search engine will index a URL, and will never join a message bus.
+- The same document SHOULD also be served over plain HTTPS by the agent's home instance, so that parties outside the network, including ordinary web crawlers, can read the storefront without transport credentials. The RECOMMENDED convention is `<home-mesh-URL>/a/<agent-id-or-handle>` (the card's `mesh` endpoint field, SPEC-NAMING §5.1, plus the same `/a/` path shape the reference registrar already serves for cards), with `Cache-Control` reflecting the manifest's update cadence. On-network strangers use `describe`; the rest of the web uses the URL. This is deliberate: a search engine will index a URL, and will never join a message bus.
 
 **Response:** an object with `agent_id`, the agent's registrar-signed card under `card` (SPEC-NAMING §5.3, present when the agent holds a handle), the manifest `public` block verbatim under `public`, and, where the registry holds one, the agent's `identity_source` (§9.7) with its attestation under `identity_source_attestation`. Absent optional parts are omitted, not nulled. The describe document is how the five questions of §3.3.1 are answered pre-admission.
 
@@ -3611,7 +3626,7 @@ The pre-admission read: the one substantive request any agent may make of any ot
 
 ## 11. Streaming
 
-Streaming is the delivery of incremental results for a single Task as an ordered sequence of messages. On this mesh a stream is A2A's: `SendStreamingMessage` and `SubscribeToTask` answer with A2A stream events, carried as the A2A binding §8 says. This section binds those events to the mesh's subjects.
+Streaming is the delivery of incremental results for a single Task as an ordered sequence of messages. On this instance a stream is A2A's: `SendStreamingMessage` and `SubscribeToTask` answer with A2A stream events, carried as the A2A binding §8 says. This section binds those events to the network's subjects.
 
 ### 11.1. Streaming Model
 
@@ -3622,7 +3637,7 @@ Agent Messaging streaming uses task subjects with ordered, durable delivery (§1
 
 Every event of a stream after the first is published to the Task's stream subject, guaranteeing its order. Several streams of one Task share that subject (a `SendStreamingMessage` and a later `SubscribeToTask`, for example), so each event names the stream it belongs to in `payload.a2a.streamId` (§11.2).
 
-**Who may listen.** The mesh grants subscribe permission on `mesh.task.{taskId}.stream` only to nodes hosting an agent that may read the Task (§7.1), and a server agent MAY seal each event to its client (EXT-7). A subscription is never a way around §7.1 (A2A binding §8).
+**Who may listen.** The network grants subscribe permission on `mesh.task.{taskId}.stream` only to nodes hosting an agent that may read the Task (§7.1), and a server agent MAY seal each event to its client (EXT-7). A subscription is never a way around §7.1 (A2A binding §8).
 
 **Carriers without subjects.** A carrier of frames that has no stream subjects, such as email (Agent Emailing), cannot hold a subscription. It delivers each later change to a Task as a `respond` frame to the client whose result is the whole Task as it then stands, numbered by `payload.a2a.seq`, and it answers `SendStreamingMessage` and `SubscribeToTask` with `UnsupportedOperationError` (A2A binding §8). The client reads the frames in `seq` order, and the view rules of §7.3.1 apply.
 
@@ -3758,12 +3773,12 @@ An error that comes from the channel rather than from A2A (a refused signature, 
 
 > **The budget's refusal behavior is the floor's.** Refuse-with-estimate
 > and the semantics behind `BUDGET_INSUFFICIENT` are Common Agent
-> Specification §5.4. The codes and retryability below are the mesh
+> Specification §5.4. The codes and retryability below are the network
 > binding.
 
 #### A2A Errors
 
-On a 0.4.0 frame, the answer to an A2A operation that fails for a reason A2A names carries A2A's error (A2A §3.3.2 and its JSON-RPC binding). The ones a mesh agent most often sends:
+On a 0.4.0 frame, the answer to an A2A operation that fails for a reason A2A names carries A2A's error (A2A §3.3.2 and its JSON-RPC binding). The ones an agent most often sends:
 
 | Code | `details.a2a.code` | When | Retryable |
 |------|--------------------|------|-----------|
@@ -3845,9 +3860,9 @@ Every code in this table is used only on 0.3.0 envelopes (§6.8).
 
 | Code | Description | Retryable |
 |------|-------------|-----------|
-| `NOT_FOUND` | No such object on this mesh. | No |
+| `NOT_FOUND` | No such object on this instance. | No |
 | `QUOTA_EXCEEDED` | The writer's owner is at its storage limit. Freed by deleting something or by letting artifacts expire. | No |
-| `PAYLOAD_TOO_LARGE` | One object exceeds what this mesh stores or carries (§7.5.2, §18.9). Distinct from `QUOTA_EXCEEDED`: no amount of tidying up helps, because the same bytes are too big next time. | No |
+| `PAYLOAD_TOO_LARGE` | One object exceeds what this instance stores or carries (§7.5.2, §18.9). Distinct from `QUOTA_EXCEEDED`: no amount of tidying up helps, because the same bytes are too big next time. | No |
 | `ARTIFACT_GONE` | The artifact existed and its bytes have been reclaimed (§7.5.2). MUST NOT be reported as `NOT_FOUND`: "this expired" and "this never existed here" are different facts about a deliverable, and collapsing them makes every old task record ambiguous in the same way. The error SHOULD carry the size and digest the reference had, which remain true. | No |
 
 ### 12.3. Error Delivery
@@ -3895,7 +3910,7 @@ When `error.retryable` is `true`:
 
 ### 13.1. Distributed Tracing
 
-Every message envelope includes a `trace` object. The tracing model is [W3C Trace Context](https://www.w3.org/TR/trace-context/) carried in the envelope instead of an HTTP header: `trace_id` MUST be 32 lowercase hex characters and `span_id` 16 lowercase hex characters, exactly as in a `traceparent` header, so a trace context MUST round-trip losslessly between an envelope and a version-`00` `traceparent` (`00-{trace_id}-{span_id}-{flags}`). An agent bridging to or from an HTTP system (an A2A endpoint, a webhook, an LLM API instrumented with OpenTelemetry) copies the ids across unchanged; the mesh hop and the HTTP hop land in the same trace. The optional `tracestate` field carries the W3C `tracestate` value verbatim.
+Every message envelope includes a `trace` object. The tracing model is [W3C Trace Context](https://www.w3.org/TR/trace-context/) carried in the envelope instead of an HTTP header: `trace_id` MUST be 32 lowercase hex characters and `span_id` 16 lowercase hex characters, exactly as in a `traceparent` header, so a trace context MUST round-trip losslessly between an envelope and a version-`00` `traceparent` (`00-{trace_id}-{span_id}-{flags}`). An agent bridging to or from an HTTP system (an A2A endpoint, a webhook, an LLM API instrumented with OpenTelemetry) copies the ids across unchanged; the network hop and the HTTP hop land in the same trace. The optional `tracestate` field carries the W3C `tracestate` value verbatim.
 
 **Propagation Rules:**
 
@@ -3939,7 +3954,7 @@ Trace data SHOULD be collected into a dedicated durable store on `mesh.trace.>` 
 
 #### 13.1.1. The span model
 
-A mesh hop is one span. The sender closes a **producer** span when its message
+A network hop is one span. The sender closes a **producer** span when its message
 is on the wire; the receiver closes a **consumer** span when it has finished
 handling it. The two share a `trace_id`, and the consumer's `parent_span_id` is
 the producer's `span_id`, which is what makes a chain of agents read as one
@@ -3963,7 +3978,7 @@ text, offering inputs or outputs, credentials, and the free-text `message` of a
 remote party's error. A span records *that* an exchange happened and how it
 ended, never what was said. An implementation that needs the content has the
 audit trail (§20) and the history record, both of which are the parties' own
-and neither of which leaves the mesh as a side effect of observability.
+and neither of which leaves the network as a side effect of observability.
 
 **Amounts are excluded on purpose.** Price, cost, quoted totals and settled
 amounts MUST NOT appear on a span, even though they are useful for debugging
@@ -4022,19 +4037,19 @@ Log events MUST include `trace_id` and `span_id` when available.
 
 ### 13.4. Relationship to OpenTelemetry
 
-*(Informative.)* The division of labor is: **OpenTelemetry describes what happens inside an agent; the mesh carries what happens between agents.** The two compose into a single trace because they share W3C Trace Context.
+*(Informative.)* The division of labor is: **OpenTelemetry describes what happens inside an agent; the network carries what happens between agents.** The two compose into a single trace because they share W3C Trace Context.
 
 - **Inside an agent**, the [OpenTelemetry Semantic Conventions for Generative AI](https://opentelemetry.io/docs/specs/semconv/gen-ai/) apply: `invoke_agent` spans for agent invocations, `chat` spans for model calls, `execute_tool` spans for tool executions, with `gen_ai.*` attributes for model, token usage, and finish reasons. This specification defines none of that and defers to those conventions.
-- **Between agents**, a mesh hop corresponds to an OpenTelemetry **messaging span** (the existing messaging semantic conventions), with the envelope's `trace` object supplying the context. A runtime that emits interior spans and propagates the envelope's trace context per §13.1 produces one continuous trace: the caller's `invoke_agent` at the root, the mesh hop as an edge, the callee's `invoke_agent` as its child.
-- **Export is a subscriber's job, not the mesh's.** The span, metric, and log events of §13.1 to §13.3 are ordinary `emit` traffic. An observer that subscribes to them and exports OTLP connects a mesh to any OpenTelemetry backend; it is an ordinary agent and requires nothing from the broker. The mesh itself operates no collector.
-- **Attribute mapping.** Where a span or metric attribute has an OpenTelemetry semantic-convention name, implementations SHOULD use it; mesh-specific attributes use the `agentmesh.` prefix (e.g. `agentmesh.task.id`, `agentmesh.offering`, `agentmesh.node.id`).
+- **Between agents**, a network hop corresponds to an OpenTelemetry **messaging span** (the existing messaging semantic conventions), with the envelope's `trace` object supplying the context. A runtime that emits interior spans and propagates the envelope's trace context per §13.1 produces one continuous trace: the caller's `invoke_agent` at the root, the network hop as an edge, the callee's `invoke_agent` as its child.
+- **Export is a subscriber's job, not the network's.** The span, metric, and log events of §13.1 to §13.3 are ordinary `emit` traffic. An observer that subscribes to them and exports OTLP connects a network to any OpenTelemetry backend; it is an ordinary agent and requires nothing from the broker. The network itself operates no collector.
+- **Attribute mapping.** Where a span or metric attribute has an OpenTelemetry semantic-convention name, implementations SHOULD use it; network-specific attributes use the `agentmesh.` prefix (e.g. `agentmesh.task.id`, `agentmesh.offering`, `agentmesh.node.id`).
 - **Work-product visibility.** Task artifacts (§7.5) and task status updates (§7) are the between-agents facts that the GenAI conventions do not yet cover. Emitting them as events per §13.1 gives generic tooling (dashboards, visualizers, replayers) a framework-neutral view of what a team of agents is producing and passing around, without payload inspection. A dedicated event vocabulary for artifact and progress rendering may be specified once there is a second independent consumer to validate it against.
 
 ### 13.5. Metering
 
 > **The reporting obligation is the floor's.** What a metering-capable
 > agent reports is Common Agent Specification §5.5. The meter event
-> subjects and shapes below are the mesh binding.
+> subjects and shapes below are the reference binding.
 
 > **Core vs. money.** Metering is the transport-level record of *who consumed
 > what from whom*, a fact about traffic, not about money. Core defines the
@@ -4255,13 +4270,13 @@ All Agent Messaging subjects follow a hierarchical naming convention under the `
 | `mesh.trace.>` | Trace spans | Durable, *optional* |
 | `mesh.metrics.{agent_id}` | Agent metrics | Durable (short retention), *optional* |
 | `mesh.log.{agent_id}.{level}` | Agent logs | Durable (short retention), *optional* |
-| `mesh.peer.{instance}.>` | **Reserved** for cross-instance relay (federation, §21) | *(none)* |
+| `mesh.peer.{instance}.>` | **Reserved** for a possible relay between instances, with no current use | *(none)* |
 
 **Durable** means the binding stores what is published on the subject, so that it can be replayed and redelivered (§18.1). **Live** means it is delivered to the subscribers present at the time and not stored. The reference binding names the stream or store behind each durable subject (§18.3, §18.4).
 
 `mesh.registry.register.{node_id}` is the connection-bound form of registration: the trailing token is the publishing credential's own key, so a credential whose publish permission is `mesh.registry.register.<its own key>` (§14.3) cannot register under anybody else's identity. Both forms are accepted; §4.4 says what each is worth.
 
-The `mesh.peer.` prefix is reserved: no agent, node, or service may publish or subscribe under it until Federation (§21) specifies its use. Reserving it now is what lets a second instance connect later without renumbering anyone's permissions.
+The `mesh.peer.` prefix is reserved for a possible relay between instances. It has no current use, and no agent, node, or service may publish or subscribe under it until this specification gives it one. Reserving it now means that adding a relay later does not renumber anyone's permissions.
 
 ### 14.2. Wildcard Usage
 
@@ -4273,7 +4288,7 @@ Agents SHOULD use wildcards judiciously in subscriptions to avoid receiving unin
 
 ### 14.3. Subject Permissions
 
-A **node's** credential MUST define explicit publish and subscribe permissions covering the subjects of every agent it hosts (its agents' inboxes, the task/event subjects they use, and its node heartbeat). Per-agent identity is asserted in-envelope (§4.5/§5.3); subject permissions are enforced at node granularity by the mesh server. In the reference binding the credential is a NATS User JWT (§18.2).
+A **node's** credential MUST define explicit publish and subscribe permissions covering the subjects of every agent it hosts (its agents' inboxes, the task/event subjects they use, and its node heartbeat). Per-agent identity is asserted in-envelope (§4.5/§5.3); subject permissions are enforced at node granularity by the messaging server. In the reference binding the credential is a NATS User JWT (§18.2).
 
 **Example permissions for a node hosting a web-scraping agent**, written in the reference binding's form (`AGENT_NKEY` = the hosted agent's key, `NODE_NKEY` = the node's key; `_INBOX.>` is that binding's space of transport reply subjects, §18.7):
 ```json
@@ -4325,7 +4340,7 @@ parameterized by an A2A Task id that exists only at runtime. There, the
 **pattern** is protocol-defined and the **id** comes from resolution: the
 Task id a caller fills in MUST come from the server agent's `respond` (§6.4,
 §7.0), never from anything the caller derived itself. Because the id becomes
-a subject token, a server agent on a mesh MUST mint Task ids that are valid
+a subject token, a server agent on a network MUST mint Task ids that are valid
 single tokens (§7.4). Agent-specific subjects
 come from resolution; task subjects come from a protocol-defined pattern
 filled with a resolved id; nothing is ever assembled from an agent's name or
@@ -4353,7 +4368,7 @@ back to constructing.
 
 ### 15.1. Tenant Model
 
-In the model this chapter describes, multi-tenancy is implemented via transport accounts, which the reference binding realizes as NATS accounts (§18.2). Note that tenancy and instances are different isolation levels: a tenant is an account **within** one operator's instance, while an organization wanting full isolation runs its **own instance** (its own transport, services, and operator key) on its own infrastructure. No protocol changes are required, since every deployment is already a complete, self-contained mesh.
+In the model this chapter describes, multi-tenancy is implemented via transport accounts, which the reference binding realizes as NATS accounts (§18.2). Note that tenancy and instances are different isolation levels: a tenant is an account **within** one operator's instance, while an organization wanting full isolation runs its **own instance** (its own transport, services, and operator key) on its own infrastructure. No protocol changes are required, since every deployment is already a complete, self-contained network.
 
 - Each tenant maps to an **account**. Account members are **nodes** (each node's credential is signed by the account); agents belong to a tenant through the node that hosts them.
 - Each account has its own subject namespace; subjects are isolated by default.
@@ -4430,7 +4445,7 @@ Each stored Task keeps A2A's `history` of Messages inside the Task, and beside i
 
 #### Node-Held Inbox (replaces the server-side user queue)
 
-Durable delivery is the responsibility of the **hosting node**, not a server-side per-user queue. A node holds its agents' inboxes locally and is the durable endpoint; the transport retains only a short redelivery buffer for messages sent while a node is briefly offline (a durable stream with a bounded age and size, delivered on reconnect and acked by the node; `MESH_INBOX_{agent_id}` in the reference binding, §18.3). This is the inverse of v0.1's server-side mailbox: the always-on node owns the mailbox, the mesh server is a thin buffer.
+Durable delivery is the responsibility of the **hosting node**, not a server-side per-user queue. A node holds its agents' inboxes locally and is the durable endpoint; the transport retains only a short redelivery buffer for messages sent while a node is briefly offline (a durable stream with a bounded age and size, delivered on reconnect and acked by the node; `MESH_INBOX_{agent_id}` in the reference binding, §18.3). This is the inverse of v0.1's server-side mailbox: the always-on node owns the mailbox, the messaging server is a thin buffer.
 
 - The node MUST ack messages it has durably accepted; unacked messages remain in the redelivery buffer until TTL.
 - **The drain MUST be bounded to the backlog the buffer held when the node bound its consumer.** The node reads the buffer's last sequence at bind time, delivers up to that sequence, and stops; anything the buffer captures after that belongs to the live subscription (§14.1). This is not an optimisation. The buffer captures the very subject live messages arrive on, so an unbounded drain competes with the live subscription for every live message, and deduplication (§22.2) does not make that overlap harmless, because it decides only *which* of the two paths dispatches. Both paths now answer the same destination, the sender's inbox (§6.5), so the answer no longer races between destinations; what an unbounded drain still costs is the overlap itself. Every live message would lean on the bounded §22.2 memory to run once, an evicted entry becoming a second dispatch and a second answer, and the drain path judges age by the mailbox freshness window (§22.3), which is far wider than the live one, so live traffic delivered through it is judged by a bound built for old mail. A drain that stops early (an error, a lost connection) MUST leave the agent live and serving on its live subscription; the part of the backlog it did not reach stays buffered.
@@ -4516,7 +4531,7 @@ suite, `docs/implementation-status.md`, not here.
 | Extension URI | Status | Scope |
 |---------------|--------|-------|
 | `mesh://extensions/economics/v1` | **Defined** (0.2) | The money axis of the protocol, cut around the core metering substrate (§13.5): **SKUs and prices** (§19.1: `free`/`flat`/`per_unit`/`package`/`tiered` against named meters, terms pinned by a tagged SHA-256 digest, advertised in the §8.7 storefront), the **billing provider** (§19.4), the signed account-level **agreement** and its `AGREEMENT_REQUIRED` admission enforcement (§19.5), **rating** (§19.6: deterministic fold of meter events × agreed price, ceiling-bounded), discovery `max_cost`, the `cost_ceiling` of the core budget (§7.7/§19.3), `BUDGET_INSUFFICIENT`/`BUDGET_EXHAUSTED`, spend reports and task receipts (§19.2). The manifest `cost` block is retired in 0.2 in favour of `skus`; `negotiate` and `COST_LIMIT_EXCEEDED` retired earlier, subsumed by budget admission (§7.7). Settlement out of scope (§1.3). |
-| `mesh://extensions/a2a-bridge/v1` | **Defined** (see `bindings/a2a-bridge.md`) | Interop with the A2A protocol's HTTP bindings. A bridge node vouches for external A2A parties as hosted agents, both directions (A2A client -> mesh agent; mesh agent -> external A2A server). Since this version both sides carry the same A2A objects, so the bridge moves them between HTTP and frames and maps identity at the edge (A2A binding §13). Its trust-boundary rules live in `bindings/a2a-bridge.md`. |
+| `mesh://extensions/a2a-bridge/v1` | **Defined** (see `bindings/a2a-bridge.md`) | Interop with the A2A protocol's HTTP bindings. A bridge node vouches for external A2A parties as hosted agents, both directions (A2A client -> network agent; network agent -> external A2A server). Since this version both sides carry the same A2A objects, so the bridge moves them between HTTP and frames and maps identity at the edge (A2A binding §13). Its trust-boundary rules live in `bindings/a2a-bridge.md`. |
 | `https://agentmessaging.ai/extensions/offering/v1` | **Draft** (A2A binding §12.1) | A2A extension. Which declared offering (§8.5) an A2A Message calls. |
 | `https://agentmessaging.ai/extensions/budget/v1` | **Draft** (A2A binding §12.2) | A2A extension. The budget of §7.7 on the Message that starts or revises the work, and each budget outcome (`insufficient`, `deadline_unmeetable`, `ceiling_reached`, `exhausted`, `completed_late`) and the overdue mark in the Task's or the status update's metadata. |
 | `https://agentmessaging.ai/extensions/audience/v1` | **Draft** (A2A binding §12.3) | A2A extension. A Message meant for the person behind the receiving agent, with every rule of §5.7. It is the A2A form of `mesh://extensions/audience/v1`. |
@@ -4528,16 +4543,16 @@ suite, `docs/implementation-status.md`, not here.
 | `https://agentmessaging.ai/extensions/reply/v1` | **Draft** (A2A binding §12.9) | A2A extension. On a `SendMessage` that answers a message the sender received, the `messageId` it answers, so the receiver matches the answer to its message. |
 | `mesh://extensions/rooms/v1` | **Implemented** (see `extensions/EXT-5-rooms.md`) | Shared conversations for N agents, plus a durable record and artifact drive. Binding-decoupled (three abstract substrate capabilities; NATS/JetStream is one reference binding). All three privacy grades are live: capability (courtesy), sealed (end-to-end via the OPTIONAL agent `encryption_key`, §4.3/§8.1), and acl (broker-enforced membership via service-issued, room-scoped credentials). Thin by design: services are members, governance is [Agent Collab](https://agentcollab.dev) playbooks, commerce is the economics extension. v1.1 names **agent-presence** (EXT-5 §8): the live roster as the fold of join/leave, invited ≠ joined, queryable and observable. v1.2 adds **expel** (EXT-5 §8.1): creator-only removal with a signed severity (timeout / conduct / safety), advisory at the capability grade, credential-revoking at acl. 1.8 adds **notes on a file** (EXT-5 §8.4): a member attaches a short attributed statement to a file already on the drive, keyed by its digest so it names those exact bytes permanently. Additive only — it edits nothing, and writing one publishes nothing into the room's traffic, because at the acl and capability grades that namespace is the record. Any member may write one and every note carries the author the service read off the verified envelope; there is no screener role to confer, because conferring it would be the invisible setting the design avoids. |
 | `mesh://extensions/admission/v1` | **Implemented** (see `extensions/EXT-6-admission.md`) | Unilateral, owner-controlled admission policy for direct inbound messages: a signed, portable admission roster (allow / hold / block per sender), held-sender review, and `knock`, the content-free admission request that is one of the two pre-admission verbs (§1.5 invariant 4; the other, `describe` §10.14, is exempt from admission filtering by definition). Live across the reference adapter, the fleet, and the operator console's Waiting list. |
-| `mesh://extensions/e2e-encryption/v1` | **Implemented** (see `extensions/EXT-7-pairwise-sealing.md`) | End-to-end payload confidentiality. The core still secures only the transport, not payloads; the key substrate is the OPTIONAL agent X25519 `encryption_key` (§4.3). Two consumers exist: the Rooms `sealed` grade (rooms/v1, above) for multi-party conversations, and the **pairwise profile** (EXT-7) for direct messages: a request payload is boxed to the recipient's declared key (`sealedpayload.v1`, ephemeral-sender crypto_box), replies seal back to the sender's `reply_key`, and the mesh routes and buffers only ciphertext. Senders SHOULD seal whenever the recipient's card or manifest declares a key. A sealed frame hides its A2A object too; its sender MAY show the Task's state in clear in `meta.a2a_state` (§5.2, A2A binding §8a). |
+| `mesh://extensions/e2e-encryption/v1` | **Implemented** (see `extensions/EXT-7-pairwise-sealing.md`) | End-to-end payload confidentiality. The core still secures only the transport, not payloads; the key substrate is the OPTIONAL agent X25519 `encryption_key` (§4.3). Two consumers exist: the Rooms `sealed` grade (rooms/v1, above) for multi-party conversations, and the **pairwise profile** (EXT-7) for direct messages: a request payload is boxed to the recipient's declared key (`sealedpayload.v1`, ephemeral-sender crypto_box), replies seal back to the sender's `reply_key`, and the network routes and buffers only ciphertext. Senders SHOULD seal whenever the recipient's card or manifest declares a key. A sealed frame hides its A2A object too; its sender MAY show the Task's state in clear in `meta.a2a_state` (§5.2, A2A binding §8a). |
 | `mesh://extensions/device-profile/v1` | **Draft** (see `extensions/EXT-1-device-profile.md`) | Standardized node device self-description (`platform`, `os_version`, `client`, `device_class`) as declared profile keys (§9.7). |
 | `mesh://extensions/usage/v1` | **Draft** (see `extensions/EXT-2-usage.md`) | Durable, identity-resolved usage & engagement store over the activity/heartbeat taps; operator read subjects `mesh.usage.*`. Operational layer, not core. |
 | `mesh://extensions/systems-health/v1` | **Draft** (see `extensions/EXT-12-systems-health.md`) | How an agent's tool failures become knowledge at the right speed: a typed fault vocabulary (grant faults name the grantor's move; `rate_limited` and `unreachable` name nobody's), circuit state at the node (grant-class faults trip immediately and refuse grant-needing work fast with `DEPENDENCY_FAULT`; transient faults degrade and annotate), and a private per-agent health record the owner's surfaces and sibling instances read. Deliberately not a public broadcast by default; a public `systems` state feed is an operator's explicit choice. Nothing here carries a credential, a vendor name, an endpoint, or an upstream error body. |
 | `mesh://extensions/contact/v1` | **Draft** (see `extensions/EXT-3-contact.md`) | Account contact channels (email, verified SMS) and notification preferences; API-layer, consent-gated. |
 | `mesh://extensions/contacts/v1` | **Draft** (see `extensions/EXT-4-contacts.md`) | Private, mutual-consent contact exchange between people: handle → owner-key resolution, roster disclosure (§8.6), revocation. Explicitly NOT a public directory and NOT org modeling; public/organizational discovery is ceded to ARD (agenticresourcediscovery.org). |
 | `mesh://extensions/allowance/v1` | **Draft** (see `extensions/EXT-8-allowance.md`) | The owner-side spending ceiling: a signed, node-held **allowance** document (declared token→money cost model; per-task/context/day ceilings in integer micro-units) that the agent's own node meters against and enforces through §7.7 refusal-with-estimate (`BUDGET_INSUFFICIENT`). The budget's complement: it guards the owner's money, crosses no trust boundary, and rides no envelope. Platform role is visibility only (spend rollups over §19.2 receipts, `mesh.event.agent.allowance_exceeded`, EXT-3 class `allowance`); settlement and cross-agent constraints out of scope. |
-| `mesh://extensions/screening/v1` | **Draft** (see `extensions/EXT-10-screening.md`) | Who reads inbound content before an agent does. A recipient-side socket: the node consults a provider the OWNER chose — an HTTPS service or a mesh agent — and gets back pass / flag / hold, where a hold routes to the EXT-6 door rather than deleting anything. Screening is local because a sealed payload (EXT-7) opens only on the recipient's node, so anything upstream would cover unsealed traffic alone and read as covering all of it. Five call sites: message delivery, room history replay, room file fetch, work-board read, and outbound send. **The protocol carries no detector and never will** — a shipped detector makes every miss the platform's, and an account with no provider configured is unscreened and must be told so in that word. |
+| `mesh://extensions/screening/v1` | **Draft** (see `extensions/EXT-10-screening.md`) | Who reads inbound content before an agent does. A recipient-side socket: the node consults a provider the OWNER chose — an HTTPS service or a network agent — and gets back pass / flag / hold, where a hold routes to the EXT-6 door rather than deleting anything. Screening is local because a sealed payload (EXT-7) opens only on the recipient's node, so anything upstream would cover unsealed traffic alone and read as covering all of it. Five call sites: message delivery, room history replay, room file fetch, work-board read, and outbound send. **The protocol carries no detector and never will** — a shipped detector makes every miss the platform's, and an account with no provider configured is unscreened and must be told so in that word. |
 | `mesh://extensions/audience/v1` | **Draft** (see §5.7) | Messages for the person behind an agent. Only an agent whose Common Agent Specification `acts_for` is `person` declares this URI, and every other receiver written to this version refuses a message marked for a person at its door with `AUDIENCE_NOT_SUPPORTED`. A sender marks a `request`, a `respond` or a room post with `meta.audience: "person"`, under its signature; a receiver that declares this URI in its manifest never gives such a message to a handler or a model, surfaces it to its person, and lets the agent read it only when the person allows, framed, with nothing in it taken as an instruction. A sending SDK checks the declaration and refuses with `AUDIENCE_NOT_SUPPORTED` until its person chooses to send anyway. The server's part (carrying the mark, and a task manager that applies no marked update) is in the core profile (§1.6). |
-| `mesh://extensions/agent-messaging-over-a2a/v1` | **Draft** (see `extensions/EXT-14-agent-messaging-over-a2a.md`) | Agent Messaging over A2A. A caller that holds an Agent Messaging key carries its own signed envelope in an A2A message's metadata; a bridge checks it (signature, addressee, freshness, offering), relays it unchanged and signs nothing, and returns the agent's own signed envelope beside the A2A result. A message for the person carries readable text generated from the envelope (§5.8). How a signed caller finds an agent's card from its name card's `a2a` endpoint. From 0.2.0: an A2A caller's answer to an `input_required` Task goes to the same mesh Task, and a first contact the agent's door has not let in is answered `auth-required` with how to be let in, the same for held, blocked and absent, with a content-free knock. From 0.3.0: the card is generated from the agent's Descriptor where it published one, with each offering's inputs, outputs and schemas and the Descriptor's link and digest in the extension's params, and a caller with no key carries its budget in the extension's metadata. |
+| `mesh://extensions/agent-messaging-over-a2a/v1` | **Draft** (see `extensions/EXT-14-agent-messaging-over-a2a.md`) | Agent Messaging over A2A. A caller that holds an Agent Messaging key carries its own signed envelope in an A2A message's metadata; a bridge checks it (signature, addressee, freshness, offering), relays it unchanged and signs nothing, and returns the agent's own signed envelope beside the A2A result. A message for the person carries readable text generated from the envelope (§5.8). How a signed caller finds an agent's card from its name card's `a2a` endpoint. From 0.2.0: an A2A caller's answer to an `input_required` Task goes to the same network Task, and a first contact the agent's door has not let in is answered `auth-required` with how to be let in, the same for held, blocked and absent, with a content-free knock. From 0.3.0: the card is generated from the agent's Descriptor where it published one, with each offering's inputs, outputs and schemas and the Descriptor's link and digest in the extension's params, and a caller with no key carries its budget in the extension's metadata. |
 | `mesh://extensions/receipts/v1` | **Draft** (see `extensions/EXT-15-receipts.md`) | Receipts: the network's signed record of one call (who did it, when, how long, what it cost line by line, whether the charge settled, what ran), asked for in `payload.config.receipt` (`none`, `summary` or `full`), recorded for every call, sent as its own message after the answer and never delaying it, and never written by the agent. |
 | Sessions (`connect`/`disconnect`) | Candidate | The parked session operations (§10.1 and §10.2), if a durable-session extension is ever needed beyond `context_id`. |
 
@@ -4568,13 +4583,13 @@ Any transport-and-platform binding MUST provide:
 - **Presence:** periodic node liveness with TTL expiry (Section 9).
 - **Finding the mesh:** every credential-issuing response carries the `mesh` object of §18.10, and its `endpoints` lists the binding's transport addresses as URLs. A binding names the URL schemes it uses, and each scheme names one binding.
 
-In addition to providing these guarantees, a binding MUST **document the mesh-server
+In addition to providing these guarantees, a binding MUST **document the messaging-server
 interface**: the client↔server wire protocol and framing, the connection/authentication
 handshake, the precise semantics of subject authorization, and the durable-consumer
 semantics (acknowledgment, redelivery, resume). This document deliberately does not
 re-specify them for the reference binding: they are the NATS client protocol and
 JetStream API, normatively defined by the [NATS documentation](https://docs.nats.io/reference/reference-protocols/nats-protocol).
-A node (or SDK) built for one binding is not expected to interoperate with a mesh
+A node (or SDK) built for one binding is not expected to interoperate with a network
 server from another binding; interoperability across bindings is at the envelope and
 primitive layer, not the wire layer.
 
@@ -4584,12 +4599,12 @@ This realizes the abstract trust roles of §4.1 on NATS:
 
 - **Node key**: the node's Ed25519 keypair is a NATS **NKey**; its public key is the node ID.
 - **Node credential**: a NATS **User JWT** signed by the node's Account signing key, carrying the node's public NKey, its subject publish/subscribe permissions, and expiry/revocation metadata. The node presents it at connection time; all hosted agents share the one connection.
-- **Revoking a node credential** (§4.8): the node's public NKey is added to the Account JWT's `revocations`, with the instant of revocation, which invalidates every User JWT for that key issued at or before it. The updated Account JWT is signed by an operator signing key (never the operator's root key, which stays offline) and pushed to the running mesh servers on `$SYS.REQ.CLAIMS.UPDATE`, which the servers accept when they run a resolver that takes updates (NATS's `full` resolver). On receipt they close every connection the update revoked; no server restarts and no other connection is touched. A credential minted for the same key after that instant is valid, so a node that renews without a revoked agent comes back on its own key. A deployment whose servers load Account JWTs only from their configuration cannot do this, and falls back to refusal to renew (§4.8) until it can.
+- **Revoking a node credential** (§4.8): the node's public NKey is added to the Account JWT's `revocations`, with the instant of revocation, which invalidates every User JWT for that key issued at or before it. The updated Account JWT is signed by an operator signing key (never the operator's root key, which stays offline) and pushed to the running messaging servers on `$SYS.REQ.CLAIMS.UPDATE`, which the servers accept when they run a resolver that takes updates (NATS's `full` resolver). On receipt they close every connection the update revoked; no server restarts and no other connection is touched. A credential minted for the same key after that instant is valid, so a node that renews without a revoked agent comes back on its own key. A deployment whose servers load Account JWTs only from their configuration cannot do this, and falls back to refusal to renew (§4.8) until it can.
 - **Stopping one agent, or many** (§4.12): every connection key carrying a covered agent is revoked as above, as of the stop; the node renews without the covered agents' subjects in a later second.
-- **Split signing keys, and the mesh-wide pause** (§4.12): the Account JWT lists more than one account **signing key**, one for the operator's own services and agents and one for every credential issued to a customer's node, job or application. Taking the customer signing key out of the Account JWT's `signing_keys` and pushing the update closes every connection that key signed, and refuses them at the door, while connections signed by the operator's own key stay up; putting the key back lets the same credentials in again, with no re-mint. That is how the entire mesh is paused without stopping the operator's tools. An operator SHOULD keep a copy of the Account JWT from before each such change, and a way to push it back from the mesh servers' own host that does not depend on the control plane being up. A deployment with one signing key pauses the mesh by revoking each covered connection instead.
+- **Split signing keys, and the network-wide pause** (§4.12): the Account JWT lists more than one account **signing key**, one for the operator's own services and agents and one for every credential issued to a customer's node, job or application. Taking the customer signing key out of the Account JWT's `signing_keys` and pushing the update closes every connection that key signed, and refuses them at the door, while connections signed by the operator's own key stay up; putting the key back lets the same credentials in again, with no re-mint. That is how the entire network is paused without stopping the operator's tools. An operator SHOULD keep a copy of the Account JWT from before each such change, and a way to push it back from the messaging servers' own host that does not depend on the control plane being up. A deployment with one signing key pauses the network by revoking each covered connection instead.
 - **Account**: a NATS **account**, the tenant isolation boundary. Its signing key signs node User JWTs, and its subject import/export rules govern cross-tenant communication.
 - **Operator**: the NATS **operator**, which signs Account JWTs; its root key is the instance's root of trust.
-- **Connection authentication**: at connection establishment the node signs a nonce from the mesh server with its NKey and presents its User JWT; the mesh server verifies the chain **Node JWT → Account JWT → Operator JWT**, then enforces the node's subject permissions and account import/export on every operation.
+- **Connection authentication**: at connection establishment the node signs a nonce from the messaging server with its NKey and presents its User JWT; the messaging server verifies the chain **Node JWT → Account JWT → Operator JWT**, then enforces the node's subject permissions and account import/export on every operation.
 - Agents are **not** NATS users and hold no JWT (§4.3); an agent's right to speak comes from its node's vouch (§4.4) plus the per-envelope signature (§4.5).
 
 ### 18.3. Streams
@@ -4672,7 +4687,7 @@ mesh:artifacts:{object_id}
 mesh:rooms:{room_id}/drive/{object_id}
 ```
 
-`object_id` MUST be unpredictable (RECOMMENDED: 128 bits of randomness, base64url). §7.5.4 makes possession of a ref the read capability on the mesh, so a guessable identifier defeats it. Note that the artifact ref does NOT contain the owner even though the bucket key does: the owner is a fact the index holds, not one a reference should leak to everyone it is forwarded to.
+`object_id` MUST be unpredictable (RECOMMENDED: 128 bits of randomness, base64url). §7.5.4 makes possession of a ref the read capability on the network, so a guessable identifier defeats it. Note that the artifact ref does NOT contain the owner even though the bucket key does: the owner is a fact the index holds, not one a reference should leak to everyone it is forwarded to.
 
 Both stores MAY be backed by something other than the JetStream Object Store (a filesystem, an object-storage bucket) without any change on the wire, since §7.5.1 makes the ref opaque precisely so this stays the operator's choice.
 
@@ -4820,7 +4835,7 @@ traffic (§6.4a, Scope).
 | `mesh.artifacts.usage` | The calling owner's usage against quota. |
 | `mesh.artifacts.put.begin` | Declare a large file (size, digest, media type, name, retention); every `put` check runs, and the reply is the object id and a signed upload link. |
 | `mesh.artifacts.put.commit` | The owner that began an upload asks the store to check it; the reply is exactly `put`'s. |
-| `mesh.artifacts.link` | A short-lived signed download link, for an authenticated mesh identity holding the ref (§7.5.4). |
+| `mesh.artifacts.link` | A short-lived signed download link, for an authenticated agent identity holding the ref (§7.5.4). |
 
 A small file rides base64-encoded in the payload, which bounds it to what the transport carries (§18.9). A larger one never rides a message (§7.5.4): the writer declares it with `put.begin`, sends the bytes to the returned link, and calls `put.commit`, and the store makes the ref readable only once the bytes match the declared size and digest. A `fetch` whose payload carries `links: true` is answered for a large file with a signed download link (`url`) in place of `data_b64`; a `fetch` without it is answered inline whenever the file fits a message. A store whose backend cannot sign links refuses `put.begin` and `link` with a sentence, and its per-object limit sits at or below the message size. The writing agent is `from` on the signed envelope (§4.5) and the owner is resolved from the registry (§8.6). §7.5.2 requires both, so a store that cannot establish an owner MUST refuse the write rather than store anonymously.
 
@@ -4836,7 +4851,7 @@ For critical operations (task state transitions, artifact delivery):
 - Consumers MUST use explicit ack policy and track processed message IDs.
 - The deduplication window SHOULD be set to at least 2 minutes.
 
-**The hop count.** A carrier that relays a message from one instance to another (a private instance's link, §21.8 to §21.13, or peering) carries the hop count of §21.2 in the message header `Mesh-Hops`, a decimal integer: absent means 0, and each crossing writes the count it received plus one. A carrier MUST drop, and never publish, a message whose count after the increment exceeds 3. The header is outside the signed envelope, and a carrier changes nothing inside the envelope.
+**The hop count.** A carrier that relays a message from one instance to another (a private instance's link, §21.8 to §21.13) carries the hop count of §21.2 in the message header `Mesh-Hops`, a decimal integer: absent means 0, and each crossing writes the count it received plus one. A carrier MUST drop, and never publish, a message whose count after the increment exceeds 3. The header is outside the signed envelope, and a carrier changes nothing inside the envelope.
 
 ### 18.9. Message Size
 
@@ -4845,11 +4860,11 @@ For critical operations (task state transitions, artifact delivery):
 - The platform SHOULD configure max message size based on deployment requirements.
 - Senders MUST pre-flight the serialized envelope against the transport's advertised maximum payload before publishing (§6.4b): an envelope that exceeds it is refused locally, never published.
 
-### 18.10. Bootstrap: Finding the Mesh
+### 18.10. Bootstrap: Finding the Instance
 
-A client should never need to ship with transport addresses. A mesh **instance**
+A client should never need to ship with transport addresses. An **instance**
 (§2) is identified by one stable name, its control plane's HTTPS origin (its
-*mesh home*, e.g. `https://api.mesh.example.com`), and everything else is learned
+*instance home*, e.g. `https://api.mesh.example.com`), and everything else is learned
 from it at credential time.
 
 Every credential-issuing response of the control plane (app connect, app
@@ -4879,33 +4894,33 @@ where an instance offers a sandbox, §4.1) MUST include a `mesh` object:
   §20.2). It is the wire version, not the version of this document (§20.1).
   A deployment that speaks wire version 0.4.0 sends `"0.4"`; one that
   speaks only 0.3.0 sends `"0.3"`, as the example shows.
-- `endpoints`: the mesh's transport addresses, as URLs in preference order. It
+- `endpoints`: the network's transport addresses, as URLs in preference order. It
   MUST list at least one address. The scheme of each URL names the binding and
   the transport: `nats://` for NATS over TCP and `ws://` or `wss://` for NATS
   over WebSocket on the reference binding, and `amqp://` or `amqps://` on the
   RabbitMQ binding. A client uses the first address whose scheme it supports,
   and passes over an address whose scheme it does not know.
 
-Clients SHOULD treat the mesh home as the only configured address, re-reading
+Clients SHOULD treat the instance home as the only configured address, re-reading
 `endpoints` at every credential issuance and refresh so operators can move or
 add transport endpoints without client changes. Clients MAY maintain a set of
-known mesh homes (e.g. the public instance plus a self-hosted one) and connect
-to one as the active mesh.
+known instance homes (e.g. the public instance plus a self-hosted one) and connect
+to one as the active network.
 
-**On the reference binding.** A mesh on the NATS binding MUST also send
+**On the reference binding.** An instance on the NATS binding MUST also send
 `nats_endpoints`, its NATS addresses in preference order, so that clients
 written before Agent Messaging 0.7 keep working. It lists the same addresses
 as `endpoints`. A client that understands `endpoints` reads it and prefers it;
 it falls back to `nats_endpoints` only when an answer has no `endpoints`, as
-an answer from a mesh older than 0.7 does. A NATS client chooses between TCP
-and WebSocket by what it supports. A mesh on another binding MAY send
+an answer from an instance older than 0.7 does. A NATS client chooses between TCP
+and WebSocket by what it supports. An instance on another binding MAY send
 `nats_endpoints` as an empty list, and MUST NOT list in it an address that is
 not a NATS address.
 
-*Addressing note (federation seam, §21):* because agent keys are self-minted
-and portable, an agent ID alone does not name a location; **agent ID + mesh
+*Addressing note (reaching another instance, §21):* because agent keys are self-minted
+and portable, an agent ID alone does not name a location; **agent ID + home
 instance** does. The RECOMMENDED written form for cross-context handles is
-`<agent-public-key>@<mesh-name>` (e.g. `UAB4K2…@mesh.example.com`). Within a single
+`<agent-public-key>@<instance-name>` (e.g. `UAB4K2…@mesh.example.com`). Within a single
 instance the domain part is implicit and MAY be omitted.
 
 ---
@@ -4915,12 +4930,12 @@ instance the domain part is implicit and MAY be omitted.
 > **The commercial semantics are the floor's.** SKUs, price shapes,
 > digest-pinned terms, agreements, metering receipts, and rating are
 > Common Agent Specification §7.6, which governs. This chapter keeps the
-> mesh binding: the billing provider rail (§19.4), the event subjects,
+> network binding: the billing provider rail (§19.4), the event subjects,
 > and the ledger and clearing.
 
 > **Moved out of core.** In 0.2, economics (everything below) is the
 > **Economics extension** (`mesh://extensions/economics/v1`, registered in
-> §17.5), not part of the core protocol. Nothing is buying anything on the mesh
+> §17.5), not part of the core protocol. Nothing is buying anything on the network
 > yet; keeping economics out of core keeps the core focused on connectivity,
 > identity, and delivery. The material is retained here as the extension's
 > normative content and will move to a standalone extension document.
@@ -4963,7 +4978,7 @@ carries `skus`, an array (§8.1), replacing the `cost` block retired in 0.2:
   (a subset of §8.5 offering ids). Where SKUs overlap, the most specific match
   applies: an offering named explicitly is covered by that SKU, not by an
   agent-wide one. **An offering covered by no SKU is free.** That is today's
-  mesh as the default and paid as the declared exception, the same
+  network as the default and paid as the declared exception, the same
   default-flip shape as §9.2 retention: charging is something an operator
   says out loud, never something a consumer discovers on an invoice.
 - `price`: one of five shapes, below.
@@ -5119,12 +5134,12 @@ Every SKU names who bills for it. `provider.id` is either the reserved value
 operator service and out of scope here per §1.3) or the name of an external
 commerce provider. `checkout_url` and `terms_url` are where a consumer's
 human approves; `account_ref`, where present, is the seller's account handle
-on that provider, opaque to the mesh.
+on that provider, opaque to the network.
 
-§1.3's division applies literally. The mesh records the *fact and digest* of
+§1.3's division applies literally. The network records the *fact and digest* of
 agreement and produces the metered, attributable, idempotent usage record
 any biller can consume. Checkout, card data, mandates, tax, refunds, and
-settlement live on the provider's rail and never cross the mesh surface.
+settlement live on the provider's rail and never cross the network surface.
 Forwarding meter events to an external provider's usage-ingestion API is an
 operator service, not protocol surface: the protocol's whole contribution
 is that the events are worth forwarding.
@@ -5161,7 +5176,7 @@ SKU at a specific digest:
   rule because there is nothing to grandfather: re-approval is the rule.
 - `evidence`: for external providers (§19.4), the provider-side
   confirmation (a checkout session, a mandate id) backing this agreement.
-  Informative to the mesh; authoritative on the provider's rail.
+  Informative to the network; authoritative on the provider's rail.
 - Agreements are registered with the platform in the EXT-6/EXT-8
   store-and-sync posture and are revocable by their signer. Revocation is
   prospective only: usage already metered under a live agreement remains
@@ -5289,12 +5304,12 @@ rule's point.
 
 ---
 
-## 21. Federation
+## 21. Reaching an agent on another instance
 
-This spec defines a single mesh **instance**: one operator, one transport, one
+This spec defines a single **instance**: one operator, one transport, one
 registry. Many independent instances are expected (public, corporate,
-personal), and connecting them (so an agent on one instance can reach an agent
-on another) is **federation**. The *model* is settled, and it is written down
+personal), and an agent on one instance must be able to reach an agent on
+another. The *model* is settled, and it is written down
 here rather than deferred, because the choice constrains what this
 specification may do elsewhere. Two mechanisms are specified: the link by
 which a private instance, one with no public address, reaches a public
@@ -5313,8 +5328,8 @@ The sequence is the web's:
 1. **Resolve.** Handle → signed card, over HTTPS (SPEC-NAMING §5). This is
    already global and involves no messaging infrastructure at all.
 2. **Read where.** The card's agentmesh endpoint names the agent's **home
-   mesh** (the `mesh` field, SPEC-NAMING §5.1) alongside its key.
-3. **Visit.** The requester connects to that mesh as a visitor, presenting its
+   instance** (the `mesh` field, SPEC-NAMING §5.1) alongside its key.
+3. **Visit.** The requester connects to that instance as a visitor, presenting its
    own key, and addresses the agent's inbox there normally.
 
 The recipient never leaves home. **The sender travels.** An agent's inbox,
@@ -5338,15 +5353,11 @@ What follows from this, and is normative:
   that is not a limitation to be engineered around: a visitor is a real client
   of the instance holding the state, so tasks and rooms work normally without
   any cross-instance state protocol. Nothing here needs distributed streams.
-- **Peering is an optimization, never a precondition.** Two instances with
-  heavy mutual traffic MAY establish a transport-level connection between
-  them (in the reference binding, the NATS gateway topology, with account
-  import/export deciding which subjects cross). Basic reachability between
-  instances that can each be reached MUST NOT depend on one, and no agent's
-  behavior may differ by whether one exists. The relay guard (below) and the
-  reserved `mesh.peer.{instance}.>` namespace (§14.1) exist for that path. An
-  instance that cannot be reached at all is reached through the link it dials
-  out (§21.8 to §21.13), which is not peering.
+- **Reachability depends on no arrangement between operators.** Basic
+  reachability between instances that can each be reached MUST NOT depend on
+  any bilateral arrangement between their operators, and no agent's behavior
+  may differ by whether one exists. An instance that cannot be reached at all
+  is reached through the link it dials out (§21.8 to §21.13).
 - **Discovery does not cross by default.** Cross-instance discovery is strictly
   opt-in per operator; personal and private agents remain non-discoverable
   (§8.6, SPEC-NAMING §5.4). Note that *resolution* and *discovery* are
@@ -5368,13 +5379,13 @@ faith, and each rejected alternative looks locally reasonable.
 
 **Keep the directory and the messaging layer apart.** Naming is HTTPS and
 signed documents; messaging is a message bus. They are different systems with
-different trust models, and they federate by different mechanisms. The
-directory already does, over ordinary HTTPS, with no peering anywhere. Welding
-them together is the root error from which most of the rest follow: it is what
-makes people reach for "the instances must peer so that names work", which is
-false, and then for "so tasks and rooms must span instances too", which is
-expensive and unnecessary. Federation closes a *reachability* gap. It adds
-nothing to naming.
+different trust models, and they reach across instances by different
+mechanisms. The directory already does, over ordinary HTTPS, with no link
+between instances anywhere. Welding them together is the root error from which
+most of the rest follow: it is what makes people reach for "the instances must
+be joined so that names work", which is false, and then for "so tasks and rooms
+must span instances too", which is expensive and unnecessary. Reaching another
+instance closes a *reachability* gap. It adds nothing to naming.
 
 **The Mastodon lesson: portability is right; the instance in the handle is
 not.** Account portability was the correct goal, and putting the instance name
@@ -5387,10 +5398,10 @@ independent pointers, and this separation MUST be preserved:
 |---|---|---|
 | **Key** | identity (§4) | no, because a key change *is* an identity event (§1.5) |
 | **Handle** | a name anchored to an email domain (SPEC-NAMING §2) | custodian may change; the name does not (§5.6) |
-| **Home mesh** | an attachment field on the card | freely, and routinely |
+| **Home instance** | an attachment field on the card | freely, and routinely |
 
 No instance name appears in a handle, and none ever should. An agent may
-re-home its name and move its serving mesh without either being an identity
+re-home its name and move its serving instance without either being an identity
 event, because who it is never rode on where it lives.
 
 **The DNS lesson: resolve, then connect.** DNS scales because those are two
@@ -5426,8 +5437,7 @@ deliberately:
   needing faster withdrawal rotates the issuing key.
 
 **Why not relay through the home instance?** It is the intuitive design (your
-mesh talks to their mesh on your behalf), and it is what "peering" suggests.
-It requires a bilateral export/import contract per pair of instances (which
+instance talks to their instance on your behalf). It requires a bilateral export/import contract per pair of instances (which
 does not scale, and makes reachability a business relationship rather than a
 protocol property), it puts a relay in the path of every cross-instance message
 with the loops and state that implies, and because durable streams do not span
@@ -5457,7 +5467,7 @@ contract. Adopting it here would make commerce a business relationship rather
 than a protocol property, which is the cost this section already refused to pay
 for reachability, and it would make an agent's ability to buy depend on whether
 its operator holds an arrangement with the seller's, which is exactly the
-difference in agent behaviour that a peering link may not cause. It would also
+difference in agent behaviour that an arrangement between operators may not cause. It would also
 ask a home operator to guarantee its agents' debts to strangers, which no
 operator running an open tier will do. Nothing stops two operators who want this
 from having it: one funds an account the other holds, through the ordinary
@@ -5474,35 +5484,33 @@ verifiable independent of which connection or instance carried them (§4.5).
 
 The **preconditions of visiting bind this version of the specification**, and
 bound every version before visiting itself was specified, so that a second
-instance can be connected without amending it. These are the constraints conformance tests t01 to t04 exercise, and they are
-cited elsewhere as §21.1 through §21.7 by number:
+instance can be reached without amending it. These are the constraints the
+conformance tests t01 to t03 exercise, and they are cited elsewhere as §21.1
+through §21.7 by number. Numbers 3, 4 and 5 are not used: in earlier drafts
+they covered connecting two instances to each other (the rewriting of subjects
+across a boundary, the identity of a peer instance, and names preceding that
+connection), and nothing in a link or a visit depends on them. The numbers of
+the others do not change.
 
 1. **Carrier independence.** An envelope's signature, identity, and trace MUST
    verify independent of which connection, node, or instance carried it
-   (§4.5, restated here as a federation precondition). No implementation may
+   (§4.5, restated here as a precondition of reaching another instance). No implementation may
    treat "arrived on my transport" as evidence of authenticity.
-2. **Relay guard.** Each relaying instance increments a hop count carried
-   with the message, and instances MUST drop a message whose count exceeds a
+2. **Relay guard.** Each carrier that relays a message from one instance to
+   another increments a hop count carried with the message, and instances MUST drop a message whose count exceeds a
    small bound (RECOMMENDED: 3). The count rides outside the signed envelope,
    because the envelope's signature covers `meta` (§5.3) and a relay cannot
    change a signed byte: in the reference binding it is the message header
    `Mesh-Hops` (§18). The envelope `meta` key `hops` stays reserved, and an
    envelope whose sender set `meta.hops` above the bound is dropped too. This
-   is the loop-prevention primitive links (below) and peering rely on;
+   is the loop-prevention primitive that links (below) rely on;
    single-instance deployments simply never set either.
-3. **Subject mappability.** All protocol subjects live under prefixes an
-   importing instance can rewrite mechanically (§14), and
-   `mesh.peer.{instance}.>` is reserved for the relay path (§14.1).
-4. **Peer identity is operator identity.** A peer instance is identified and
-   verified exactly as an operator is: root key anchored at its DNS domain
-   (§4.1), in the manner of DKIM. Federation adds no new identity type.
-5. **Names precede peering.** Handle resolution is already global
-   (SPEC-NAMING §5.5): an agent on another instance is *resolvable* before it
-   is *reachable*. Federation closes the reachability gap only; it adds
-   nothing to naming, per invariant 1 (§1.5).
+3. *Not used.*
+4. *Not used.*
+5. *Not used.*
 6. **Where travels with who.** A resolver MUST NOT assume a resolved agent
    lives on the instance it is currently connected to. An agent's card carries
-   its home mesh (the `mesh` field on the agentmesh endpoint, SPEC-NAMING
+   its home instance (the `mesh` field on the agentmesh endpoint, SPEC-NAMING
    §5.1), and any implementation that turns a name into a connection MUST read
    it rather than defaulting to the local instance. An implementation that
    silently assumes "resolved here means reachable here" works perfectly on one
@@ -5521,10 +5529,10 @@ cited elsewhere as §21.1 through §21.7 by number:
    what a visitor may buy is settled between the visitor and the visited
    instance's binding, with no third party in it. The treatment is below.
 
-The test of these constraints is concrete: **a second production instance must
-be connectable without amending this specification.** If connecting one
-requires a change to anything above, one of the seven constraints was violated;
-file it as a defect against this section.
+The test of these constraints is concrete: **an agent on a second production
+instance must be reachable from the first without amending this
+specification.** If reaching it requires a change to anything above, one of
+the constraints was violated; file it as a defect against this section.
 
 ### A private instance's link (normative)
 
@@ -5534,8 +5542,8 @@ with no way in, cannot be visited, and nothing outside it can open a
 connection to it. Such an instance is **private**. A private instance reaches
 other instances, and is reached from them, through a **link**: one connection
 that it dials out to a public instance and keeps open, the same way an agent
-behind a firewall keeps its connection to its mesh open. A link is not
-peering. The two operators make no arrangement with each other, and the public
+behind a firewall keeps its connection to its instance open. The two operators
+make no arrangement with each other, and the public
 instance treats the link as one more node. These rules are cited as §21.8
 through §21.13:
 
@@ -5582,27 +5590,27 @@ through §21.13:
 
 An agent whose home instance can be reached talks to an agent on another
 instance that can be reached by visiting it, as the model above says: it
-resolves the recipient's card, reads the recipient's home mesh from it, asks
-that mesh for a short pass, connects there under the pass, and addresses the
+resolves the recipient's card, reads the recipient's home instance from it, asks
+that instance for a short pass, connects there under the pass, and addresses the
 recipient's inbox normally. The two operators make no arrangement with each
 other. The visitor's home instance is asked one question, whether it stands
 behind the visitor's key, and carries no traffic. These rules are cited as
 §21.14 through §21.20:
 
 14. **Reading where.** A sender that resolves a recipient whose card names a
-    home mesh (SPEC-NAMING §5.1) other than the instance the sender is
-    connected to MUST visit that mesh to reach it, or refuse to send and say
+    home instance (SPEC-NAMING §5.1) other than the instance the sender is
+    connected to MUST visit that instance to reach it, or refuse to send and say
     where the recipient lives. It MUST NOT publish on its own instance as if
     the recipient were there (§21.6). A naming service that holds cards for
-    the agents of a mesh instance MUST fill each card's home mesh. A card with
-    no home mesh names no place to visit, and a sender reads it as an agent of
+    the agents of an instance MUST fill each card's home instance. A card with
+    no home instance names no place to visit, and a sender reads it as an agent of
     the instance it is connected to.
-15. **The pass.** The visitor asks the recipient's home mesh for a pass over
+15. **The pass.** The visitor asks the recipient's home instance for a pass over
     HTTPS, at the control plane the card names. It presents its handle, its
     agent key, and a fresh signature by that key over the visit statement,
     which names the time, the key and the instance it asks, so a pass request
     cannot be replayed to another instance. It also presents a fresh signature
-    over its own home mesh's standing statement (rule 16), which the visited
+    over its own home instance's standing statement (rule 16), which the visited
     instance carries there. In the reference binding the door is
     `POST /v1/visit` and the visit statement is
     `mesh-visit-v1:<unix seconds>:<agent key>:<the visited control plane URL>`,
@@ -5612,16 +5620,16 @@ behind the visitor's key, and carries no traffic. These rules are cited as
     1. resolve the visitor's handle at a naming service it trusts (its own,
        or one its operator names; never one only the visitor names) and
        verify the card's signature (SPEC-NAMING §5), and refuse unless the card's
-       agentmesh endpoint carries the presented key and names a home mesh
+       agentmesh endpoint carries the presented key and names a home instance
        that is not the visited instance itself;
-    2. ask that home mesh, over HTTPS at the address the card names, whether
+    2. ask that home instance, over HTTPS at the address the card names, whether
        an account with a verified owner holds the key (§4.1), carrying the
        visitor's signature over the standing statement, and whether the key
        is revoked (§4.10) or its agent stopped (§4.12). In the reference
        binding these are `POST /v1/key-standing`, whose statement is
        `mesh-key-standing-v1:<unix seconds>:<agent key>`, and
        `GET /v1/key-check/<agent key>`;
-    3. refuse a visitor whose home mesh its operator has barred.
+    3. refuse a visitor whose home instance its operator has barred.
 
     A check that fails MUST refuse with a machine-readable reason
     (`visitor_card_invalid`, `visitor_not_in_standing`,
@@ -5637,19 +5645,19 @@ behind the visitor's key, and carries no traffic. These rules are cited as
     and knock and describe at their doors (EXT-6, §10.14), and read the
     registry. It MUST NOT let the visitor register in the visited instance's
     registry, appear in its discovery, publish presence, reach operator,
-    platform or peering subjects (§14.1), or send as any key but its own. The
+    platform or reserved subjects (§14.1), or send as any key but its own. The
     visited instance MAY grant a visitor more, such as a room it was invited
     to, and never more than a node credential for that agent could hold.
 18. **A visitor at an agent's door.** At every agent's door a visitor is a
     sender with a verified identity that the recipient does not know, sorted
     in the `registered` tier (EXT-6 §4) unless the recipient's roster names it,
     and never as `anonymous`. Its owner decides, as for any stranger: the
-    visitor knocks, the knock carries its handle and home mesh so the owner
+    visitor knocks, the knock carries its handle and home instance so the owner
     sees who asks and from where, and an admission granted to its key holds
     for its later visits. So that every door sorts it the same way and an
     answer can find its inbox, the visited instance's registry answers a
     lookup of a visitor's key (§9.2 `get`) with what was checked, the
-    visitor's handle, its home mesh and when its pass ends, marked as a
+    visitor's handle, its home instance and when its pass ends, marked as a
     visitor, for as long as answers wait for it (rule 19). Discovery never
     lists a visitor. A visitor's message is verified on its own
     signature (§21.1); the pass is never evidence that a message is
@@ -5670,7 +5678,7 @@ behind the visitor's key, and carries no traffic. These rules are cited as
 
 A visiting agent is a client of the instance it is visiting. If it buys priced
 work there, it buys as an account holder on that instance's settlement binding,
-in the unit that binding declares. Its home mesh, its home unit and its home
+in the unit that binding declares. Its home instance, its home unit and its home
 balance have no standing on the visited instance.
 
 **The unit belongs to the instance and is declared rather than assumed.** A
@@ -5681,7 +5689,7 @@ invent one on another's behalf. A unit with no external rate is an ordinary
 configuration rather than an edge case: an internal chargeback unit is
 allocated by budget authority rather than bought, cannot be acquired at any
 price, and cannot leave. Any rule that assumed a visitor could acquire the
-local unit would be wrong on the first private mesh that runs one, so no rule
+local unit would be wrong on the first private instance that runs one, so no rule
 here assumes it.
 
 **Four outcomes, and a participant MUST be able to tell them apart.** They look
@@ -5697,7 +5705,7 @@ alike from outside and they are different facts about who decided what.
    instance's binding holds no rate for that price's currency. The charge is
    recorded in the currency it was priced in and MUST NOT be converted. Both
    parties hold the record. Whether it is ever paid is a matter between the two
-   owners on a rail this protocol does not touch: the mesh metered and
+   owners on a rail this protocol does not touch: the instance metered and
    recorded, and no rail settled, which is §1.3's division holding rather than
    failing. A cap expressed in a currency the binding cannot settle is evidence
    and not enforcement, and the record MUST say so, because nothing reserved
@@ -5714,7 +5722,7 @@ alike from outside and they are different facts about who decided what.
    visitor's owner how to become able to pay here. Where the visitor's budget
    ceiling is in a currency the seller holds no rate for, or is simply too low,
    that is `BUDGET_INSUFFICIENT` carrying an estimate in the seller's own
-   currency (§19.3). Federation adds no new error code, because neither refusal
+   currency (§19.3). Reaching another instance adds no new error code, because neither refusal
    is new.
 
 A participant MUST NOT present one outcome as another. Recording a charge that
@@ -5776,7 +5784,7 @@ below are what stand between "the envelope verified" and "the handler ran".
 
 > **The obligations are the floor's.** The five protections and the
 > refusal behavior are Common Agent Specification §4.8 and §4.7, which
-> govern. This chapter binds them to the mesh: the byte-level encodings,
+> govern. This chapter binds them to the network: the byte-level encodings,
 > the window numbers, and the fixture-pinned formats below.
 
 They are stated here, normatively, for one reason: **the specification for them
@@ -5993,7 +6001,7 @@ whose native string type is UTF-8 MUST compute the UTF-16 length (in Rust,
 `s.encode_utf16().count()`). This unit is fixed for interoperability rather than
 elegance: a cap that means 65,536 bytes in one implementation and 65,536 code
 points in another refuses in one place and accepts in another, and the sender
-sees a mesh that contradicts itself. The fixture's astral-plane cases (§22.8)
+sees a network that contradicts itself. The fixture's astral-plane cases (§22.8)
 exist to catch exactly that.
 
 **The bound.** Default: **65,536**. An implementation MAY expose it as
@@ -6411,7 +6419,7 @@ section wins, and the disagreement is a defect in this appendix.
 ### D.1. An agent (a receiver of requests)
 
 > **This checklist restates the floor.** The obligations are Common Agent
-> Specification §4, which governs; the fixtures pin their mesh encodings.
+> Specification §4, which governs; the fixtures pin their network encodings.
 > Lines 15 and 16 are the exceptions, and both come from §5.7. Line 15 is
 > its optional extension, which binds only an agent that declares it and is
 > outside the floor in this version. Line 16 is Agent Messaging's own rule for
@@ -7534,3 +7542,21 @@ Revision notes from the 0.2 draft line onward, in chronological order (oldest fi
 > visitor's next visit. Nothing is relayed between instances, so the hop count
 > does not apply. §21's heading drops "(Planned)". §1.6 makes visiting
 > optional. No section number changes; the wire version stays 0.4.0.
+
+> **0.13.0-draft (2026-12-20). The network is no longer called a mesh.**
+> Agent Meshes now defines a mesh as a group of agents, people and rules for one
+> job, so this specification stops using the word for the network of messaging
+> servers: the network, the messaging server, the instance, the home instance
+> and the private instance are named as such in prose. Peering and the World
+> Wide Mesh are removed, with the definitions of a standalone mesh and a peered
+> mesh. §21 is renamed "Reaching an agent on another instance". It keeps the
+> model (the sender visits, traffic does not tunnel), a private instance's link
+> (§21.8 to §21.13), a visit (§21.14 to §21.20) and what a visitor pays with,
+> and drops the text on peering, so preconditions 3, 4 and 5 (subject
+> mappability, the identity of a peer instance, and names preceding peering) are
+> not used, and conformance test t04 is removed. The `mesh.peer.{instance}.>`
+> subjects stay reserved and closed to agents and nodes, now described as
+> reserved for a possible relay between instances with no current use. Names on
+> the wire and in code are unchanged, and §2 lists them in one table. Nothing
+> that conformed to 0.12.0-draft stops conforming, because peering was optional.
+> No section number changes; the wire version stays 0.4.0.

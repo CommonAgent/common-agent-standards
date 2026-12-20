@@ -1,0 +1,10 @@
+{
+  "name": "agent-messaging-conformance",
+  "private": true,
+  "type": "module",
+  "description": "Executable conformance suites for Agent Messaging: core/ and reach/ (SPEC.md). Run: node run.mjs",
+  "dependencies": {
+    "agentmesh": "https://storage.googleapis.com/agentmesh-releases/agentmesh-0.20.1.tgz",
+    "nkeys.js": "^1.1.0"
+  }
+}
