@@ -4,7 +4,6 @@
   "organization": "fernhill.example",
   "name": "Corvid Bank account",
   "purpose": "Run the Corvid Bank account: campaigns, reporting and renewals.",
-  "kind": "working",
   "lifetime": { "starts": "2026-12-01", "ends": "2027-11-30", "state": "open" },
   "members": [
     { "unit": "client-services", "role": "participant" },

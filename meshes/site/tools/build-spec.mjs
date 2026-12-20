@@ -246,10 +246,10 @@ ${entries}`;
 <pre><code>${esc(text)}</code></pre>`;
   };
   const body = [
-    one("corvid-account.mesh.json", "a-working-mesh", "A working mesh",
-      "A mesh of the kind <code>working</code>, made for one client account. Two units' agents and one process are offered in it, and its rules ask that offered agents run in the host or the organization's own cloud and hold a SOC 2 attestation."),
+    one("corvid-account.mesh.json", "a-mesh", "A mesh",
+      "A mesh made for one client account. Two units' agents and one process are offered in it, and its rules ask that offered agents run in the host or the organization's own cloud and hold a SOC 2 attestation."),
     one("riley-to-corvid.connection.json", "a-connection", "A connection",
-      "A connection from a personal mesh to that working mesh. It shares one agent and one set of files until 31 January 2027, and its trail records who proposed it and who accepted it."),
+      "A connection from a personal mesh to that mesh. It shares one agent and one set of files until 31 January 2027, and its trail records who proposed it and who accepted it."),
   ].join("\n");
   write("examples.html", page({
     file: "examples.html", active: "example",

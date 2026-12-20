@@ -2,6 +2,10 @@
 
 Every version of the Common Agent Specification and what it changed, newest first. Each entry was written into the specification when its version was drafted, and is reproduced here word for word. A version is tagged in the Common Agent Standards repository as `common-agent-v` followed by the version, such as `common-agent-v0.26.0-draft`, and the text of [SPEC.md](SPEC.md) at that tag is the text of that version. Versions before 0.26.0-draft were drafted before the specification moved to this repository and have no tags here.
 
+## 0.46.2 (2026-12-20)
+
+No change to the text of the specification. This version publishes commonagent.net with Agent Meshes 0.2.0-draft on the Every standard page. Nothing that conformed to 0.46.1 stops conforming, and no section number changes.
+
 ## 0.46.1 (2026-12-20)
 
 No change to the text of the specification. This version publishes commonagent.net with Agent Meshes, a new Common Agent Standard, at commonagent.net/meshes/, listed on the Every standard page in the group Agents and Humans Working Together. Agent Meshes defines the logical mesh, an association of people, agents and other resources inside one organization for a purpose, and the connection by which one mesh shares named items with another. It adds nothing that this specification requires of an agent. Nothing that conformed to 0.46.0 stops conforming, and no section number changes.
