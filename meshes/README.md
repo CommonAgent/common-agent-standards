@@ -16,7 +16,7 @@ Meshes describes the place where that work happens.
 
 ## What is here
 
-- [SPEC.md](SPEC.md): the specification, version 0.2.0-draft, status Working Draft.
+- [SPEC.md](SPEC.md): the specification, version 0.3.0-draft, status Working Draft.
 - [schema/mesh.schema.json](schema/mesh.schema.json): the JSON Schema of a mesh document.
 - [schema/connection.schema.json](schema/connection.schema.json): the JSON Schema of a connection document.
 - [examples/](examples/): the mesh and the connection of the specification's examples.
@@ -25,4 +25,4 @@ Meshes describes the place where that work happens.
 ## Versions
 
 Each version is tagged as `meshes-v` followed by the version, such as
-`meshes-v0.2.0-draft`.
+`meshes-v0.3.0-draft`.

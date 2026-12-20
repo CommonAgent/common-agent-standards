@@ -247,7 +247,7 @@ ${entries}`;
   };
   const body = [
     one("corvid-account.mesh.json", "a-mesh", "A mesh",
-      "A mesh made for one client account. Two units' agents and one process are offered in it, and its rules ask that offered agents run in the host or the organization's own cloud and hold a SOC 2 attestation."),
+      "A mesh made for one client account. Two units' agents and one process are offered in it, and its rules ask that offered agents run in the host or the organization's own cloud and state that they hold SOC 2."),
     one("riley-to-corvid.connection.json", "a-connection", "A connection",
       "A connection from a personal mesh to that mesh. It shares one agent and one set of files until 31 January 2027, and its trail records who proposed it and who accepted it."),
   ].join("\n");
