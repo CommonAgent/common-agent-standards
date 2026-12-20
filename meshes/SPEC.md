@@ -1,8 +1,8 @@
 # Agent Meshes 0.3
 
-What a logical mesh of people, agents and resources is, and how two meshes connect
+This standard defines a mesh, and how one mesh shares work with another.
 
-**Version:** 0.3.1-draft
+**Version:** 0.3.2-draft
 **Status:** Working Draft
 **Date:** 2026-12-20
 
@@ -286,6 +286,8 @@ A reader of these documents MUST ignore a member it does not know, so that a lat
 ---
 
 ## Change history
+
+**0.3.2-draft, 2026-12-20.** The subtitle and the pages of commonagent.net/meshes/ are rewritten in plain, full sentences. No rule changes.
 
 **0.3.1-draft, 2026-12-20.** No change to the text of the specification. This version republishes commonagent.net/meshes/ with plainer descriptions of the two examples, and a corrected link to section 7.
 

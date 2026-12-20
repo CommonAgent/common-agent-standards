@@ -191,7 +191,7 @@ const chip = (k, v) => `<span>${k} <b>${esc(v)}</b></span>`;
     description: `${TITLE}: ${SUBTITLE}. The full text, version ${VERSION}.`,
     eyebrow: "The specification", h1: TITLE, sub: SUBTITLE,
     metas: `<div class="metas">${chip("version", VERSION)}${chip("date", DATE)}</div>`,
-    canon: `${stamp("SPEC.md")} The schemas are <a href="schema/mesh.schema.json">schema/mesh.schema.json</a> and <a href="schema/connection.schema.json">schema/connection.schema.json</a>, and the two examples are set out on <a href="examples.html">The examples</a>. Every version is on <a href="versions.html">Versions and changelog</a>.`,
+    canon: `${stamp("SPEC.md")} The schemas are <a href="schema/mesh.schema.json">schema/mesh.schema.json</a> and <a href="schema/connection.schema.json">schema/connection.schema.json</a>. <a href="examples.html">The examples</a> show both formats in use. <a href="versions.html">Versions and changelog</a> lists every version.`,
     toc, body: html,
   }));
 }
@@ -246,18 +246,18 @@ ${entries}`;
 <pre><code>${esc(text)}</code></pre>`;
   };
   const body = [
-    one("corvid-account.mesh.json", "a-mesh", "A mesh",
-      "Fernhill's mesh for its Corvid Bank account. Sam runs it, and the client services team works in it. It offers a copywriter, a report builder and the monthly client report. Its agents must run on the host or in Fernhill's own cloud, and their vendors must say they hold SOC 2."),
-    one("riley-to-corvid.connection.json", "a-connection", "A connection",
-      "Riley shares a notes agent and a folder of proposals from Riley's personal mesh with the Corvid Bank mesh, until 31 January 2027. Riley proposed it and Sam accepted it."),
+    one("corvid-account.mesh.json", "a-mesh", "Fernhill runs a mesh for its Corvid Bank account.",
+      "Sam owns this mesh. The client services team works in it. It offers a copywriter, a report builder and the monthly client report. Its agents must run on the host or in Fernhill's own cloud. Their vendors must say they hold SOC 2."),
+    one("riley-to-corvid.connection.json", "a-connection", "Riley shares work with the Corvid Bank mesh.",
+      "This connection shares a notes agent and a folder of proposals from Riley's personal mesh. It ends on 31 January 2027. Riley proposed it, and Sam accepted it."),
   ].join("\n");
   write("examples.html", page({
     file: "examples.html", active: "example",
     title: "The examples: Agent Meshes",
     description: "A mesh document and a connection document, as Agent Meshes defines them.",
-    eyebrow: "The examples", h1: "A mesh and a connection",
-    sub: "One mesh and one connection, exactly as they are in the repository.",
-    canon: `${stamp("examples/")} They validate against <a href="schema/mesh.schema.json">the mesh schema</a> and <a href="schema/connection.schema.json">the connection schema</a>. <a href="spec.html#7-format">Section 7 of the specification</a> defines the format.`,
+    eyebrow: "The examples", h1: "These examples show a mesh and a connection.",
+    sub: "",
+    canon: `${stamp("examples/")} Both documents validate against <a href="schema/mesh.schema.json">the mesh schema</a> and <a href="schema/connection.schema.json">the connection schema</a>. <a href="spec.html#7-format">Section 7 of the specification</a> defines the format.`,
     body,
   }));
 }
