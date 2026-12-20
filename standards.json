@@ -19,9 +19,9 @@
       "spec": "common-agent/SPEC.md",
       "domain": "commonagent.net",
       "site": "https://commonagent.net/spec.html",
-      "version": "0.46.1",
+      "version": "0.46.2",
       "status": "Published",
-      "tag": "common-agent-v0.46.1",
+      "tag": "common-agent-v0.46.2",
       "builder": "common-agent/site/tools/build-spec.mjs",
       "summary": "The Common Agent Specification defines what an agent is, in terms anyone can check. An agent holds a key that signs, answers five questions for anyone who asks, declares its standing facts in one signed document, refuses what it does not do with a typed answer, and collects signed records of what others have checked about it.",
       "parts": [
@@ -215,9 +215,9 @@
       "spec": "meshes/SPEC.md",
       "domain": "commonagent.net",
       "site": "https://commonagent.net/meshes/",
-      "version": "0.1.0-draft",
+      "version": "0.2.0-draft",
       "status": "Working Draft",
-      "tag": "meshes-v0.1.0-draft",
+      "tag": "meshes-v0.2.0-draft",
       "builder": "meshes/site/tools/build-spec.mjs",
       "summary": "Agent Meshes defines the logical mesh: an association of people, agents and other resources inside one organization, for a purpose, at a point in time, with the material its members share, the rules every agent in it must meet, and a lifetime. It also defines the connection, a grant for a limited time by which one mesh shares named items with another."
     },

@@ -1,23 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://commonagent.net/meshes/schema/mesh.schema.json",
-  "title": "Agent Meshes: a mesh document, 0.1.0-draft",
+  "title": "Agent Meshes: a mesh document, 0.2.0-draft",
   "type": "object",
-  "required": ["format", "id", "organization", "name", "kind", "lifetime", "members"],
+  "required": ["format", "id", "organization", "name", "lifetime", "members"],
   "properties": {
     "format": { "const": "mesh-v1" },
     "id": { "type": "string", "minLength": 1 },
     "organization": { "type": "string", "minLength": 1, "description": "The organization's domain." },
     "name": { "type": "string", "minLength": 1 },
     "purpose": { "type": "string" },
-    "kind": {
-      "type": "string",
-      "anyOf": [
-        { "enum": ["personal", "unit", "working", "stewardship"] },
-        { "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$", "description": "A host's own kind, as a reverse domain name." }
-      ]
-    },
-    "unit": { "type": "string", "description": "For a unit mesh, the unit it belongs to." },
+    "personal": { "type": "boolean", "description": "True for a personal mesh. Absent means false." },
+    "unit": { "type": "string", "description": "For a mesh bound to a unit, that unit." },
     "lifetime": {
       "type": "object",
       "required": ["starts", "state"],
