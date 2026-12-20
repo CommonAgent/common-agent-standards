@@ -50,7 +50,7 @@ This extension adds a listing, `partners`, to Agent Meshes section 7.1, and lets
 
 ## 6. Format
 
-A connection between two organizations is a connection document of Agent Meshes section 9.2, whose `from.organization` and `to.organization` differ, with these additions.
+A connection between two organizations is a connection document of Agent Meshes section 10.2, whose `from.organization` and `to.organization` differ, with these additions.
 
 ```json
 {

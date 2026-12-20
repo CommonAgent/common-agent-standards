@@ -19,7 +19,7 @@ talk over.
 
 ## What is here
 
-- [SPEC.md](SPEC.md): the specification, version 0.5.0-draft, status Working Draft.
+- [SPEC.md](SPEC.md): the specification, version 0.6.0-draft, status Working Draft.
 - [extensions/EXT-1-connections-between-organizations.md](extensions/EXT-1-connections-between-organizations.md): the extension that lets a connection join meshes of two organizations, version 0.2.0-draft.
 - [schema/mesh.schema.json](schema/mesh.schema.json): the JSON Schema of a mesh document.
 - [schema/connection.schema.json](schema/connection.schema.json): the JSON Schema of a connection document.
@@ -30,4 +30,4 @@ talk over.
 ## Versions
 
 Each version is tagged as `meshes-v` followed by the version, such as
-`meshes-v0.5.0-draft`.
+`meshes-v0.6.0-draft`.
