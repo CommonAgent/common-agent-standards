@@ -1,8 +1,8 @@
-# Agent Meshes 0.2
+# Agent Meshes 0.3
 
 What a logical mesh of people, agents and resources is, and how two meshes connect
 
-**Version:** 0.2.0-draft
+**Version:** 0.3.0-draft
 **Status:** Working Draft
 **Date:** 2026-12-20
 
@@ -46,7 +46,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted a
 - **Host**: the system that keeps an organization's meshes and enforces this specification. A host is usually the platform the organization's agents live on.
 - **Logical mesh**, or **mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time, as section 3 defines it.
 - **Infrastructure mesh**: the network of nodes, agents and services that carries messages between agents, as Agent Messaging defines it. This specification does not depend on one.
-- **Member**: a person who belongs to a mesh, directly or through a unit. A member is an **owner** or a **participant**.
+- **Member**: a person who belongs to a mesh, by name, through a unit, or because the whole organization belongs to it. A member is an **owner** or a **participant**.
 - **Offered agent**: an agent a mesh makes available to its members.
 - **Work**: anything started in a mesh that an agent or a process does: a request to an agent, a run of a process, a job.
 - **Connection**: a grant, for a limited time, from one mesh to another, of named items (section 6).
@@ -62,18 +62,18 @@ A mesh has seven parts.
 |---|---|
 | Identity | An id unique within the host, the organization it belongs to, a name and a purpose. |
 | Lifetime | When it started, an optional end, and a state: `open` or `closed`. |
-| Members | Who belongs to it, as units or persons, each an owner or a participant. |
+| Members | Who belongs to it: the whole organization, units or persons, each an owner or a participant. And a record of every change to its members. |
 | Offers | The agents and processes it makes available, and the units they were drawn from. |
 | Material | The records and files it keeps. For each kind of record, either its own version or the organization's. |
 | Rules | What every offered agent must meet (section 4). |
-| Allowances | The harnesses, models and other choices its members' own agents may use while working in it. |
+| Allowances | The choices its members' own agents may use while working in it, such as harnesses, models and how much they think first. Each is a list, and a list the mesh leaves out is the organization's. |
 
 A mesh MAY also keep a shared exchange among its members and their agents, and a private exchange for each member with the agents. This specification constrains who may read them (section 5), not their form.
 
 Two attributes change a mesh's constraints, and every mesh may have either or neither:
 
 - **Personal.** A personal mesh belongs to one person: it holds that person's own agents and material, and nobody else is a member. A host MAY keep one for each person in each organization, and then keeps at most one.
-- **Bound to a unit.** A mesh bound to a unit takes its members from the unit, and lasts as long as the unit does.
+- **Bound to a unit.** A mesh bound to a unit starts with the unit's people as its members, and lasts as long as the unit does. Its owners may change its members afterwards.
 
 ---
 
@@ -84,8 +84,10 @@ A mesh's rules are tests every offered agent must pass to be used in it. Each ru
 | Rule | The fact it tests | Where the fact comes from |
 |---|---|---|
 | `runs_in` | Where the agent runs: the host's network, the organization's own cloud, a person's computer, a vendor's service, a partner's systems | The agent's Descriptor, else the host's own record of running it |
-| `attestation` | That a named certification or check is held, such as SOC 2 | A record about the agent (Common Agent Specification, records of checks), current on the day |
+| `attestation` | That a named certification is held, such as SOC 2 | A statement by the agent's owner or vendor, or a record of a check by another party (Common Agent Specification, records of checks), current on the day |
 | `state` | The organization's standing for the agent, such as admitted or quarantined | The host's record |
+
+An `attestation` rule says which evidence it accepts. With `stated`, a statement by the agent's owner or vendor passes. With `attested`, only a current record of a check by another party passes, and the agent's own statement does not.
 
 A fact nobody has stated does not pass a rule. An agent that fails a rule is **paused** in that mesh: it stays listed, with the rule it fails, and cannot be used there. It is unaffected in every other mesh.
 
@@ -102,9 +104,9 @@ These hold for every mesh. The host enforces them, at the point where data is re
 
 ### 5.2. Membership
 
-3. A mesh MUST have at least one owner. Owners and administrators MAY change a mesh, except as rules 4 and 7 say.
+3. Owners and administrators MAY change a mesh, except as rules 4 and 7 say. A mesh with no owner named is run by the organization's administrators. The host MUST record every change to a mesh's members: who was added or removed, by whom and when.
 4. A personal mesh MUST have exactly one member, its person, who is its owner. Nobody else may be added in this version.
-5. A mesh bound to a unit MUST include every person in the unit.
+5. A mesh bound to a unit MUST start with every person in the unit as a member.
 
 ### 5.3. Visibility
 
@@ -120,7 +122,7 @@ These hold for every mesh. The host enforces them, at the point where data is re
 ### 5.5. Where work belongs
 
 11. Every piece of work MUST record exactly one mesh, the one it was started in. That record MUST NOT change afterwards.
-12. A run of an Agent Process started in a mesh MUST carry that mesh's id in its run record.
+12. For every run of an Agent Process, the host MUST be able to say which mesh it was started in.
 13. Work and what it produced belong to the mesh it was started in, whichever agent did it and whichever mesh that agent came from.
 
 ### 5.6. Lifetime
@@ -193,9 +195,13 @@ A mesh is one JSON document. Its members are defined by the JSON Schema in [sche
   },
   "rules": [
     { "rule": "runs_in", "in": ["host", "organization-cloud"] },
-    { "rule": "attestation", "requires": "SOC 2" }
+    { "rule": "attestation", "requires": "SOC 2", "accepts": "stated" }
   ],
-  "allowances": { "models": ["approved-general", "approved-fast"] }
+  "allowances": { "models": ["approved-general", "approved-fast"], "thinking": ["off", "low"] },
+  "membership_trail": [
+    { "change": "added", "person": "sam@fernhill.example", "role": "owner", "by": "sam@fernhill.example", "at": "2026-12-01T15:00:00Z" },
+    { "change": "added", "unit": "client-services", "role": "participant", "by": "sam@fernhill.example", "at": "2026-12-01T15:02:00Z" }
+  ]
 }
 ```
 
@@ -206,12 +212,13 @@ A mesh is one JSON document. Its members are defined by the JSON Schema in [sche
 | `personal` | `true` for a personal mesh (section 3). Absent means false. |
 | `unit` | For a mesh bound to a unit, that unit (section 3). |
 | `lifetime` | `starts`, optional `ends`, and `state`. A closed mesh adds `closed: { at, by }`. |
-| `members[]` | Each entry names one `unit` or one `person`, and a `role` of `owner` or `participant`. |
+| `members[]` | Each entry names one `organization` (the organization's domain), one `unit` or one `person`, and a `role` of `owner` or `participant`. A mesh with no owner is run by the administrators (rule 3). |
+| `membership_trail[]` | Every change to `members`, oldest first: `change` (`added`, `removed` or `role-changed`), the entry it changed, and `by` and `at`. Written by the host (rule 3). |
 | `offers` | `drawn_from` (units), `agents` (handles) and `processes` (process ids). An empty or absent list means the organization's whole list, narrowed by the rules. |
 | `material.records` | For each kind of record, `own` or `organization`. A kind not listed is the organization's. |
-| `rules[]` | The rules of section 4. |
+| `rules[]` | The rules of section 4. An `attestation` rule has `accepts`: `stated` or `attested` (section 4). |
 | `paused[]` | Each agent the rules pause, with the rule it fails. Written by the host. |
-| `allowances` | Lists of allowed `harnesses`, `models` and other choices. An absent list means the organization's. |
+| `allowances` | One list for each kind of choice the mesh narrows, such as `harnesses`, `models` and `thinking`. A host MAY add kinds of its own. An absent list means the organization's. |
 
 ### 7.2. The connection document
 
@@ -245,7 +252,7 @@ A mesh is one JSON document. Its members are defined by the JSON Schema in [sche
 
 ### 7.3. Work
 
-A host records the mesh of every piece of work (rule 11). Where work has a record of its own, such as an Agent Processes run record or a job, the record carries a `mesh` member with the mesh's id.
+A host records the mesh of every piece of work (rule 11). It MAY keep that link in the work's own record, such as an Agent Processes run record or a job, as a `mesh` member with the mesh's id, or apart from it (rule 12).
 
 ---
 
@@ -279,6 +286,8 @@ A reader of these documents MUST ignore a member it does not know, so that a lat
 ---
 
 ## Change history
+
+**0.3.0-draft, 2026-12-20.** Seven changes drawn from running meshes in practice. The whole organization can be a member. A mesh bound to a unit starts with the unit's people, and its owners may change them. A mesh with no owner named is run by the organization's administrators, and the host records every change to a mesh's members (membership_trail). An attestation rule says whether it accepts a stated certification or only an attested one. The host must be able to say which mesh a run belongs to, wherever it keeps that link. Allowances are an open set of lists, such as harnesses, models and thinking.
 
 **0.2.0-draft, 2026-12-20.** Kinds of mesh are removed. A mesh may instead be personal, or bound to a unit, and each attribute carries the constraints it had as a kind; the stewardship and working kinds are gone, and the mesh document has a `personal` member in place of `kind`. Sections from 4 on are renumbered, and the open questions are no longer part of the text.
 

@@ -19,7 +19,11 @@
   },
   "rules": [
     { "rule": "runs_in", "in": ["host", "organization-cloud"] },
-    { "rule": "attestation", "requires": "SOC 2" }
+    { "rule": "attestation", "requires": "SOC 2", "accepts": "stated" }
   ],
-  "allowances": { "models": ["approved-general", "approved-fast"] }
+  "allowances": { "models": ["approved-general", "approved-fast"], "thinking": ["off", "low"] },
+  "membership_trail": [
+    { "change": "added", "person": "sam@fernhill.example", "role": "owner", "by": "sam@fernhill.example", "at": "2026-12-01T15:00:00Z" },
+    { "change": "added", "unit": "client-services", "role": "participant", "by": "sam@fernhill.example", "at": "2026-12-01T15:02:00Z" }
+  ]
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://commonagent.net/meshes/schema/connection.schema.json",
-  "title": "Agent Meshes: a connection document, 0.2.0-draft",
+  "title": "Agent Meshes: a connection document, 0.3.0-draft",
   "type": "object",
   "required": ["format", "id", "from", "to", "items", "until", "state", "trail"],
   "$defs": {
