@@ -1,5 +1,5 @@
 // The profile runner: one board for one conformance profile (SPEC.md §1.6),
-// across both suites (core/tests and peering/tests).
+// across both suites (core/tests and reach/tests).
 //
 //   node run.mjs                     the core profile: what every Agent
 //                                    Messaging server must pass, and the
@@ -19,15 +19,15 @@
 //
 // The core profile takes no agentmesh.ai default: set MESH_WS_URL (and
 // MESH_CREDS_FILE, STOREFRONT_BASE and the rest, README.md) to the mesh under
-// test. Install the suites' dependencies first: `npm install` in peering/, and
+// test. Install the suites' dependencies first: `npm install` in this folder, and
 // `npm ci` in ../mesh-adapter for the adapter tests.
 //
-// The suite runners (core/run.mjs, peering/run.mjs) run their own folder, all
+// The suite runners (core/run.mjs, reach/run.mjs) run their own folder, all
 // profiles by default; the nightly uses them.
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { loadEnv } from "./peering/lib/env.mjs";
-import { sdkUnderTest } from "./peering/lib/sdk.mjs";
+import { loadEnv } from "./lib/env.mjs";
+import { sdkUnderTest } from "./lib/sdk.mjs";
 import { agentSdkLabel } from "./core/lib/agent-under-test.mjs";
 import { parseArgs, runSuites } from "./lib/harness.mjs";
 
@@ -38,7 +38,7 @@ const env = loadEnv({ profile: opts.profile });
 await runSuites({
   suites: [
     { name: "core", dir: join(HERE, "core") },
-    { name: "peering", dir: join(HERE, "peering") },
+    { name: "reach", dir: join(HERE, "reach") },
   ],
   env,
   opts,

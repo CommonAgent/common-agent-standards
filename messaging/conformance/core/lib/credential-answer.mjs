@@ -4,7 +4,7 @@
 // exactly as the adapter signs a mint (the same as c20), and revokes that
 // credential with the holder's door straight after, so nothing the suite
 // minted outlives the test.
-import { nkeys } from "../../peering/lib/mesh.mjs";
+import { nkeys } from "../../lib/mesh.mjs";
 
 const te = new TextEncoder();
 const sign = (kp, s) => Buffer.from(kp.sign(te.encode(s))).toString("base64");

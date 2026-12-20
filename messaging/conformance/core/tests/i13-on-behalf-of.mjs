@@ -20,7 +20,7 @@ export default {
   profile: "identity",
   part: "acting for a person",
   async run() {
-    const { sdkModule: sdk } = await import("../../peering/lib/sdk.mjs");
+    const { sdkModule: sdk } = await import("../../lib/sdk.mjs");
     if (typeof sdk.verifyOnBehalfOf !== "function") throw new Error("env-skip: the SDK under test has no verifyOnBehalfOf (§4.16)");
     const trusted = new LocalIssuer();
     const stranger = new LocalIssuer();

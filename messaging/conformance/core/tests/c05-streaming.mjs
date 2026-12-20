@@ -2,8 +2,8 @@
 // chunks in order over the task stream subject and terminates cleanly. With
 // sign_chunks enabled (§11.6), a forged chunk injected onto the stream
 // subject by a third connection must NOT surface in the requester's output.
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk } from "../../lib/sdk.mjs";
 import { cleanSlate, seedFor } from "../lib/test-agents.mjs";
 
 const te = new TextEncoder();

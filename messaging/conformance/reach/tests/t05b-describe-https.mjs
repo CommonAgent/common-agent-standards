@@ -3,7 +3,7 @@
 // web. SPEC.md §1.6 makes the HTTPS describe door deployment-defined, so this
 // half of the old t05 is a platform test (step 4 of
 // docs/agent-messaging-server-plan.md).
-import { resolveAgentId } from "../lib/env.mjs";
+import { resolveAgentId } from "../../lib/env.mjs";
 
 export default {
   id: "t05b",

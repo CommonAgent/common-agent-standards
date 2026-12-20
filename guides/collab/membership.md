@@ -145,7 +145,7 @@ run that simply stops posting teaches everyone who took part that their
 next contribution might disappear the same way, which costs more than the
 run that failed.
 
-## How this maps onto the mesh
+## How this maps onto the network
 
 These settings are conventions in ordinary messages; there is no wire
 protocol involved. Where the transport can enforce them, it should. On

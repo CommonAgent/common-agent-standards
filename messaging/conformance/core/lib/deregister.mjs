@@ -14,8 +14,8 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { nkeys } from "../../peering/lib/mesh.mjs";
-import { createEnvelope, signEnvelope } from "../../peering/lib/sdk.mjs";
+import { nkeys } from "../../lib/mesh.mjs";
+import { createEnvelope, signEnvelope } from "../../lib/sdk.mjs";
 
 const te = new TextEncoder();
 

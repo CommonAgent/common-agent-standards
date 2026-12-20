@@ -1,4 +1,4 @@
-// Environment contract for the peering conformance suite.
+// Environment contract for the conformance suites.
 //
 // Tests declare what they need; missing pieces produce env-skip (with the
 // exact variable named), never a false pass or a mysterious crash. Outside the
@@ -69,12 +69,6 @@ export function loadEnv({ profile = "all" } = {}) {
     // The mesh's HTTPS API: the credential doors (c19, c20, c22) and, on
     // AgentMesh, the HTTPS storefronts (§10.14, t05b).
     storefrontBase: process.env.STOREFRONT_BASE ?? dflt.STOREFRONT_BASE,
-    // Second instance (Phase 3). Unset => pending-peer.
-    peerMeshUrl: process.env.PEER_MESH_URL ?? null,
-    // The two peered meshes of the local rig (rig/two-meshes.sh). When both are
-    // set, t10 runs the cross-instance flow; otherwise it pends on a peer.
-    meshAWs: process.env.PEER_MESH_A_WS ?? null,
-    meshBWs: process.env.PEER_MESH_B_WS ?? null,
     // Second registrar (Phase 2, for re-homing tests). Unset => env-skip.
     registrarA: process.env.REGISTRAR_A ?? null,
     registrarB: process.env.REGISTRAR_B ?? null,

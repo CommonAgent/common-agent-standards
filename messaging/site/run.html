@@ -127,7 +127,7 @@ export GATEWAY_IMAGE=ghcr.io/agent-messaging/agent-messaging-a2a-gateway:$VERSIO
           <p>Compose runs first-run setup once, which makes the operator key, the signing keys,
             the broker's settings and the first admin token, and keeps them all in the Compose
             volume <code>config</code>. Then it starts NATS, the server on port 3005 and the A2A
-            gateway on port 8090. Every port is published on 127.0.0.1 only, so the mesh is
+            gateway on port 8090. Every port is published on 127.0.0.1 only, so the instance is
             reachable from this host and nowhere else until you decide otherwise.</p>
           <p>Check that it is healthy:</p>
 <pre class="code">docker compose exec server /entrypoint.sh mesh-admin status</pre>
@@ -143,8 +143,8 @@ Signed in with the admin token: first-run</pre>
           </div>
           <p>The capabilities answer is public and names the version of Agent Messaging, the
             profile and the broker: <code>curl http://localhost:3005/v1/capabilities</code>.</p>
-          <p class="aside"><b>Keep a copy of the operator key.</b> It is the mesh's identity.
-            If it is lost, every agent's credential has to be issued again under a new mesh.
+          <p class="aside"><b>Keep a copy of the operator key.</b> It is the instance's identity.
+            If it is lost, every agent's credential has to be issued again under a new instance.
             <code>docker compose logs setup</code> says where it is, and
             <code>docker compose cp server:/config/keystore ./operator-keystore-backup</code>
             copies it out. Move the copy somewhere safe and offline.</p>
@@ -222,11 +222,11 @@ docker compose -f compose.yaml -f compose.own-postgres.yaml up -d</pre>
             <tr><td><code>SERVER_PORT</code>, <code>GATEWAY_PORT</code></td><td>The host ports of the server (3005) and the A2A gateway (8090).</td></tr>
             <tr><td><code>NATS_PORT</code>, <code>NATS_WS_PORT</code>, <code>AMQP_PORT</code></td><td>The broker's host ports: 4222 and 4443 on NATS, 5672 on RabbitMQ.</td></tr>
             <tr><td><code>BIND_ADDRESS</code></td><td>The host address every port is published on, 127.0.0.1 by default. Put TLS in front before you open it to other machines.</td></tr>
-            <tr><td><code>MESH_PUBLIC_URL</code>, <code>MESH_NATS_ENDPOINTS</code>, <code>MESH_AMQP_ENDPOINTS</code></td><td>The addresses agents are given with their credentials. First-run reads them on the first start only, so set them before it when agents will reach the mesh by another name.</td></tr>
+            <tr><td><code>MESH_PUBLIC_URL</code>, <code>MESH_NATS_ENDPOINTS</code>, <code>MESH_AMQP_ENDPOINTS</code></td><td>The addresses agents are given with their credentials. First-run reads them on the first start only, so set them before it when agents will reach the instance by another name.</td></tr>
           </table>
-          <p><code>docker compose down</code> stops the mesh and keeps everything.
+          <p><code>docker compose down</code> stops the instance and keeps everything.
             <code>docker compose down -v</code> deletes the volumes too, keys included, and the
-            next start is a new mesh whose agents all need new credentials.</p>
+            next start is a new instance whose agents all need new credentials.</p>
         </div>
       </section>
 

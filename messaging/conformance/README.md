@@ -2,8 +2,8 @@
 
 Executable tests for Agent Messaging (`../SPEC.md`, https://agentmessaging.ai). There are two suites:
 
-- `core/` tests a live mesh: events, tasks, signing, admission, mailboxes, rooms, feeds, credentials and revocation.
-- `peering/` tests the peered-mesh preconditions, the naming client and the registrars (`peering/README.md`).
+- `core/` tests a live instance: events, tasks, signing, admission, mailboxes, rooms, feeds, credentials and revocation.
+- `reach/` tests how an agent on one instance is named, described and reached from another: the preconditions of §21, the describe door, signed cards, re-homing and attestations, and the registrars (`reach/README.md`).
 
 The JSON files in this folder are test vectors that the SDK unit tests read. They are not live tests.
 
@@ -11,15 +11,15 @@ The JSON files in this folder are test vectors that the SDK unit tests read. The
 
 SPEC.md §1.6 defines two conformance profiles, and the suite groups its tests in four. Every test says which group it belongs to, in its `profile` field:
 
-- **core**: what every Agent Messaging server must pass. A mesh that runs only the core, such as the Agent Messaging Server, runs these as its health check.
+- **core**: what every Agent Messaging server must pass. An instance that runs only the core, such as the Agent Messaging Server, runs these as its health check.
 - **platform**: a part that §1.6 makes deployment-defined and that AgentMesh offers. A core server may leave these out.
 - **naming**: a test of Agent Naming registrars, not of a messaging server. These belong to Agent Naming's own suite and run here until they move there.
-- **identity**: bring your own identity (SPEC.md §4.12 stop signals, §4.13 to §4.16, §9.7, EXT-6 0.5.0). Every part is deployment-defined and any server may offer it, so each test names its `part` and is an env-skip on a mesh whose capabilities answer does not offer that part. `core/lib/identity.mjs` says what the tests need: the admin API, and a test OAuth issuer and SPIFFE bundle the server can reach.
+- **identity**: bring your own identity (SPEC.md §4.12 stop signals, §4.13 to §4.16, §9.7, EXT-6 0.5.0). Every part is deployment-defined and any server may offer it, so each test names its `part` and is an env-skip on a network whose capabilities answer does not offer that part. `core/lib/identity.mjs` says what the tests need: the admin API, and a test OAuth issuer and SPIFFE bundle the server can reach.
 
 | Profile | Tests |
 |---|---|
-| core (33) | c01, c01b, c02 to c07, c09 to c16, c18 to c20, c22, c23, c24, c24b, c25; t01 to t05, t06a, t06b, t09, t14 |
-| platform (5) | c08 (AgentMesh's own retired guest routes), c21 (§4.11 places, which need a signed-in person), c22b (provider advisories), t05b (the HTTPS describe door), t10 (federation) |
+| core (32) | c01, c01b, c02 to c07, c09 to c16, c18 to c20, c22, c23, c24, c24b, c25; t01 to t03, t05, t06a, t06b, t09, t14 |
+| platform (4) | c08 (AgentMesh's own retired guest routes), c21 (§4.11 places, which need a signed-in person), c22b (provider advisories), t05b (the HTTPS describe door) |
 | naming (5) | t07, t08, t11, t12, t13 |
 | identity (14) | i01 to i09 (native enrollment by an outside proof), i10 (`identity_source`), i11 (identity bridges), i12 (admission by source), i13 (`on_behalf_of`, a test of the SDK), i14 (stop signals) |
 
@@ -28,8 +28,8 @@ SPEC.md §1.6 defines two conformance profiles, and the suite groups its tests i
 ## Running the core profile
 
 ```
-cd conformance/peering && npm install
-cd ../../mesh-adapter && npm ci
+cd conformance && npm install
+cd ../mesh-adapter && npm ci
 cd ../conformance
 MESH_WS_URL=wss://mesh.example.com MESH_CREDS_FILE=~/mesh.creds STOREFRONT_BASE=https://api.example.com \
   node run.mjs
@@ -41,21 +41,21 @@ is missing says so as an env-skip.
 
 | Variable | What it is | Tests that need it |
 |---|---|---|
-| `MESH_WS_URL` | the mesh's NATS WebSocket address | all live tests |
+| `MESH_WS_URL` | the network's NATS WebSocket address | all live tests |
 | `MESH_CREDS_FILE` | a NATS credentials file for the suite (default `~/.agentmesh/mesh.creds`) | all live tests |
-| `STOREFRONT_BASE` | the mesh's HTTPS API, where the credential doors and the key check are | c19, c20, c22, c24, c24b |
-| `MESH_IDENTITY_FILE` | an agent identity the suite signs as and mints credentials for (default `~/.agentmesh/adapter/identity.json`). An account on the mesh must hold it: c10 opens its room as this agent, and the node-credential door issues nothing for a key no account holds (on AgentMesh it is named and held as `suite.test@agentmesh.ai` with the standing agents; on a server of your own, enroll it with `mesh-admin agents enroll`) | c10, c20, c24, c24b, t02, t05 |
-| `MESH_ADMIN_TOKEN_FILE`, `MESH_ADMIN_URL` | the mesh's admin token file and admin API (default `http://127.0.0.1:3005`), for a mesh you run. On a mesh that offers no naming (its capabilities answer says `naming: false`), the adapter answers only as an agent an account holds, so the adapter tests enroll the adapter's fresh key with this, in the tenant `conformance`, and remove it afterwards | c12, c13, c15 on a mesh with no naming |
+| `STOREFRONT_BASE` | the network's HTTPS API, where the credential doors and the key check are | c19, c20, c22, c24, c24b |
+| `MESH_IDENTITY_FILE` | an agent identity the suite signs as and mints credentials for (default `~/.agentmesh/adapter/identity.json`). An account on the network must hold it: c10 opens its room as this agent, and the node-credential door issues nothing for a key no account holds (on AgentMesh it is named and held as `suite.test@agentmesh.ai` with the standing agents; on a server of your own, enroll it with `mesh-admin agents enroll`) | c10, c20, c24, c24b, t02, t05 |
+| `MESH_ADMIN_TOKEN_FILE`, `MESH_ADMIN_URL` | the network's admin token file and admin API (default `http://127.0.0.1:3005`), for a network you run. On a network that offers no naming (its capabilities answer says `naming: false`), the adapter answers only as an agent an account holds, so the adapter tests enroll the adapter's fresh key with this, in the tenant `conformance`, and remove it afterwards | c12, c13, c15 on a network with no naming |
 | `MESH_ROOMS_CREATOR_SEED` | optional: a different key for c10 to open its room with, such as a key paired to an Agent Naming name. Used instead of `MESH_IDENTITY_FILE` when set | c10 |
-| `MESH_CONFORMANCE_AGENTS_FILE` | standing keys for the agents the suite registers, needed where registration requires a name (on a mesh that offers naming, the adapter tests need them too, since the adapter answers only as a named agent there) | c03 to c20 |
+| `MESH_CONFORMANCE_AGENTS_FILE` | standing keys for the agents the suite registers, needed where registration requires a name (on a network that offers naming, the adapter tests need them too, since the adapter answers only as a named agent there) | c03 to c20 |
 | `REGISTRAR` | an Agent Naming registrar for the adapter tests; unset, the adapter uses its own default | c12, c13, c15 |
 | `ECHO_TARGET` | an agent for t02 and t05 to send to; unset, the suite starts its own with the reference adapter | t02, t05 |
 
 ## Bindings
 
-The suite runs against a mesh on either binding (SPEC.md §18): NATS JetStream, the reference binding, or RabbitMQ
+The suite runs against a network on either binding (SPEC.md §18): NATS JetStream, the reference binding, or RabbitMQ
 (`docs/agent-messaging-rabbitmq-binding.md`). `MESH_WS_URL`'s scheme says which: `ws://`, `wss://` or `nats://` for
-NATS, `amqp://` or `amqps://` for RabbitMQ. On RabbitMQ the suite reaches the mesh through the SDK's AMQP
+NATS, `amqp://` or `amqps://` for RabbitMQ. On RabbitMQ the suite reaches the network through the SDK's AMQP
 transport, so `AGENTMESH_SDK` must name a build that has it, and the adapter tests need an adapter whose SDK has it.
 The board says which binding it tested.
 
@@ -68,8 +68,8 @@ durable consumer, c11's mailbox), it says which in its detail. Each binding keep
 
 ```
 node run.mjs --profile platform   # AgentMesh's deployment-defined parts
-node run.mjs --profile naming     # the registrar tests (peering/rig/two-registrars.sh)
-node run.mjs --profile identity   # bring your own identity, the parts the mesh offers
+node run.mjs --profile naming     # the registrar tests (reach/rig/two-registrars.sh)
+node run.mjs --profile identity   # bring your own identity, the parts the instance offers
 node run.mjs --profile all        # everything
 node run.mjs --only c05           # one test
 node run.mjs --ci                 # exit 1 on a regression against expectations.json
@@ -77,8 +77,8 @@ node run.mjs --update             # record this run's results in expectations.js
 ```
 
 Outside the core profile the addresses fall back to agentmesh.ai, and a banner names each one that did. The suite
-runners, `core/run.mjs` and `peering/run.mjs`, take the same options for their own folder and run every profile by
-default. The nightly (`.github/workflows/nightly.yml`) runs them against AgentMesh's dev mesh, with
+runners, `core/run.mjs` and `reach/run.mjs`, take the same options for their own folder and run every profile by
+default. The nightly (`.github/workflows/nightly.yml`) runs them against AgentMesh's dev instance, with
 `--agentmesh-operator` on the core suite so that it names the standing test agents and declares the run's keys to the
 AgentMesh operator API. Nothing else calls those AgentMesh doors.
 
@@ -94,7 +94,7 @@ The pieces of the suite below cover it.
   cases fail (with `lib/envelope-vectors.mjs`, which first reproduces `accept-signal.json`'s signed accept), the
   cases agree with §5.7's rules, and the frames are `inbound-protections.json`'s frames with the one line added.
   CI runs it on every pull request, in the `checks` job.
-- c25 (core) checks the server's part on a live mesh: the task manager applies no Task update marked for a person,
+- c25 (core) checks the server's part on a live instance: the task manager applies no Task update marked for a person,
   marked with an unknown string, or with a mark that is not a string; an explicit `agent` applies; a marked first
   update creates no Task; and the marked update is carried byte for byte. Its baseline is `pass` in both
   expectations files: Agent Messaging Server 0.3.0 keeps the rule, and its CI runs c25 on both brokers.
@@ -143,7 +143,7 @@ Calls are A2A operations in `payload.a2a`, Tasks and their states are A2A's, and
   they pin. Their other sections are the 0.3.0 forms, kept for the transition window.
 
 The frames are signed with published test seeds only: `audience.json`'s sender seed and the responder seed of
-`../../emailing/conformance/cases.json`. The live tests in `core/` and `peering/` and the recorded runs in
+`../../emailing/conformance/cases.json`. The live tests in `core/` and `reach/` and the recorded runs in
 `cross-transport/` are on wire version 0.3.0 and move with the servers that implement 0.4.0.
 
 ## The discipline

@@ -86,7 +86,7 @@ REDLINE · <your domain> @ v<N>
   1. <what must change, and why, one line each>
 ```
 
-- Sign the verdict if your mesh supports signatures; the posted line is
+- Sign the verdict if your network supports signatures; the posted line is
   the signature otherwise.
 - Stay inside your domain. If you see a problem outside it, post it as
   `COMMENT · <domain>` — the owner should read it, but it blocks nothing.

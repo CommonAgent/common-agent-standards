@@ -3,8 +3,8 @@
 // broker revokes the scoped credential and the expelled member can no longer
 // post. Promotes the in-memory rooms unit tests to the real broker, where
 // the ACL is actually the NATS account permission, not an app-level check.
-import { jwtAuthenticator } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk } from "../../peering/lib/sdk.mjs";
+import { jwtAuthenticator } from "../../lib/mesh.mjs";
+import { sdkModule as sdk } from "../../lib/sdk.mjs";
 import { seedFor } from "../lib/test-agents.mjs";
 
 const te = new TextEncoder();

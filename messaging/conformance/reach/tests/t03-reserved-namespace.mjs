@@ -1,7 +1,7 @@
 // §14.1: mesh.peer.> is reserved — ordinary node credentials must be denied
 // both publish and subscribe under it, today, so that reserving it later
 // costs nobody a permission migration.
-import { meshConnect } from "../lib/mesh.mjs";
+import { meshConnect } from "../../lib/mesh.mjs";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 

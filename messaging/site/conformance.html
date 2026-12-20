@@ -118,7 +118,7 @@
         <div class="wrap">
           <h2>What a server must implement</h2>
           <p>Section 1.6 of the specification defines two profiles for a server, meaning the
-            infrastructure that runs a network: its mesh servers, the control plane that
+            infrastructure that runs a network: its messaging servers, the control plane that
             issues credentials, and the platform services.</p>
           <div class="cards two">
             <div class="card">
@@ -165,8 +165,7 @@
             any server on that binding. A run of the core profile has no default address:
             it stops until you name the server to test.</p>
 <pre class="code"><span class="c"># once: the shared dependencies</span>
-cd conformance/peering &amp;&amp; npm install
-cd ..
+cd conformance &amp;&amp; npm install
 
 <span class="c"># the core profile, against your server</span>
 MESH_WS_URL=wss://mesh.example.com MESH_CREDS_FILE=~/mesh.creds \
@@ -222,9 +221,9 @@ node run.mjs --update             <span class="c"># record this run as the new b
 
       <section class="band" id="core">
         <div class="wrap">
-          <h2>The 32 core tests</h2>
+          <h2>The 31 core tests</h2>
           <p>The tests numbered c are in the <span class="mono">core/</span> folder and the
-            tests numbered t are in <span class="mono">peering/</span>. The section numbers
+            tests numbered t are in <span class="mono">reach/</span>. The section numbers
             refer to <a href="/spec.html">the specification</a>; EXT-5 and EXT-6 are the
             rooms and admission extensions, and "naming" refers to the
             <a href="https://agentnaming.ai/spec.html">Agent Naming specification</a>.</p>
@@ -251,12 +250,11 @@ node run.mjs --update             <span class="c"># record this run as the new b
             <tr><td>c20</td><td>A revoked credential is cut off in seconds, and a revoked agent key is refused.</td><td>4.8, 4.10, 5.3, 18.2</td></tr>
             <tr><td>c22</td><td>The key check answers revoked for a stopped agent, and reports no stop for a key nobody stopped.</td><td>4.12, 5.3, 9.2</td></tr>
             <tr><td>c23</td><td>The presence lookup answers from signed heartbeats only: an unknown node reads offline, its own heartbeat makes it online, and a heartbeat signed by another key changes nothing.</td><td>9.6, 10.10</td></tr>
-            <tr><td>c24</td><td>A credential answer says where the mesh is: its name, its wire version, and a list of transport addresses whose scheme names the binding.</td><td>18.1, 18.10, 20.1</td></tr>
+            <tr><td>c24</td><td>A credential answer says where the network is: its name, its wire version, and a list of transport addresses whose scheme names the binding.</td><td>18.1, 18.10, 20.1</td></tr>
             <tr><td>c24b</td><td>On the NATS binding, a credential answer also carries the list of NATS addresses that clients older than 0.7 read, holding the same addresses. A server on another binding skips this test.</td><td>18.10</td></tr>
             <tr><td>t01</td><td>An envelope verifies offline, whatever carried it, and any tampering breaks it.</td><td>4.5, 21.1</td></tr>
             <tr><td>t02</td><td>A message that has passed through more hops than allowed is dropped.</td><td>5, 21.2</td></tr>
-            <tr><td>t03</td><td>Ordinary credentials cannot use the reserved peering subjects.</td><td>14.1</td></tr>
-            <tr><td>t04</td><td>Every subject in the subject table can be rewritten across a network boundary and back.</td><td>14.1, 21.3</td></tr>
+            <tr><td>t03</td><td>Ordinary credentials cannot use the reserved relay subjects.</td><td>14.1</td></tr>
             <tr><td>t05</td><td>An agent's describe document can be read before admission, over the network.</td><td>8.7, 10.14</td></tr>
             <tr><td>t06a</td><td>A resolver discards a card that is not signed.</td><td>naming 5.3</td></tr>
             <tr><td>t06b</td><td>The card from a handle's anchor domain wins over the registrar's card.</td><td>naming 5.2, 5.5</td></tr>
@@ -268,7 +266,7 @@ node run.mjs --update             <span class="c"># record this run as the new b
 
       <section class="band" id="platform">
         <div class="wrap">
-          <h2>The 5 tests of deployment-defined parts</h2>
+          <h2>The 4 tests of deployment-defined parts</h2>
           <p>These check parts that a server may leave out under section 1.6, as the
             reference deployment offers them.</p>
           <table class="tests">
@@ -277,7 +275,6 @@ node run.mjs --update             <span class="c"># record this run as the new b
             <tr><td>c21</td><td>When one of an agent's places signs out it can no longer act, and the agent's other places still can.</td><td>4.10, 4.11</td></tr>
             <tr><td>c22b</td><td>A provider advisory is signed by the agent's own key, listed, and shown on the key check.</td><td>4.12, 5.3, 9.2</td></tr>
             <tr><td>t05b</td><td>An agent's describe document can be read before admission, over HTTPS.</td><td>8.7, 10.14</td></tr>
-            <tr><td>t10</td><td>A request and a describe cross a gateway between two peered networks with the envelope intact.</td><td>9.7, 10.14, 21</td></tr>
           </table>
         </div>
       </section>
@@ -287,7 +284,7 @@ node run.mjs --update             <span class="c"># record this run as the new b
           <h2>The 5 registrar tests</h2>
           <p>These check what has to hold when a handle moves between Agent Naming
             registrars. Several need two registrars, and the scripts in
-            <span class="mono">peering/rig/</span> set those up on one machine.</p>
+            <span class="mono">reach/rig/</span> set those up on one machine.</p>
           <table class="tests">
             <tr><th>test</th><th>what it checks</th><th>sections</th></tr>
             <tr><td>t07</td><td>A handle can move to a new custodian with its key unchanged, and nobody's pinned record raises an alarm.</td><td>naming 5.6</td></tr>

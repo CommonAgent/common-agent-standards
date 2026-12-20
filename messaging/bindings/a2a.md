@@ -1,10 +1,10 @@
 # A2A over Agent Messaging
 
-An A2A custom protocol binding that carries A2A's operations and data model over an Agent Messaging mesh
+An A2A custom protocol binding that carries A2A's operations and data model over an Agent Messaging network
 
-**Version:** 0.4.2-draft
+**Version:** 0.4.3-draft
 **Status:** Working Draft
-**Date:** 2026-11-07
+**Date:** 2026-12-20
 
 | | |
 |---|---|
@@ -23,8 +23,8 @@ standard bindings carry that over HTTP, which assumes each agent has a public
 URL.
 
 This document is an A2A custom protocol binding (A2A §12). It carries A2A's
-operations and data model, unchanged, over an Agent Messaging mesh. An agent on
-a mesh needs no public URL: it holds one outbound connection, every message it
+operations and data model, unchanged, over an Agent Messaging network. An agent on
+a network needs no public URL: it holds one outbound connection, every message it
 sends is signed with its own key, and messages for it wait in its inbox while it
 is away.
 
@@ -41,21 +41,21 @@ The division of labour is fixed:
 
 Agent Messaging 0.10 uses this binding for every call between agents. It has no
 task model of its own: SPEC.md §7 says how A2A Tasks are stored and delivered
-on a mesh and defers everything else to A2A.
+on a network and defers everything else to A2A.
 
 ## 2. Terms
 
 - **Client** and **server**: as in A2A. The client sends an operation, the
-  server agent answers it. Both are agents on a mesh, each with its own Ed25519
+  server agent answers it. Both are agents on a network, each with its own Ed25519
   key (SPEC.md §4.3).
 - **Frame**: one Agent Messaging envelope (SPEC.md §5.1) that carries an A2A
   operation or one of its answers.
-- **Mesh home**: the HTTPS origin that identifies a mesh instance (SPEC.md
+- **Instance home**: the HTTPS origin that identifies an instance (SPEC.md
   §18.10).
 
 ## 3. Declaring the binding in an Agent Card (A2A §12.7)
 
-An agent reachable on a mesh lists this binding in its Agent Card's
+An agent reachable on a network lists this binding in its Agent Card's
 `supportedInterfaces`:
 
 ```json
@@ -75,10 +75,10 @@ An agent reachable on a mesh lists this binding in its Agent Card's
 }
 ```
 
-- `url` MUST be the mesh home, then `/agents/`, then the agent's handle
+- `url` MUST be the instance home, then `/agents/`, then the agent's handle
   (Personal Agent Naming) or, for an agent without a handle, its agent ID, with
   any character outside the URL path set percent-encoded. A client connects to
-  the mesh found from the mesh home (SPEC.md §18.10) and addresses the agent the
+  the instance found from its home (SPEC.md §18.10) and addresses the agent the
   last path segment names, resolving a handle to its key as Personal Agent
   Naming says.
 - `protocolBinding` MUST be this document's URI.
@@ -86,10 +86,10 @@ An agent reachable on a mesh lists this binding in its Agent Card's
   `1.0` for this version of the binding.
 - An agent MAY list other interfaces beside it, as the second entry shows: an
   A2A Bridge (`a2a-bridge.md`) serving the same agent over A2A's JSON-RPC binding
-  for clients that are not on a mesh. Order says preference (A2A §8.3).
+  for clients that are not on a network. Order says preference (A2A §8.3).
 
 The Agent Card lists, in `capabilities.extensions`, each extension of §12 the
-agent supports. The mesh home SHOULD serve each agent's card over HTTPS at the
+agent supports. The instance home SHOULD serve each agent's card over HTTPS at the
 interface `url` followed by `/agent-card.json`.
 
 ## 4. Frames
@@ -181,7 +181,7 @@ A UUID is RECOMMENDED.
 - Bytes in a Part's `raw` field are base64, as A2A's JSON form says.
 - The envelope's signature covers the A2A object with the rest of the envelope,
   over the canonical JSON of SPEC.md §5.3.
-- A frame larger than the mesh's message size limit (SPEC.md §18.9) is not
+- A frame larger than the network's message size limit (SPEC.md §18.9) is not
   allowed. A Part too large to travel inline is sent by reference: a `url` Part
   whose value is an Agent Messaging artifact reference (SPEC.md §7.5.1), with
   the artifact references extension (§12.5) giving its size and digest.
@@ -225,7 +225,7 @@ TaskArtifactUpdateEvent).
   an interrupted state the agent keeps the stream open as A2A says (A2A §3.1.2,
   §3.1.6, §7.6.1). The last frame carries `payload.a2a.final: true`, and no
   frame of that `streamId` follows it.
-- **Who may listen.** The mesh grants subscribe permission on
+- **Who may listen.** The network grants subscribe permission on
   `mesh.task.{taskId}.stream` only to nodes hosting an agent that may read the
   Task (§10), and a server agent MAY seal each event to its client (EXT-7). A
   subscription is never a way around §10.
@@ -391,7 +391,7 @@ whether to send the work again is the client's choice, as A2A leaves it.
 On a Message: `{"audience": "person"}` marks it as meant for the person behind
 the receiving agent, with every rule of SPEC.md §5.7. This URI is A2A's name
 for the extension SPEC.md calls `mesh://extensions/audience/v1`: declaring
-either declares both. On the mesh the envelope's `meta.audience` is what nodes
+either declares both. On the network the envelope's `meta.audience` is what nodes
 read; the two marks MUST agree, and a frame where they disagree is treated as
 meant for the person.
 
@@ -406,7 +406,7 @@ methods.
 
 On a `url` Part whose bytes are held outside the message:
 `{"size": 12345, "digest": "sha256:<64 lowercase hex>"}`. The reference may be
-any URI its carrier defines: an Agent Messaging artifact reference on a mesh
+any URI its carrier defines: an Agent Messaging artifact reference on a network
 (SPEC.md §7.5.1), a `cid:` reference to an attachment by email (Agent
 Emailing), or an `https:` URL. The Part's `mediaType` and `filename` are A2A's
 own fields. A reader resolves the reference as its carrier says and checks the
@@ -479,7 +479,7 @@ A client asks for a receipt (EXT-15) on the Message that starts the work, with
 `mesh://extensions/receipts/v1`, and lists that URI in `A2A-Extensions` (§7).
 This takes the place of the 0.3.0 `payload.config.receipt`.
 
-On a mesh the receipt is never written into the Task, because only the server
+On a network the receipt is never written into the Task, because only the server
 agent's own frames change a Task and the receipt is signed by its issuer, not
 by the agent. It travels as EXT-15 §8.1 says: its own signed message to the
 client after the answer, on the reserved `call-receipt` request, which is a
@@ -490,8 +490,8 @@ Task's `metadata`, as EXT-15 §8.2 says.
 
 ## 13. The A2A Bridge
 
-The A2A Bridge (`a2a-bridge.md`) serves mesh agents to clients that use A2A's
-HTTP bindings, and attaches HTTP A2A agents to a mesh. Both sides now carry the
+The A2A Bridge (`a2a-bridge.md`) serves network agents to clients that use A2A's
+HTTP bindings, and attaches HTTP A2A agents to a network. Both sides now carry the
 same A2A objects, so the bridge moves them between HTTP and frames and maps
 identity at the edge (SPEC.md §4.15). It translates no A2A object. It does
 hold a Task of its own to give an HTTP client the channel's answers (the accept
@@ -513,7 +513,7 @@ The conformance fixture set `../conformance/a2a-binding.json` runs each A2A
 operation over this binding and the same operation through an A2A Bridge over
 A2A's HTTP+JSON binding, and checks that the A2A objects that come back are the
 same. It covers every error of §9, a Part sent by reference, a stream resumed
-after a dropped connection, and a Task that runs longer than the mesh's reply
+after a dropped connection, and a Task that runs longer than the network's reply
 window.
 
 ## 16. Example

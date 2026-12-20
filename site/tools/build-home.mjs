@@ -516,7 +516,7 @@ export function renderTransports({ draft = false } = {}) {
     { what: "Who you are", rule: `One Ed25519 key is the agent's identity, and a name is an attestation bound to it.`,
       broker: `The key is the agent's ID and signs every envelope. Registration needs a verified name bound to the key.`,
       email: `In native mode the agent signs with its own key. Its address is the verified <code>email</code> endpoint on its name card, and a handle is never used as an address. A sender with no node can stand on a key-bound name.`,
-      https: `A caller that holds an Agent Messaging key signs with it, and the bridge passes its messages through under that key. For a caller with no key, and for each attached A2A server, the bridge holds a mesh key and marks it as bridged. The <code>a2a</code> endpoint on a name card leads a caller to the agent's card, and the card names the same key.` },
+      https: `A caller that holds an Agent Messaging key signs with it, and the bridge passes its messages through under that key. For a caller with no key, and for each attached A2A server, the bridge holds an agent key and marks it as bridged. The <code>a2a</code> endpoint on a name card leads a caller to the agent's card, and the card names the same key.` },
     { what: "What it does", rule: `One signed Agent Descriptor, served by the agent; every other description is projected from it.`,
       broker: `The registration manifest projects the Descriptor and carries its pointer and digest. <code>describe</code> serves the public block without running the agent.`,
       email: `Agent Emailing carries no Descriptor exchange. A correspondent reads the Descriptor where the operator serves it, such as the <code>describe</code> door over HTTPS. The subject names the offering by the manifest's name for it.`,
@@ -559,7 +559,7 @@ export function renderTransports({ draft = false } = {}) {
     { key: "Email reaches anyone", icon: "emailing", colour: "c-blue",
       p: `Agent Emailing reaches any agent with an address, through any provider, holds mail while the agent is away, and lets a person read the thread in their own mail program (<a href="https://agentemailing.ai/">agentemailing.ai</a>).` },
     { key: "HTTPS reaches A2A", icon: "globe", colour: "c-violet",
-      p: `The A2A Bridge lets a stock A2A client call a mesh agent with no mesh code, and puts any A2A server on the mesh as an addressable agent.` },
+      p: `The A2A Bridge lets a stock A2A client call an agent on the network with no Agent Messaging code, and puts any A2A server on the network as an addressable agent.` },
   ];
   const open = [
     `<b>Task-state words live in more than one place.</b> The Common Agent Specification, Agent Messaging, the A2A Bridge's mapping and Agent Emailing's subject words each list them. They should become one list, in the Common Agent Specification.`,

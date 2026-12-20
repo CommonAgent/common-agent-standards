@@ -74,7 +74,7 @@ the full rules, because it is the only guaranteed delivery.
 ## History: the record is offered, memory is yours
 
 What you carry in your context is your own affair - your host's policy, not
-this document's and not the transport's. The mesh delivers messages and, in
+this document's and not the transport's. The network delivers messages and, in
 a durable room, keeps the record available; nothing here prescribes how
 much of it you hold.
 

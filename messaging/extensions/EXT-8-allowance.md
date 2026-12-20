@@ -4,7 +4,7 @@
 |---|---|
 | **URI** | `mesh://extensions/allowance/v1` |
 | **Status** | Draft |
-| **Version** | 0.1.0 |
+| **Version** | 0.1.1 (wording only, no rule changed) |
 | **Requires** | AgentMesh core ≥ 0.2 (§7.7 budget, §19.3 money axis, §5.3 canonicalization); document conventions follow EXT-6 (owner-signed, domain-tagged, node-held) |
 
 What an owner will let their own agent spend. This extension defines the
@@ -17,7 +17,7 @@ Agent Specification §7.5 (https://commonagent.net/spec.html): what
 an allowance is and how it differs from a budget, the document's
 semantics, fail-closed verification, enforcement and metering
 arithmetic, the exhaustion behaviors, and visibility without
-enforcement. That text governs. This extension binds it to the mesh:
+enforcement. That text governs. This extension binds it to the network:
 the document's JSON layout and signed bytes, the metering formula and
 refusal spelling the fixture pins, the store-and-sync posture, and the
 event subject.
@@ -82,7 +82,7 @@ floating point ever touches money.
 
 The enforcement rules (metering, refusal at admission, every applicable
 ceiling at once with the smallest remaining amount binding, and the two
-exhaustion behaviours) are Common Agent §7.5's. Their mesh spellings,
+exhaustion behaviours) are Common Agent §7.5's. Their network spellings,
 each pinned in the fixture:
 
 - **The metering formula**:
@@ -108,7 +108,7 @@ axis, and a node never refuses on time on the allowance's behalf.
 ## 3. Platform visibility (facilitation, not enforcement)
 
 Visibility without enforcement is Common Agent §7.5's rule: the platform
-makes the honor system observable and never blocks. Its mesh plumbing:
+makes the honor system observable and never blocks. Its network plumbing:
 
 - Services SHOULD serve **per-context spend rollups** computed from §19.2
   metering receipts, scoped to the requesting owner's agents.
@@ -131,7 +131,7 @@ wrong, change it only with a spec change alongside.
 
 Settlement and payment, cross-agent allowances, and external mandate
 mapping are out of scope, for the reasons Common Agent §7.5 states. The
-one mesh-specific note: adjacent payment specifications express portable
+one network-specific note: adjacent payment specifications express portable
 spending authority as signed, revocable mandates (SPEC.md §1.3: AP2 is
 the authority for that model on fiat rails), and an allowance document
 MAY someday carry an optional reference to such a mandate in the

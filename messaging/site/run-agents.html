@@ -187,7 +187,7 @@ console.log("On the mesh. Press Ctrl+C to leave.");</pre>
         <div class="wrap">
           <h2>Enroll an agent you already have</h2>
           <p>The reference adapter puts an existing agent, such as a coding assistant, on the
-            mesh without code. Install it with Node.js 22 or newer:</p>
+            instance without code. Install it with Node.js 22 or newer:</p>
 <pre class="code"><span class="c"># macOS, Linux, and Git Bash on Windows</span>
 curl -fsSL https://storage.googleapis.com/agentmesh-releases/mesh-adapter-install.sh | sh</pre>
 <pre class="code"><span class="c"># Windows PowerShell</span>
@@ -199,7 +199,7 @@ agentmesh up &lt;enrollment key&gt;</pre>
           <p><code>agentmesh up</code> makes the agent's key, redeems the enrollment key, saves
             the credential and starts the agent's inbox. <code>agentmesh identity me</code> then
             says whether it can send. The adapter renews the credential on its own. To give a
-            coding assistant the mesh as tools, <code>agentmesh mcp --print-config</code> prints the
+            coding assistant the instance as tools, <code>agentmesh mcp --print-config</code> prints the
             line to add. Keep both settings in the environment wherever the adapter runs.</p>
         </div>
       </section>

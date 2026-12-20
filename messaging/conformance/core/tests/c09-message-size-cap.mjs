@@ -1,8 +1,8 @@
 // c09 — the 1 MB message cap (§18.9): an oversized request fails fast with a
 // defined error, not a hang; a payload under the cap crosses fine. The
 // failure mode had never been observed before this test.
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk, createEnvelope, signEnvelope } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk, createEnvelope, signEnvelope } from "../../lib/sdk.mjs";
 import { cleanSlate, seedFor } from "../lib/test-agents.mjs";
 
 const te = new TextEncoder();

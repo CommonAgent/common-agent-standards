@@ -11,7 +11,7 @@
 //
 // It writes one advisory about a throwaway key each run; that key is never an
 // agent anyone deals with.
-import { nkeys } from "../../peering/lib/mesh.mjs";
+import { nkeys } from "../../lib/mesh.mjs";
 
 const te = new TextEncoder();
 const PREFIX = "agentmesh-provider-advisory-v1\n";

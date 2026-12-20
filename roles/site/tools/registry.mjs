@@ -107,7 +107,7 @@ export const PAGES = {
   "revisable-work": { date: "2026-09-08",
     summary: "A delivered piece of work can be changed without being redone. Every completion carries a signed job manifest naming each delivered piece with its digest, a quote says what redoing named steps would cost now, and a revision redoes those steps and reuses every piece it did not redo, at the same reference and digest. Reuse is computed from digests. It defines no document of its own." },
   lifecycle: { date: "2026-09-28",
-    summary: "An agent can be asked to pause, resume and stop, and it does what it is asked, including work it was doing off the mesh. Four exchanges: pause, resume, stop, and are you running. Only the agent's owner and the operator of its mesh may ask, and a pause the operator placed is lifted only by the operator. It defines no document." },
+    summary: "An agent can be asked to pause, resume and stop, and it does what it is asked, including work it was doing off the network. Four exchanges: pause, resume, stop, and are you running. Only the agent's owner and the operator of its network may ask, and a pause the operator placed is lifted only by the operator. It defines no document." },
 };
 
 // ── the roles, from §3.1 ────────────────────────────────────────────────────

@@ -13,7 +13,7 @@
 // the suite cannot press it; the rules behind the press are held by the unit
 // tests (services/__tests__/unit/kill-switch*.test.ts) and the broker half by
 // the Docker test (services/__tests__/integration/kill-switch-broker.test.ts).
-import { nkeys } from "../../peering/lib/mesh.mjs";
+import { nkeys } from "../../lib/mesh.mjs";
 
 async function call(base, method, path) {
   const res = await fetch(`${base}${path}`, { method, signal: AbortSignal.timeout(20_000) }).catch(() => null);

@@ -17,7 +17,7 @@ import { mkdtempSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveAgentId } from "./env.mjs";
+import { resolveAgentId } from "../../lib/env.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const AGENT_KEY = /^U[A-Z2-7]{55}$/;

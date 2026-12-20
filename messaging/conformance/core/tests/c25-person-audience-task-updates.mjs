@@ -21,8 +21,8 @@
 // The cases are conformance/audience.json's `server.task_manager`. Like c02,
 // it needs no registered agent: the responder and the requester are fresh keys
 // that only publish and subscribe.
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { createEnvelope, signEnvelope, verifyEnvelopeSig } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { createEnvelope, signEnvelope, verifyEnvelopeSig } from "../../lib/sdk.mjs";
 
 const te = new TextEncoder();
 const td = new TextDecoder();

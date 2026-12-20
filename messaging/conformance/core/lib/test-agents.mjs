@@ -28,8 +28,8 @@
 // which works exactly as before while the rule is off.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { createEnvelope, signEnvelope } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { createEnvelope, signEnvelope } from "../../lib/sdk.mjs";
 
 /** The names, in the same order as services/src/api/conformance-test-agents.ts. */
 export const STANDING_TEST_AGENTS = [

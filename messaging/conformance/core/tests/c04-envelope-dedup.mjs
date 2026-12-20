@@ -2,8 +2,8 @@
 // twice (a sender retry, or live+buffer double-delivery) executes the
 // handler exactly once. Claimed by the spec, load-bearing for federation
 // double-hearing and for offline drain overlap; never tested before this.
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk, createEnvelope, signEnvelope } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk, createEnvelope, signEnvelope } from "../../lib/sdk.mjs";
 import { cleanSlate, seedFor } from "../lib/test-agents.mjs";
 
 const te = new TextEncoder();

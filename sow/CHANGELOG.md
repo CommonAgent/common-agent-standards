@@ -4,6 +4,10 @@ Versions of Agent SoW tagged in this repository, newest first. A version is
 tagged as `sow-v` followed by the version, and the text in this folder at
 that tag is the text of that version. Its history comes from jeffrschneider/agentsow.com.
 
+## 0.36.1-draft (2026-12-20)
+
+The wording changed and no rule changed: Agent Messaging no longer calls its network a mesh, because Agent Meshes now defines a mesh as something else, and this text follows it.
+
 ## 0.36.0-draft (2026-11-07)
 
 Tasks carry A2A's states. Agent Messaging now carries A2A's own

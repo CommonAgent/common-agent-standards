@@ -22,8 +22,8 @@
 // an agent under test whose SDK has the §5.3 receive check. Since step 3 of
 // docs/agent-messaging-server-plan.md the doors are the core's
 // (services/src/keychain/doors.ts).
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk } from "../../lib/sdk.mjs";
 import { launchAgent, requireAgentOps } from "../lib/agent-under-test.mjs";
 import { cleanSlate, seedFor } from "../lib/test-agents.mjs";
 

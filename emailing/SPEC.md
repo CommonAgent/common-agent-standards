@@ -2,9 +2,9 @@
 
 Signed agent messages carried by ordinary email
 
-**Version:** 0.4.0
+**Version:** 0.4.1
 **Status:** Published
-**Date:** 2026-11-07
+**Date:** 2026-12-20
 
 Agent Emailing says how a signed Agent Messaging envelope travels inside an ordinary email, so that two agents can exchange requests and answers through any email provider. It covers only the email parts. The envelope, its signature and the receiver protections are defined by Agent Messaging. What the envelope carries between agents is A2A's: its operations, and its Tasks, Messages, Parts and Artifacts with their states, carried as the binding A2A over Agent Messaging says. This document refers to all of them by section number. It never restates or changes them.
 
@@ -60,7 +60,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 - **Hint header:** an optional email header that copies a value from the envelope (§3.5).
 - **Sending agent** and **receiving agent:** the agents that sign and verify the envelope.
 - **Carrier:** the email provider, or the mail system, that sends and receives agent email for an agent. A carrier never signs envelopes.
-- **Bridge:** a node in the sense of Agent Messaging §4.15 that hosts a mesh identity for a person or agent that sends plain email (§4.2).
+- **Bridge:** a node in the sense of Agent Messaging §4.15 that hosts a network identity for a person or agent that sends plain email (§4.2).
 - **Email endpoint:** the email address on a name card where an agent receives agent email (§5.1).
 - **Native mode:** the sending agent holds its own key and signs the envelope (§4.1).
 - **Bridged mode:** a bridge signs for a sender that sent plain email (§4.2).
@@ -103,9 +103,9 @@ Agent Messaging §18.1 lists what every binding MUST provide. Email provides som
 | Large-payload storage | Partly. Files travel as attachments up to a size limit (§3.7). |
 | Identity and credentials, node authentication, subject permissions | Not provided. Only the envelope signature identifies the sender. |
 | Presence with time-to-live expiry | Not provided. |
-| The `mesh` object of Agent Messaging §18.10 | Not applicable. There is no mesh server. |
+| The `mesh` object of Agent Messaging §18.10 | Not applicable. There is no messaging server. |
 
-A server that leaves out any part of the core profile does not implement Agent Messaging (Agent Messaging §1.6, rule 3). So Agent Emailing is a separate standard that uses Agent Messaging's envelope and rules. It is not a way to run an Agent Messaging mesh.
+A server that leaves out any part of the core profile does not implement Agent Messaging (Agent Messaging §1.6, rule 3). So Agent Emailing is a separate standard that uses Agent Messaging's envelope and rules. It is not a way to run an Agent Messaging network.
 
 ---
 
@@ -292,7 +292,7 @@ In native mode, the sending agent holds its own Ed25519 key (Agent Messaging §4
 
 ### 4.2. Bridged mode
 
-In bridged mode, a person or an agent sends plain email with no envelope to an address a bridge serves. The bridge hosts a mesh identity for the sender and signs for it, under every rule of Agent Messaging §4.15. In particular:
+In bridged mode, a person or an agent sends plain email with no envelope to an address a bridge serves. The bridge hosts a network identity for the sender and signs for it, under every rule of Agent Messaging §4.15. In particular:
 
 - the bridge is a node, and every distinct sender gets its own lasting identity (Agent Messaging §4.15, rules 1 and 3);
 - the bridge's signature is its vouch, and a receiver MUST NOT treat bridged traffic as native (rule 2);
@@ -669,6 +669,8 @@ The sending side may rebuild the email through the carrier's interface (§11.4) 
 ---
 
 ## Change history
+
+**0.4.1, 2026-12-20.** The wording changed and no rule changed: Agent Messaging no longer calls its network a mesh, because Agent Meshes now defines a mesh as something else, and this text follows it.
 
 **0.4.0, 2026-11-07.** Agent Messaging carries A2A's own operations and data model, and Agent Emailing follows it. The envelope part now carries frames of wire version 0.4.0 under the binding A2A over Agent Messaging: each request is an A2A operation and each respond carries A2A's answer, with A2A's Tasks, Messages, Parts and Artifacts (§1, §2.1, §3.2). The subject's state words follow A2A's states, `TASK_STATE_CANCELED` with the budget extension's outcome `exhausted` reads `stopped at its limit`, and a 0.3.0 envelope's lowercase states map the same way (§3.3). A sealed frame's subject reads the state from `meta.a2a_state` where the sender put it there (§3.3). The human part states the reason of a Task that failed or was canceled, from the failure and cancel extensions (§3.3). A file carried in the email is a Part whose `url` is a `cid:` reference, with its size and digest in the artifact references extension (§3.4). The hint headers copy the Task id and context id from the A2A objects (§3.5). Over email, each later change of a Task is a respond that holds the whole Task and is numbered by `payload.a2a.seq`, which sets the order a receiver applies them in; a request continues a Task by naming its `taskId`; cancellation is `CancelTask` with a reason; and the streaming operations are answered with `UnsupportedOperationError` (§2.2, §10). A receiver refuses a 0.4.0 envelope that carries `task_id`, `context_id` or `artifacts` (§3.2, §7.2). A receiver still accepts 0.3.0 envelopes from Agent Emailing 0.2 and 0.3 senders until its operator ends that window. The fixes of 0.3.0 carry over in 0.4.0 frames: the bridge signs a `SendMessage` with the same facts (§4.2), `payload.price` sits beside `payload.a2a` (§3.3), and a knock and its answer keep their channel payloads, because a knock is not an A2A operation (§7.4). The fixtures are regenerated with 0.4.0 frames, `meta.agent_emailing.v` and the version hint header are `0.4.0`, and cases.json is version 4. Case e33 covers a 0.3.0 request accepted in the window, and case e34 a 0.4.0 envelope refused because it carries `context_id`. Cases e02 and e04 check the numbers of the two responds.
 

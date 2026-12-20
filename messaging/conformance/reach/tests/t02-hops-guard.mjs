@@ -8,7 +8,7 @@
 // own echo agent (lib/echo-agent.mjs) an unanswered control is a failure; with
 // someone else's agent it means the target cannot be used to judge the guard,
 // which is an env-skip.
-import { meshConnect, signedRequest, inboxRequest } from "../lib/mesh.mjs";
+import { meshConnect, signedRequest, inboxRequest } from "../../lib/mesh.mjs";
 import { echoAgent } from "../lib/echo-agent.mjs";
 
 export default {

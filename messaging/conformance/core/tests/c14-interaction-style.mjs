@@ -9,8 +9,8 @@
 //
 // Proves: the field survives register -> registry -> discover for both values;
 // callers can filter on it; and it is absent (not invented) when undeclared.
-import { jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { sdkModule as sdk } from "../../peering/lib/sdk.mjs";
+import { jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { sdkModule as sdk } from "../../lib/sdk.mjs";
 import { cleanSlate, seedFor } from "../lib/test-agents.mjs";
 
 const te = new TextEncoder();

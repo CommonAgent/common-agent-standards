@@ -4,10 +4,10 @@
 |---|---|
 | **URI** | `mesh://extensions/agent-messaging-over-a2a/v1` |
 | **Status** | Draft. Implemented by the Agent Messaging Server's A2A gateway from release 0.4.6. |
-| **Version** | 0.4.1-draft (follows the binding's 0.3.0-draft: a carried frame never carries `budget`, a cancel without a reason is refused, and the failure extension and the deadline marks reach the caller). 0.4.0-draft (the carried envelope is a frame of the binding "A2A over Agent Messaging", wire version 0.4.0; 0.3.0 envelopes are still accepted during the transition window, §14). 0.3.1-draft: §13 names the fixture set. 0.3.0-draft: the card from the Descriptor, §10, and the budget, §11. 0.2.0-draft: the conversation, §8, and the knock, §9. 0.1.0-draft: signed requests, answers and readable text, §2 to §7. |
+| **Version** | 0.4.2-draft (wording only, no rule changed). 0.4.1-draft (follows the binding's 0.3.0-draft: a carried frame never carries `budget`, a cancel without a reason is refused, and the failure extension and the deadline marks reach the caller). 0.4.0-draft (the carried envelope is a frame of the binding "A2A over Agent Messaging", wire version 0.4.0; 0.3.0 envelopes are still accepted during the transition window, §14). 0.3.1-draft: §13 names the fixture set. 0.3.0-draft: the card from the Descriptor, §10, and the budget, §11. 0.2.0-draft: the conversation, §8, and the knock, §9. 0.1.0-draft: signed requests, answers and readable text, §2 to §7. |
 | **Requires** | Agent Messaging §5.1 to §5.3 (the envelope and its signature), §5.7 (messages for the person), §5.8 (readable text), §22 (inbound protections); A2A over Agent Messaging (`../bindings/a2a.md`); the A2A Bridge (`../bindings/a2a-bridge.md`); A2A 1.0 extensions (A2A §4.6) |
 
-The A2A Bridge lets a stock A2A client call an agent on a mesh. Without this
+The A2A Bridge lets a stock A2A client call an agent on a network. Without this
 extension the caller's own signature stops at the bridge: the HTTPS leg
 carries A2A requests, and the bridge signs the frame for a hosted identity it
 keeps for the caller (Agent Messaging §4.15). That is the right answer for a
@@ -16,10 +16,10 @@ can give.
 
 A caller that does hold a key should not have to give up its signature to use
 HTTPS. This extension is how it keeps it. The caller signs the frame itself,
-exactly the frame it would send on a mesh under the binding "A2A over Agent
+exactly the frame it would send on a network under the binding "A2A over Agent
 Messaging" (binding §4), and carries it inside the A2A request. The bridge
-checks it and passes it to the mesh unchanged. The receiving agent verifies
-the caller's own signature, exactly as it would on the mesh, and the answer
+checks it and passes it to the network unchanged. The receiving agent verifies
+the caller's own signature, exactly as it would on the network, and the answer
 comes back with the agent's own signed frame beside it. The same frame then
 means the same thing whether it travelled by broker, by email (Agent
 Emailing) or over HTTPS.
@@ -194,7 +194,7 @@ signer's inbox for answers to the frame and takes one only when:
 - it verifies on its own signature;
 - its `in_reply_to` names the carried frame and its `to` is the signer;
 - its `from` is the agent the request went to. The one exception is the
-  queued acknowledgement of the mesh's admission service (EXT-6 §7), which
+  queued acknowledgement of the network's admission service (EXT-6 §7), which
   stands in for an agent that has not let the sender in. The bridge pins that
   service's key on first use, as an SDK does (Agent Messaging §6.2).
 
@@ -241,7 +241,7 @@ digest of that text, signed by whoever signed the frame.
   digest.
 - **From a bridged caller,** the bridge signs for the caller's hosted
   identity, so it generates the text and signs its digest.
-- **From a mesh agent,** the agent signs the digest. A bridge that relays a
+- **From a network agent,** the agent signs the digest. A bridge that relays a
   person's reply generates the text part from the reply's frame, so the
   digest the agent signed matches it.
 
@@ -354,7 +354,7 @@ Emailing §4.3). This section gives A2A the same door.
 **A first contact the door has not let in.** A door that holds a sender, or
 blocks it, answers its request with the queued acknowledgement (Agent
 Messaging §6.4a), in the same words either way and without `delivered`. The
-agent's own node may sign it, or the mesh's admission service answering for
+agent's own node may sign it, or the network's admission service answering for
 the agent (EXT-6 §7). Only a message put in the agent's inbox is
 acknowledged with `delivered: true`, and a paused agent's acknowledgement
 says `paused: true`. So the bridge reads the acknowledgement and never its
@@ -388,7 +388,7 @@ in `metadata`, a `knock` object:
 ```
 
 `via` is a short label of at most 80 characters and `grants` names grants
-from EXT-6 §6.1, both optional, as on the mesh. Any other member, or a `via`
+from EXT-6 §6.1, both optional, as on the network. Any other member, or a `via`
 or `grants` of the wrong shape, is refused with `InvalidParamsError`
 (`-32602`) and `data.agentmesh_code: "KNOCK_CARRIES_NO_MESSAGE"`, and nothing
 is sent.
@@ -474,7 +474,7 @@ inputs and outputs of the work. The extension's entry in
 
 ## 11. The budget
 
-Work on the mesh carries its budget (Agent Messaging §7.7): the most the work
+Work on the network carries its budget (Agent Messaging §7.7): the most the work
 may cost, the latest it may finish, or both. Under wire version 0.4.0 the
 budget is the budget extension of binding §12.2, on the Message that starts
 or revises the work, in the Message's `metadata` under
@@ -529,17 +529,17 @@ says. A budget bounds what the agent's work may cost; it is not a payment.
   is protected against a bridge that lies about the answer.
 - **What it still can.** It can drop the request, delay it, or withhold the
   answer. A signed caller that needs proof of delivery reads the receipt the
-  agent signs, as on the mesh.
+  agent signs, as on the network.
 - **Replay.** A carried frame is a bearer token for as long as somebody
   accepts it. The bridge refuses one outside the freshness window, and the
   receiver refuses a duplicate `(from, id)` (Agent Messaging §22.2, §22.3).
   A frame in the `Agent-Messaging-Frame` header is a frame like any other and
   gets the same checks.
 - **Admission is the receiver's.** A signed caller is a native sender. The
-  agent's door sorts it by its key, and a key the mesh does not know sorts as
+  agent's door sorts it by its key, and a key the network does not know sorts as
   `anonymous`, whose default is `block` (EXT-6 §4). A first contact the door
   holds or blocks is answered with the same queued acknowledgement as on the
-  mesh, and §9 says how the bridge answers it on A2A.
+  network, and §9 says how the bridge answers it on A2A.
 
 ## 13. Conformance
 

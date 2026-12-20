@@ -13,8 +13,8 @@
 // and stays on the transport reply subject (§6.4a, §18.7), and the session's
 // real reply was already asserted at the sender's own inbox. The adapter is
 // rebuilt for 0.3 in the same release wave as this suite change.
-import { connect, jwtAuthenticator, nkeys } from "../../peering/lib/mesh.mjs";
-import { createEnvelope, signEnvelope } from "../../peering/lib/sdk.mjs";
+import { connect, jwtAuthenticator, nkeys } from "../../lib/mesh.mjs";
+import { createEnvelope, signEnvelope } from "../../lib/sdk.mjs";
 import { deregisterAdapter } from "../lib/deregister.mjs";
 import { adapterIdentity, adapterMeshApiEnv } from "../lib/test-agents.mjs";
 import { spawn } from "node:child_process";

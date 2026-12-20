@@ -1,14 +1,14 @@
-# The A2A Bridge: A2A's HTTP bindings in front of an Agent Messaging mesh
+# The A2A Bridge: A2A's HTTP bindings in front of an Agent Messaging network
 
-**Version:** 0.9.2-draft
+**Version:** 0.9.3-draft
 **Status:** Working Draft
 **Date:** 2026-07-14
-**Revised:** 2026-11-07. 0.9.2-draft says what an A2A error and an early cancel do to a held Task (§4.3), as the reference gateway does. 0.9.1-draft follows the binding's 0.3.0-draft: streams are read by `streamId` and end as A2A says, every operation on a Task is answered only to its readers, and the failure extension, the overdue and completed-late marks and the cancel-reason errors pass through. In 0.9.0-draft both sides of the bridge carry the same A2A objects, under the binding "A2A over Agent Messaging" (`a2a.md`, §13). Version 0.8.0-draft and earlier mapped between A2A's task model and an Agent Messaging task model of its own, which no longer exists.
+**Revised:** 2026-12-20. 0.9.3-draft is a change of wording only: the network is no longer called a mesh, and no rule changed. 0.9.2-draft (2026-11-07) says what an A2A error and an early cancel do to a held Task (§4.3), as the reference gateway does. 0.9.1-draft follows the binding's 0.3.0-draft: streams are read by `streamId` and end as A2A says, every operation on a Task is answered only to its readers, and the failure extension, the overdue and completed-late marks and the cancel-reason errors pass through. In 0.9.0-draft both sides of the bridge carry the same A2A objects, under the binding "A2A over Agent Messaging" (`a2a.md`, §13). Version 0.8.0-draft and earlier mapped between A2A's task model and an Agent Messaging task model of its own, which no longer exists.
 **Applies to:** Agent2Agent (A2A) Protocol 1.0, JSON-RPC and HTTP+JSON bindings · A2A over Agent Messaging (`a2a.md`), wire version 0.4.0 · Agent Messaging 0.10 (SPEC.md) · PACT 1.0 (§14)
 
 > This document specifies how a bridge serves agents on an Agent Messaging
-> mesh to clients that use A2A's HTTP bindings, and how it attaches HTTP A2A
-> agents to a mesh. Any bridge implementation, in any language and against any
+> network to clients that use A2A's HTTP bindings, and how it attaches HTTP A2A
+> agents to a network. Any bridge implementation, in any language and against any
 > Agent Messaging transport binding, that follows it is interoperable. The
 > Agent Messaging Server's A2A gateway is the reference implementation.
 
@@ -24,38 +24,38 @@ over HTTP and assume each agent has a public URL. Agent Messaging is the
 channel for agents that have no URL: reach through firewalls, signed identity,
 admission, presence and events over one outbound connection. The binding "A2A
 over Agent Messaging" (`a2a.md`) carries A2A's operations and data model,
-unchanged, over a mesh.
+unchanged, over a network.
 
-The bridge is where A2A's HTTP bindings and the mesh meet. It makes both
+The bridge is where A2A's HTTP bindings and the network meet. It makes both
 statements true at once:
 
 - **Inbound:** a stock A2A client, over JSON-RPC or HTTP+JSON, can call any
-  bridge-exposed mesh agent, with no Agent Messaging code.
-- **Outbound:** any A2A server on the public web can appear on a mesh as a
+  bridge-exposed network agent, with no Agent Messaging code.
+- **Outbound:** any A2A server on the public web can appear on a network as a
   discoverable, addressable agent, with no change to that server.
 
 Both sides carry the same A2A objects: the operations, Tasks, Messages, Parts,
 Artifacts and errors of A2A 1.0, in A2A's JSON form. So the bridge moves A2A
 objects between an HTTP request and a signed frame (binding §4), and maps
 identity at the edge (§2, §9). It translates no A2A object.
-What it adds is the channel's part: which mesh identity signs, how a caller
+What it adds is the channel's part: which agent identity signs, how a caller
 with no key is admitted, and how the channel's own answers (the accept signal
 and the queued acknowledgement) reach an HTTP caller.
 
 ## 2. The Bridge Is a Node
 
 The bridge is not a new protocol concept. It is an Agent Messaging **node**
-(SPEC.md §4): it holds one credentialed connection to a mesh and vouches for
+(SPEC.md §4): it holds one credentialed connection to a network and vouches for
 hosted agents that do not hold their own credentials. Both bridge directions
 are instances of that one concept:
 
 | Direction | Who the node hosts | What the vouch means |
 |---|---|---|
-| Inbound | A mesh identity minted for each external A2A caller | "This traffic entered through me; I attest to its origin channel, not its author" |
-| Outbound | A mesh identity minted for each attached external A2A server | "This agent is reachable through me over HTTPS; I attest to the endpoint, not its operator" |
+| Inbound | An agent identity minted for each external A2A caller | "This traffic entered through me; I attest to its origin channel, not its author" |
+| Outbound | An agent identity minted for each attached external A2A server | "This agent is reachable through me over HTTPS; I attest to the endpoint, not its operator" |
 
 A bridge MUST connect as a node and register hosted identities under its node
-vouch (SPEC.md §4.4). A bridge MUST NOT share one mesh identity across
+vouch (SPEC.md §4.4). A bridge MUST NOT share one agent identity across
 distinct external parties in a way that makes their traffic indistinguishable.
 
 ### 2.1. Trust Boundary Rules (Normative)
@@ -67,7 +67,7 @@ Where this section and §4.15 differ, §4.15 governs. What follows is kept for
 the A2A particulars.
 
 For a caller with no Agent Messaging key, end-to-end Ed25519 signatures do
-not traverse the HTTP leg, in either direction. Inside the mesh, a signature
+not traverse the HTTP leg, in either direction. Inside the network, a signature
 on bridged traffic is the **bridge's vouch**, not the far party's signature.
 A caller that does hold a key carries its own signed frame across the leg
 instead (EXT-14, Agent Messaging over A2A): the bridge relays it unchanged and
@@ -82,7 +82,7 @@ signs nothing, and the rules below do not apply to it. For bridged traffic:
 3. Operators SHOULD attest a bridge node's `trust_tier` at no higher than
    `standard`. A bridge node MUST NOT be attested `verified` unless the
    operator also controls or audits the external endpoints it attaches.
-4. A bridge MUST NOT expose mesh agents inbound unless they are visible to
+4. A bridge MUST NOT expose network agents inbound unless they are visible to
    the bridge's own discovery scope. Agents with `visibility: "private"` or
    `"unlisted"`, and sandbox-clamped agents, MUST NOT be exposed unless the
    agent's owner explicitly configures the exposure.
@@ -96,7 +96,7 @@ signs nothing, and the rules below do not apply to it. For bridged traffic:
   **JSON-RPC binding** (A2A §9: JSON-RPC 2.0 over HTTPS, Server-Sent Events
   for streaming) and the **HTTP+JSON binding** (A2A §11), specified in §13
   below.
-- On the mesh side it speaks the binding "A2A over Agent Messaging"
+- On the network side it speaks the binding "A2A over Agent Messaging"
   (`https://agentmessaging.ai/bindings/a2a/v1`), wire version `0.4.0`. While
   the transition window of binding §14 is open it also serves and attaches
   agents that answer only 0.3.0 envelopes, as §5.2 and §7.3 say.
@@ -241,7 +241,7 @@ Event: on JSON-RPC as the `result` of a JSON-RPC response with the request's
 - **Order.** The bridge writes its stream's events in `payload.a2a.seq` order
   and never writes an event past a gap. It drops a frame whose `seq` it has already
   written.
-- **A dropped mesh connection.** The bridge resumes its durable subscription
+- **A dropped network connection.** The bridge resumes its durable subscription
   after the last event it acknowledged, and the HTTP stream continues without
   a gap. If it cannot resume the subscription, it calls `SubscribeToTask` for
   the caller and writes the Task's current state as the next event.
@@ -352,7 +352,7 @@ extension's URI, `https://agentmessaging.ai/extensions/failure/v1` (binding
 
 ### 5.2. Agents That Answer in 0.3.0 Envelopes
 
-While the transition window of binding §14 is open, a bridge also serves mesh
+While the transition window of binding §14 is open, a bridge also serves network
 agents that answer only 0.3.0 envelopes, and attaches nothing new in that
 form. For such an agent the bridge sends the 0.3.0 `request` payload of Agent
 Messaging 0.9 and presents what comes back as A2A objects, with the states
@@ -406,10 +406,10 @@ bridge stops writing `agentmesh.state`.
 
 Parts are A2A's own (A2A §4.1.6) on both sides, so they pass unchanged: a
 `text`, `raw`, `url` or `data` Part, with its `mediaType`, `filename` and
-`metadata`. Version 0.8.0-draft's mapping of parts to a mesh `input` object,
+`metadata`. Version 0.8.0-draft's mapping of parts to a network `input` object,
 and its refusal of file parts, are withdrawn.
 
-**Parts by reference.** A Part too large to travel inline on a mesh is a `url`
+**Parts by reference.** A Part too large to travel inline on a network is a `url`
 Part whose value is an Agent Messaging artifact reference (SPEC.md §7.5.1),
 with the artifact references extension,
 `https://agentmessaging.ai/extensions/artifact-refs/v1`, giving its `size`
@@ -418,8 +418,8 @@ sit on a reference of any carrier, an `https:` URL included, and a reader
 checks the digest before it uses the bytes.
 
 - **Inbound, a large Part from a caller with no key.** When a `raw` Part
-  would make the frame larger than the mesh's message size limit (SPEC.md
-  §18.9), the bridge SHOULD store its bytes in the mesh's artifact store as
+  would make the frame larger than the network's message size limit (SPEC.md
+  §18.9), the bridge SHOULD store its bytes in the network's artifact store as
   the caller's hosted identity and send a `url` Part by reference in its
   place, with the same `mediaType` and `filename`. A bridge that cannot
   refuses the call with the channel error `PAYLOAD_TOO_LARGE` (§7.2).
@@ -435,7 +435,7 @@ checks the digest before it uses the bytes.
 
 ### 7.1. A2A Errors Pass Through
 
-An A2A error travels on the mesh as a respond frame's `error`, with the A2A
+An A2A error travels on the network as a respond frame's `error`, with the A2A
 error's name as `code` and the integer A2A's JSON-RPC binding assigns to it as
 `details.a2a.code` (binding §9). The bridge returns it unchanged:
 
@@ -465,7 +465,7 @@ respond frame's `error`, with the A2A name, the integer and the data kept.
 The JSON-RPC standard errors keep the names A2A's JSON-RPC binding gives them
 (binding §9). `JSONParseError` (`-32700`) and `InvalidRequestError`
 (`-32600`) describe a malformed JSON-RPC request, which the bridge's JSON-RPC
-interface answers itself before anything reaches the mesh.
+interface answers itself before anything reaches the network.
 
 A bridge MUST NOT give an agent's A2A error a different name, code or status.
 
@@ -524,7 +524,7 @@ budget pause is §5.2's.
 Served per exposed agent at
 `https://<bridge-host>/agents/<agent-id>/.well-known/agent-card.json`.
 
-A mesh agent has an A2A Agent Card of its own (binding §3). The bridge serves
+A network agent has an A2A Agent Card of its own (binding §3). The bridge serves
 that card with these changes, and no others:
 
 - `supportedInterfaces` lists, in this order, the agent's binding interface
@@ -541,7 +541,7 @@ that card with these changes, and no others:
   ]
   ```
 
-  A client on a mesh uses the first entry. A client with only HTTP uses one of
+  A client on a network uses the first entry. A client with only HTTP uses one of
   the other two.
 - `securitySchemes` and `security` declare exactly what the bridge accepts
   (§9). On the binding interface the signature takes their place (binding §10).
@@ -565,7 +565,7 @@ registered only a manifest gets a card made from it:
 | `description` | `description` |
 | `version` | `version` |
 | `provider.name` / `provider.url` | `provider.organization` / `provider.url` |
-| `id` (mesh public key) | the interface URL path and the bridge marker's params |
+| `id` (agent public key) | the interface URL path and the bridge marker's params |
 | `offerings[].id/name/description/tags` | `skills[].id/name/description/tags` |
 | `offerings[].examples[]` (`{input, output}` objects) | `skills[].examples[]` (each input serialized to a JSON string) |
 | `offerings[].input_modes` / `output_modes` | `skills[].inputModes` / `outputModes` (default `["application/json", "text/plain"]`) |
@@ -574,11 +574,11 @@ registered only a manifest gets a card made from it:
 Such a card lists only the bridge's two interfaces, since the agent does not
 speak the binding.
 
-### 8.2. Outbound: An Attached Server on the Mesh
+### 8.2. Outbound: An Attached Server on the Network
 
-The bridge registers the attached server's card on the mesh as the hosted
+The bridge registers the attached server's card on the network as the hosted
 identity's card, with one change: `supportedInterfaces` gains, first, the
-binding interface for the hosted identity (binding §3), whose URL is the mesh
+binding interface for the hosted identity (binding §3), whose URL is the network
 home, `/agents/` and the hosted identity's agent ID. The remote's own
 interfaces stay in the card, after it.
 
@@ -595,7 +595,7 @@ The registration manifest (SPEC.md §8) is made from the card:
 | `skills[].inputModes` / `outputModes` | `offerings[].input_modes` / `output_modes` |
 | `capabilities.streaming` | `offerings[].streaming` on every offering |
 | the JSON-RPC or HTTP+JSON `supportedInterfaces` URL | `endpoint` |
-| (none) | `id`: mesh public key minted and held by the bridge for this remote |
+| (none) | `id`: agent public key minted and held by the bridge for this remote |
 | (none) | `node`: the bridge node's vouch (SPEC.md §4.4) |
 | (none) | bridge marker (§8.3) in `extensions` and `meta` |
 
@@ -650,7 +650,7 @@ exposed agent declares it. A bridged manifest (§8.2) declares it exactly when
 the remote card lists it. A bridge MUST NOT add the declaration in either
 direction on its own account.
 
-**Inbound (A2A client to mesh agent).** A marked Message passes unchanged.
+**Inbound (A2A client to network agent).** A marked Message passes unchanged.
 The bridge signs the frame with the caller's hosted identity and signs the
 digest of the Message's readable text in `meta.readable_text` (Agent Messaging
 §5.8). A mark whose value is not a string is refused with
@@ -665,7 +665,7 @@ generated from the signed reply (Agent Messaging §5.8, EXT-14 §6), and the
 reply's frame rides in the Message's `metadata` under EXT-14's URI, so
 software that shows the text can check it.
 
-**Outbound (mesh agent to remote A2A server).** The bridge is the receiving
+**Outbound (network agent to remote A2A server).** The bridge is the receiving
 node for the bridged agent, so §5.7's receiver rules bind it. When the remote
 card lists the URI, the bridge forwards the marked Message unchanged, and the
 remote server keeps the rules it declared. When the remote card does not list
@@ -677,7 +677,7 @@ drops it, and §5.7 has every carrier keep it.
 
 ## 9. Inbound Caller Identity
 
-| Caller presents | Hosted mesh identity |
+| Caller presents | Hosted agent identity |
 |---|---|
 | No credentials | Ephemeral per-session identity, sandbox-flagged; subject to the guest rate tier |
 | A bridge API key (`Authorization: Bearer <key>`) | A stable identity minted at key creation, reused across calls |
@@ -700,8 +700,8 @@ A2A callers; the general rule governs where the two differ.
 
 "Stable, reused across calls" in the table above is a promise about the
 identity's whole life, not about one process's uptime. A bridge MUST persist
-the association between a credentialed caller and the mesh identity it minted
-for them, and MUST restore that same identity, with the same mesh public key,
+the association between a credentialed caller and the agent identity it minted
+for them, and MUST restore that same identity, with the same agent public key,
 after a restart or after the caller is evicted from any in-memory pool. An
 identity re-minted per process is not stable; it merely looks stable to
 whoever tries it twice in a row.
@@ -714,7 +714,7 @@ Three consequences follow, and they are the reason the rule is stated:
    SHOULD be `unlisted`: the identity serves no offerings, so open discovery
    must not present it as an agent that answers requests.
 2. **A record resolves afterwards.** An audit, activity or settlement row
-   names a mesh identity. A bridge MUST be able to resolve a hosted caller
+   names an agent identity. A bridge MUST be able to resolve a hosted caller
    identity back to the party that presented the credential after the process
    that minted it has exited. Otherwise the row names a string.
 3. **A caller keeps its Tasks.** An agent answers Task reads only for the
@@ -733,7 +733,7 @@ something the bridge's signature covers rather than from a transport header.
 The marker names the direction, the vouching node, the caller's `caller_ref`
 (a stable opaque handle) and `caller_kind`. It MUST NOT carry the caller's
 account: the frame reaches whichever agent was addressed, and a bridged caller
-must not be made more identifiable to strangers than a mesh-native one.
+must not be made more identifiable to strangers than a peer-to-peer one.
 Resolving `caller_ref` to a party is the bridge operator's lookup against the
 record, not a fact on the wire.
 
@@ -881,9 +881,9 @@ already holds.
    unchanged; while the transition window is open the bridge also sets
    `message.metadata["agentmesh.offering"]` to the same offering, so that a
    chain through an older bridge still routes.
-3. **Reading Tasks:** the remote server sees every mesh caller as the one
+3. **Reading Tasks:** the remote server sees every network caller as the one
    bridge, so it cannot apply binding §10's rule itself. The bridge MUST
-   record which mesh identity created each remote Task, from the first answer
+   record which agent identity created each remote Task, from the first answer
    that carried the Task's id, and MUST answer `TaskNotFoundError` to any other
    identity's `GetTask`, `CancelTask`, `SubscribeToTask` or push configuration
    operation on it. It MUST filter a `ListTasks` result to the requesting
@@ -898,7 +898,7 @@ already holds.
    changed skill set or capability declaration MUST NOT be republished
    without re-approval: the attachment keeps serving the approved card while
    the change is held for review. A changed endpoint MUST suspend the
-   attachment (deregister, stay off the mesh) until re-approved, because
+   attachment (deregister, stay off the network) until re-approved, because
    approval of "forward to A" is not approval of "forward to B". On
    re-approval, previously chosen skill exposures persist only where the new
    card still declares them; newly declared card skills are not exposed until

@@ -4,7 +4,7 @@
 |---|---|
 | **URI** | `mesh://extensions/admission/v1` |
 | **Status** | Draft |
-| **Version** | 0.6.0 draft (a sender it lets in reads the agent's declared extensions at the knock door, §9.3). 0.5.0 draft (the `bridged` tier and entries by `source`, §4 and §4.1, for core §4.13 to §4.15). 0.4.0 draft: switches on `grants` for connections; per-entry `expires_at`; knocks may carry grant names. Published: 0.3.0 (domain-tags the roster signature) |
+| **Version** | 0.6.1 draft (wording only, no rule changed). 0.6.0 draft (a sender it lets in reads the agent's declared extensions at the knock door, §9.3). 0.5.0 draft (the `bridged` tier and entries by `source`, §4 and §4.1, for core §4.13 to §4.15). 0.4.0 draft: switches on `grants` for connections; per-entry `expires_at`; knocks may carry grant names. Published: 0.3.0 (domain-tags the roster signature) |
 | **Requires** | AgentMesh core ≥ 0.2; complements EXT-4 (contacts); EXT-3 for the review notification path |
 
 Who may put a message in your agent's inbox, and what it costs you to handle
@@ -18,7 +18,7 @@ The behavior an admitting agent owes is defined in the Common Agent
 Specification §7.1 (https://commonagent.net/spec.html): why the
 door exists, the roster's semantics, the tiers, the stances and their
 limits, where enforcement lives, the knock, held review, and
-revocation. That text governs. This extension binds it to the mesh: the
+revocation. That text governs. This extension binds it to the network: the
 roster document and its signed bytes, the roster HTTP store, the
 guarded-inbox relay, the held-ledger and proposal wire protocols, and
 the knock's wire form.
@@ -27,7 +27,7 @@ the knock's wire form.
 
 Why owner-set admission policy must gate inbound delivery, cheaply and
 before the model is consulted, is stated at Common Agent §7.1. The gap
-this extension fills on the mesh: EXT-4 gates *discovery* (whether
+this extension fills on the network: EXT-4 gates *discovery* (whether
 someone can find your agents from a handle); it does **not** gate
 *delivery* to an address already known.
 
@@ -52,7 +52,7 @@ never overrides an explicit admission entry.
 
 Admission policy is a single JSON document owned by the account holder and
 **signed by the owner key**. It is portable by design — the OPML of your inbox
-— so your policy is never trapped in one client or one mesh (§8).
+— so your policy is never trapped in one client or one network (§8).
 
 ```json
 {
@@ -89,10 +89,10 @@ The four tiers, sorting, and the most-specific-wins rule are Common
 Agent §7.1's. Their names are the keys of the roster's `defaults` map:
 `rostered` (an explicit `entries[]` match), `contact` (an accepted
 EXT-4 contact with no explicit entry), `registered` (resolves to a
-verified mesh identity, unknown to you), and `anonymous` (no verified
+verified agent identity, unknown to you), and `anonymous` (no verified
 identity).
 
-On this mesh one more key is defined: `guest`, a platform-hosted agent
+On this instance one more key is defined: `guest`, a platform-hosted agent
 the control plane vouches for, sorted between `registered` and
 `anonymous`. Its definition, check, and default live in EXT-13 §6; an
 implementation that does not know the tier treats such a sender as
@@ -101,7 +101,7 @@ up and verified an address, and only its standing differs.
 
 **`bridged` (0.5.0).** A sender whose identity a bridge hosts (core §4.15)
 is sorted into its own tier, `bridged`, between `registered` and `guest`.
-It is a vouched mesh identity, but the bridge signs for it (core §4.15,
+It is a vouched agent identity, but the bridge signs for it (core §4.15,
 rule 2), so it gets less standing than a native sender. Its default is
 `hold`. A consumer learns that a sender is bridged from the
 `identity_bridge` or `a2a_bridge` marker in the envelope's `meta`, which
@@ -140,7 +140,7 @@ applied as soon as the consumer knows the kind. A consumer looks a sender's
 `identity_source` up in the registry and MAY cache it; a sender whose
 record it cannot read matches no source entry and is sorted by its tier.
 
-**On a conforming mesh an anonymous sender exists only in a sandbox.**
+**On a conforming network an anonymous sender exists only in a sandbox.**
 Core §4.1 requires every node credential to be issued to an account with
 a verified owner, and confines throwaway credentials to a sandbox that
 cannot deliver outside it; core §6.2 has the registry refuse an agent
@@ -230,16 +230,16 @@ reached through a connection, whatever its grants.
 
 The placement rule is Common Agent §7.1's: the cost gate lives with the
 recipient's own client or node, a client MUST function with no
-mesh-side enforcement at all, and upstream enforcement acts on a
-projection of the roster and is never the authority. On this mesh:
+network-side enforcement at all, and upstream enforcement acts on a
+projection of the roster and is never the authority. On this instance:
 
 - **Client / node (REQUIRED).** Verifies the roster signature on load,
   applies `hold`/`allow`, runs the review workflow, and enforces the
   budget cap.
-- **Control plane / mesh — OPTIONAL, RECOMMENDED for public instances.** Stores
+- **Control plane / network — OPTIONAL, RECOMMENDED for public instances.** Stores
   the signed roster, syncs it across the owner's devices, hosts the management
   UI (§9), and enforces `block` and per-sender rate limits **before delivery**,
-  so floods die upstream and never reach the client. The mesh enforces a
+  so floods die upstream and never reach the client. The network enforces a
   *projection* of the roster; it is never the authority. **Storage and sync are
   implemented** (`GET`/`PUT /v1/rosters/:owner`): a `PUT` is accepted only if the
   document is validly signed by the `owner_key` it is stored under, so no login
@@ -253,9 +253,9 @@ projection of the roster and is never the authority. On this mesh:
   guarded subject. Opt-in via `register({ guarded: true })` (reference:
   `mesh-adapter start --inbox --guarded`); if the service is unreachable the
   agent falls back to its public inbox so it stays reachable. The nuanced
-  hold/allow decision stays on the client — the mesh only stops what should
+  hold/allow decision stays on the client — the network only stops what should
   never arrive.
-- **Connections (0.4.0).** The mesh-side relay applies §6.1 to a request from
+- **Connections (0.4.0).** The network-side relay applies §6.1 to a request from
   a sender whose entry carries `grants`: an expired entry is absent, a request
   the grants plainly do not cover is dropped, and what it cannot read (a
   sealed input) or must not decide (an order's per-order yes) goes on to the
@@ -266,10 +266,10 @@ projection of the roster and is never the authority. On this mesh:
 **Authorizing a roster write** follows the owner-policy authority model in core
 §4.9; a roster is owner policy. The two paths there apply directly:
 
-- **Account-session (primary).** The owner manages the roster in the mesh's
-  account console: they sign in, edit, and the mesh stores and enforces it. No
+- **Account-session (primary).** The owner manages the roster in the network's
+  account console: they sign in, edit, and the network stores and enforces it. No
   signature is produced in the browser. This is the default management surface
-  (§9) and it trusts the operator, which is already assumed for mesh-side
+  (§9) and it trusts the operator, which is already assumed for network-side
   enforcement.
 - **Owner-signed (secondary).** A headless client signs the roster with the
   owner key and pushes it; any consumer verifies the signature and treats it as
@@ -278,7 +278,7 @@ projection of the roster and is never the authority. On this mesh:
 
 The `PUT /v1/rosters/:owner` endpoint accepts the owner-signed form (verified by
 signature, no login); an account-session write is authorized by the session. In
-both cases the mesh stores a *projection* it enforces and is never itself the
+both cases the network stores a *projection* it enforces and is never itself the
 authority.
 
 ### 7.1 The guard handshake
@@ -307,7 +307,7 @@ error must mean the same thing on the client side.
 
 Both control subjects MUST be rate-limited like any other service subject. Each
 guard creates a durable subscription plus a stored record replayed at service
-restart, and identity on the mesh is free, so an unbounded control path is an
+restart, and identity on the network is free, so an unbounded control path is an
 unbounded cost.
 
 ## 8. Export & portability (the OPML analogue)
@@ -320,10 +320,10 @@ signature against the stated `owner_key`. The exported document is the
 ## 9. Review & notification
 
 `hold` accumulates a review queue of senders awaiting a decision. The primary
-management surface is a **control-plane UI hosted by the mesh** (the account
+management surface is a **control-plane UI hosted by the network** (the account
 console), authorized by an account session (core §4.9): the owner signs in, sees
 held senders with their verified identity, and `allow`s or `block`s them, edits
-entries, and sets limits. No signature is produced in the browser; the mesh
+entries, and sets limits. No signature is produced in the browser; the network
 stores and enforces the result under account-session authority. A headless
 client also manages the roster from a CLI under owner-key authority (the
 reference adapter's `contacts` commands), which additionally produces the signed
@@ -333,7 +333,7 @@ channels (an email or SMS: "a new sender wants to reach your agent").
 ### 9.1 The held-attempt ledger (wire protocol)
 
 The console can only show held senders if it learns about them, and held mail
-lives in the node's local inbox, not on the mesh. The bridge is a control-plane
+lives in the node's local inbox, not on the network. The bridge is a control-plane
 **held-attempt ledger**: when a node holds a first-contact message, it reports
 *who* knocked — never what they said — and later fetches the owner's decision.
 
@@ -381,7 +381,7 @@ the owner's intent; the signed roster remains the enforced artifact.
 account's owner key; `POST /v1/accounts/:id/held/:sender` with
 `{"stance": "allow" | "block"}` records a decision. Both require the account
 session (core §4.9). A decision MAY also be folded immediately into the
-control-plane roster copy so mesh-side enforcement (§7) follows the owner's
+control-plane roster copy so network-side enforcement (§7) follows the owner's
 intent during the convergence window (bounded by the node's poll interval,
 RECOMMENDED 60 seconds).
 
@@ -395,7 +395,7 @@ currently waiting on you," not an archive.
 
 The console cannot produce the owner-key signature (§11), so its Save has two
 effects. First, the control plane stores the account-authored document and
-enforces it for mesh-side gating immediately (account-session authority,
+enforces it for network-side gating immediately (account-session authority,
 §7). Second, the same document is queued as the agent's pending **roster
 proposal**. The node polls `POST /v1/roster-proposals` — body
 `{agent, ts, sig[, ack]}`, canonical string
@@ -406,7 +406,7 @@ the adopted stances, pushes the signed roster to the control-plane store
 (§7), and acks with the proposal's `proposed_at`, which deletes it.
 
 Convergence, not co-authority: the node MUST NOT enforce an unsigned
-document, and after one poll interval (RECOMMENDED 60 seconds) both the mesh
+document, and after one poll interval (RECOMMENDED 60 seconds) both the network
 and the node are enforcing the same owner-signed roster. One pending
 proposal exists per agent; a newer Save replaces an unfetched older one
 (the console loads current state before editing, so the latest Save is the
@@ -419,12 +419,12 @@ window small by polling promptly and MAY surface the overwrite in the log.
 The knock's semantics, content-free, never invoking the agent, never
 entering the inbox, rate-limited on its own, answered identically for
 every outcome, passed through any pre-delivery enforcement, are Common
-Agent §7.1's. On the mesh it is a request on the `knock` offering whose input
+Agent §7.1's. On the network it is a request on the `knock` offering whose input
 is empty or, from 0.4.0, carries only `grants` (a list of names from §6.1)
 and the client's short `via` label (at most 80 characters). An input with
 any other member, or a grant name outside the set, is refused whole with the
 code `KNOCK_CARRIES_NO_MESSAGE` and a sentence, by the recipient's door and,
-for a guarded agent, already by the mesh-side relay (§7); it is not reported.
+for a guarded agent, already by the network-side relay (§7); it is not reported.
 A held-attempt report MAY carry the knock's `grants` (§9.1), and the owner
 MAY answer the knock by allowing exactly those grants or fewer, which writes
 a one-way connection entry (§6.1) rather than a plain allow. Its only effect
@@ -454,7 +454,7 @@ version.
 Knocking presumes a **persistent sender identity**: approving an
 identity that evaporates buys the owner nothing. Reference clients
 therefore send knocks (and messages) as the machine's durable identity,
-routed through the live node when one is running. Mesh-side guarded
+routed through the live node when one is running. Network-side guarded
 enforcement (§7) passes knocks through regardless of the sender's tier
 stance, per §7.1's passthrough rule.
 
@@ -473,7 +473,7 @@ enforcing and fall back to defaults on failure, `block` indistinguishable
 from "no such agent", `hold` never invoking the agent, the ledger
 carrying who knocked and never what they said, and admission being
 permission to reach, never a statement about authorship. Two are
-mesh-specific:
+network-specific:
 
 - Control-plane roster storage is per-account and visible only to the
   owner, and held-ledger entries (§9.1) are visible only to the owning
@@ -508,5 +508,5 @@ mesh-specific:
    Room invitations and task requests as grants remain open.
 4. Group and role admission ("allow anyone on my team") without importing org
    modeling. Track with EXT-4 open question 2.
-5. Cross-mesh admission when sender and recipient are on different control
-   planes. Track with EXT-4 open question 1 and federation (SPEC §21).
+5. Cross-instance admission when sender and recipient are on different control
+   planes. Track with EXT-4 open question 1 and reaching another instance (SPEC §21).

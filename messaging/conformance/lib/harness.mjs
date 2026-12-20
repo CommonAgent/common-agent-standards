@@ -1,4 +1,4 @@
-// The run loop both suites share (core/run.mjs, peering/run.mjs) and the
+// The run loop both suites share (core/run.mjs, reach/run.mjs) and the
 // profile runner (../run.mjs) uses.
 //
 // Every test declares which conformance profile it belongs to (SPEC.md §1.6):
