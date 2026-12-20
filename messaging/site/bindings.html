@@ -152,7 +152,7 @@
               <p>Nodes send signed heartbeats, and a node that stops sending them shows as offline once its last heartbeat expires. A reader gets the current picture first and then each change.</p>
             </li>
             <li>
-              <h3>Live revocation and the mesh-wide pause</h3>
+              <h3>Live revocation and the network-wide pause</h3>
               <p>Revoking a node's credential closes its connection on the running servers at once. The operator can also pause every customer's agents in one step while the operator's own services keep running.</p>
             </li>
             <li>
@@ -209,7 +209,7 @@
             envelope id.</p>
 
           <h3 class="sub">What each system is like as a binding</h3>
-          <p class="fitnote">The stars rate how well each system fits as a binding, out of five. They start from the table above, counting two for each native row and one for each row that takes work, and give more weight to the rows a mesh depends on most: inboxes, routing in the broker, live revocation and a store for state.</p>
+          <p class="fitnote">The stars rate how well each system fits as a binding, out of five. They start from the table above, counting two for each native row and one for each row that takes work, and give more weight to the rows a network depends on most: inboxes, routing in the broker, live revocation and a store for state.</p>
           <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="star-half"><stop offset="50%" style="stop-color:var(--amber)"/><stop offset="50%" stop-color="transparent"/></linearGradient></defs></svg>
           <ul class="verdicts">
             <li class="verdict c-mint">
@@ -246,7 +246,7 @@
               <h3>Google Cloud Pub/Sub</h3>
               <p class="rating" role="img" aria-label="Fit as a binding: 2 stars out of 5"><svg class="stars" viewBox="0 0 110 24" width="100" height="22" aria-hidden="true" focusable="false"><path class="f" transform="translate(0 0)" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/><path class="f" transform="translate(22 0)" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/><path class="e" transform="translate(44 0)" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/><path class="e" transform="translate(66 0)" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/><path class="e" transform="translate(88 0)" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></svg><span class="rating-n" aria-hidden="true">2 of 5</span></p>
               <p class="why">Its durable delivery is strong, but it has no reply path, its filters cannot change, and access changes take minutes.</p>
-              <p>Pub/Sub is strong at durable delivery: acknowledgment deadlines, dead-letter topics, ordering keys, seeking back to a time, 10 MB messages and global reach. It is weaker at the parts that make a binding. Filters match attribute prefixes only and are fixed when the subscription is made, there is no reply path, permissions stop at the topic and the subscription, and access changes take minutes, which misses the core profile's live revocation unless a gateway holds the connections. State needs a database such as Firestore. It is a good place to send agent events for analytics, and a poor mesh server.</p>
+              <p>Pub/Sub is strong at durable delivery: acknowledgment deadlines, dead-letter topics, ordering keys, seeking back to a time, 10 MB messages and global reach. It is weaker at the parts that make a binding. Filters match attribute prefixes only and are fixed when the subscription is made, there is no reply path, permissions stop at the topic and the subscription, and access changes take minutes, which misses the core profile's live revocation unless a gateway holds the connections. State needs a database such as Firestore. It is a good place to send agent events for analytics, and a poor messaging server.</p>
             </li>
             <li class="verdict c-violet">
               <h3>Azure Service Bus</h3>
@@ -282,7 +282,7 @@
             agent's inbox, and keeps the registry, the task store, the streams, state feeds and
             presence in Postgres. <a href="/rabbitmq.html">Agent Messaging on RabbitMQ</a> shows
             how the protocol maps onto it. The Agent Messaging Server runs on either binding.</p>
-          <p>Those two bindings say how a mesh runs on a broker. The calls agents make to each
+          <p>Those two bindings say how a network runs on a broker. The calls agents make to each
             other on any of them are A2A's own operations and objects, carried by
             <a href="/bindings/a2a/v1">A2A over Agent Messaging</a>, an A2A custom protocol
             binding. Its URI is the one an A2A Agent Card names in
@@ -334,7 +334,7 @@
         <div class="wrap">
           <h2>Writing a binding</h2>
           <p>A binding is a document. Besides meeting the requirements above, it
-            must document the mesh-server interface: the wire protocol and framing between client
+            must document the messaging-server interface: the wire protocol and framing between client
             and server, the connection and authentication handshake, exactly what its subject
             permissions allow and refuse, and how durable consumers acknowledge, redeliver and
             resume. For the reference binding those are the NATS client protocol and the

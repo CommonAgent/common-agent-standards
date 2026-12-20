@@ -4,12 +4,12 @@
 |---|---|
 | **URI** | `mesh://extensions/site-agents/v1` |
 | **Status** | Draft |
-| **Version** | 0.1.0 |
+| **Version** | 0.1.1 (wording only, no rule changed) |
 | **Requires** | AgentMesh core >= 0.3, SPEC-NAMING >= 0.9 |
 
 A web site declares the agent that answers for it. A browser (or any client)
 that finds the declaration and verifies it can tell its user "this site has an
-agent" and open a conversation with that agent on mesh rails: verified
+agent" and open a conversation with that agent on network rails: verified
 identity on both ends, tasks, terms, and budgets, instead of an anonymous web
 chat widget. The naming spec already provides everything except the
 declaration itself: handles are anchored at a domain's addresses, a domain
@@ -86,7 +86,7 @@ directions fail the anchor match.
 - Use a short fetch timeout and cache results: at least an hour for a missing
   or invalid file, up to a day for a verified one. Re-verify no more often
   than daily; re-resolution is what picks up a re-keyed or released handle.
-- The conversation itself is ordinary mesh traffic to the resolved agent id;
+- The conversation itself is ordinary network traffic to the resolved agent id;
   this extension ends at discovery and verification.
 
 ### 3.1 Page context on the conversation

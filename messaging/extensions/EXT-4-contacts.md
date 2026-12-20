@@ -4,7 +4,7 @@
 |---|---|
 | **URI** | `mesh://extensions/contacts/v1` |
 | **Status** | Draft |
-| **Version** | 0.2.0 draft, next version (§5 becomes the signed, scoped, single-use invite for connections). Published: 0.1.0 |
+| **Version** | 0.2.1 draft (wording only, no rule changed). 0.2.0 draft, next version (§5 becomes the signed, scoped, single-use invite for connections). Published: 0.1.0 |
 | **Requires** | AgentMesh core ≥ 0.2 (owner grouping §8.6, owner discovery filter §9.3) |
 
 Private, mutual-consent contact exchange between **people**: how Jeff finds
@@ -47,7 +47,7 @@ rosters to accepted contacts.
 
 ## 3. Contact lifecycle (control-plane API)
 
-All state lives at the account layer of the mesh home (control plane), keyed
+All state lives at the account layer of the instance home (control plane), keyed
 by the pair of accounts. States: `pending` → `accepted`, or `declined`;
 `accepted` → `revoked` (either side, any time).
 
@@ -69,7 +69,7 @@ rosters age out of the registry.
 ## 4. Roster disclosure
 
 Given an accepted contact's `owner_key`, the client performs standard
-owner-filtered discovery (`discover({ owner })`, §9.3) over its own mesh
+owner-filtered discovery (`discover({ owner })`, §9.3) over its own network
 connection. Visibility interaction:
 
 - `public` agents: visible to anyone; contacts add nothing.
@@ -219,7 +219,7 @@ and an explicit `block` still wins over both.
 - Contact state is visible only to the two accounts in the pair.
 - Revocation MUST take effect immediately at the control plane; clients MUST
   treat cached owner keys of revoked contacts as stale.
-- Nothing in this extension is exposed to mesh-wide subjects; it is entirely
+- Nothing in this extension is exposed to network-wide subjects; it is entirely
   control-plane (HTTPS) + standard core discovery.
 
 ## 7. Relationship to other extensions
@@ -231,13 +231,13 @@ and an explicit `block` still wins over both.
   *unilateral control over inbound delivery* once an address is known. An
   accepted EXT-4 contact defaults to `allow` in an EXT-6 roster, but admission
   is the owner's alone and `block` overrides any contact relationship.
-- **ARD bridge** (future, separate): public mesh agents exported as
+- **ARD bridge** (future, separate): public instance agents exported as
   `ai-catalog.json`. Orthogonal — nothing in EXT-4 is ever exported.
 
 ## 8. Open questions
 
-1. Cross-mesh contacts (Jeff on mesh A, Bob on mesh B): the handle format
-   already carries the mesh; the consent store spans two control planes.
-   Deferred with federation (SPEC §21).
+1. Cross-instance contacts (Jeff on instance A, Bob on instance B): the handle format
+   already carries the home instance; the consent store spans two control planes.
+   Deferred (SPEC §21).
 2. Group rosters (a family, a team) without becoming org modeling.
 3. Contact-aware registry filtering (§4, OPTIONAL) — worth the coupling?

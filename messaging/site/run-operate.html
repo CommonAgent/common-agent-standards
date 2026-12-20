@@ -127,7 +127,7 @@ docker compose exec server /entrypoint.sh mesh-admin status</pre>
             back, name the old images and restart. If a release says a step cannot be undone,
             restore the backup instead. On Kubernetes, change the image lines in
             <code>mesh.yaml</code> and apply it; the server uses the <code>Recreate</code>
-            strategy, so two servers never run against one mesh.</p>
+            strategy, so two servers never run against one instance.</p>
         </div>
       </section>
 
@@ -135,9 +135,9 @@ docker compose exec server /entrypoint.sh mesh-admin status</pre>
         <div class="wrap">
           <h2>Backups and restores</h2>
           <h3 class="step">On NATS</h3>
-          <p>The <code>config</code> volume is the whole mesh: the keys, the settings, JetStream's
+          <p>The <code>config</code> volume is the whole instance: the keys, the settings, JetStream's
             data and the audit log. Stop the broker so JetStream's files are consistent, copy the
-            volume, and start again. The mesh is down for as long as the copy takes.</p>
+            volume, and start again. The instance is down for as long as the copy takes.</p>
 <pre class="code">docker compose stop server nats
 docker run --rm -v agent-messaging-nats_config:/config -v "$PWD":/backup busybox \
   tar czf /backup/config-2026-10-12.tgz -C /config .
@@ -150,7 +150,7 @@ docker run --rm -v agent-messaging-rabbitmq_config:/config -v "$PWD":/backup bus
   tar czf /backup/config-2026-10-12.tgz -C /config .</pre>
           <p>Messages waiting for agents that are away live in RabbitMQ's own volume,
             <code>rabbitmq-data</code>. Back it up too if waiting mail must survive the loss of a
-            disk. Without it the mesh comes back whole, with empty mailboxes.</p>
+            disk. Without it the instance comes back whole, with empty mailboxes.</p>
           <h3 class="step">Restoring</h3>
           <p>Restore into a new, empty volume, and on RabbitMQ a new, empty database with
             <code>pg_restore</code>, before the server starts. First-run sees that setup is done
