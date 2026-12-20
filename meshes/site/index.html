@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script async src="ga.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Meshes</title>
+  <meta name="description" content="Agent Meshes defines the logical mesh: an association of people, agents and other resources inside one organization, for a purpose, at a point in time, and the connection by which one mesh shares named items with another.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Meshes">
+  <meta property="og:title" content="Agent Meshes">
+  <meta property="og:description" content="Where agents and people work, and how meshes connect.">
+  <meta property="og:url" content="https://commonagent.net/meshes/">
+  <meta property="og:image" content="https://commonagent.net/meshes/brand/png/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Agent Meshes. Where agents and people work, and how meshes connect.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://commonagent.net/meshes/brand/png/og-image.png">
+  <link rel="canonical" href="https://commonagent.net/meshes/">
+  <!-- chrome:head -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
+  <script>
+  (function(){ var t=null; try{ t=localStorage.getItem('dev-theme'); }catch(e){}
+    if(location.hash==='#dark') t='dark'; if(location.hash==='#light') t='light';
+    if(t==='dark') document.documentElement.setAttribute('data-theme','dark'); })();
+  </script>
+  <!-- /chrome:head -->
+</head>
+<body>
+  <div class="layout">
+
+    <!-- chrome:rail -->
+  <aside class="rail" id="rail">
+      <div class="railhead">
+        <a class="brand" href="./" aria-label="Agent Meshes home"><svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="#0F1A1E" stroke="#2A3B40"/><path d="M16 9 8.5 22.5 23.5 22.5Z" fill="none" stroke="#5E7378" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="9" r="4.6" fill="#7CB3FF"/><circle cx="8.5" cy="22.5" r="4.2" fill="#34D399"/><circle cx="23.5" cy="22.5" r="4.2" fill="none" stroke="#F2A93B" stroke-width="2.6"/></svg><span class="wm">Agent <b>Meshes</b></span></a>
+        <button class="iconbtn" id="theme" type="button" aria-label="Switch colour theme"><span class="to-dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z" fill="currentColor"/></svg></span><span class="to-light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M3 13l1.3-1.3M11.7 4.3L13 3"/></g></svg></span><span class="to-dark">Dark</span><span class="to-light">Light</span></button>
+        <button class="iconbtn menubtn" id="menu" type="button" aria-expanded="false" aria-controls="rail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Menu</button>
+      </div>
+      <nav aria-label="Agent Meshes">
+        <details class="sec" open>
+          <summary>Agent Meshes<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="items">
+          <a href="./" class="on" aria-current="page">What it is</a>
+          <a href="spec.html">The specification</a>
+          <a href="schema/mesh.schema.json">The mesh schema</a>
+          <a href="schema/connection.schema.json">The connection schema</a>
+          <a href="examples.html">The examples</a>
+          <a href="versions.html">Versions and changelog</a>
+          <a href="https://github.com/CommonAgent/common-agent-standards/tree/main/meshes">On GitHub<span class="ext" aria-hidden="true">↗</span></a>
+          </div>
+        </details>
+        <details class="sec suite" open>
+          <summary>The Common Agent Standards<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="items">
+          <a href="https://commonagent.net/standards.html">Every standard<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://commonagent.net/spec.html">The Common Agent Specification<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://commonagent.net/composition/">Agent Composition<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentmessaging.ai/">Agent Messaging<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentemailing.ai/">Agent Emailing<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentnaming.ai/">Personal Agent Naming<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentmandate.net/">Agent Mandate<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentrfp.net/">Agent RFP<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentsow.com/">Agent SoW<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentnda.net/">Agent NDA<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentreputations.com/">Agent Reputations<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentprocesses.ai/">Agent Processes<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentroles.ai/">Agent Roles<span class="ext" aria-hidden="true">↗</span></a>
+          <a href="https://agentcollab.dev/">Agent Collab<span class="ext" aria-hidden="true">↗</span></a>
+          </div>
+        </details>
+      </nav>
+      <div class="foot">Agent Meshes is one of the <a href="https://commonagent.net/">Common Agent Standards</a>. It describes the place where agents and people work, where <a href="https://commonagent.net/spec.html">the Common Agent Specification</a> describes one agent. Sponsored by <a href="https://agentmesh.ai/">AgentMesh</a>.</div>
+    </aside>
+  <!-- /chrome:rail -->
+
+    <main class="main">
+
+      <header class="herobg">
+      <div class="wrap hero">
+        <div class="hero-grid">
+          <div>
+            <h1>Agent Meshes</h1>
+            <p class="lede">Agent Meshes defines the logical mesh: an association of people, agents and
+              other resources inside one organization, for a purpose, at a point in time. It has the
+              material its members share, the rules every agent in it must meet, and a lifetime.</p>
+            <p class="also">It also defines the connection: a grant, for a limited time, by which one
+              mesh shares named items with another. A mesh is described by one JSON document, and a
+              connection by another. It requires no particular network, harness, model or vendor.</p>
+            <div class="cta">
+              <a class="btn btn-primary" href="spec.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Read the specification</a>
+              <a class="btn btn-ghost" href="schema/mesh.schema.json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/><path d="M9 13h6M9 17h4"/></svg>The mesh schema</a>
+              <a class="btn btn-ghost" href="examples.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></svg>The examples</a>
+            </div>
+            <p class="version">This is <!-- spec:version -->Agent Meshes 0.1.0-draft<!-- /spec:version -->, a working draft.</p>
+          </div>
+
+          <figure class="emblem-hero" aria-hidden="true">
+            <img src="brand/emblem.svg" alt="" width="240" height="240">
+          </figure>
+        </div>
+      </div>
+      </header>
+
+      <section class="band">
+        <div class="wrap">
+          <p class="kicker">What a mesh is</p>
+          <h2>The place where the work happens</h2>
+          <p>The Common Agent Specification describes one agent. Agent Processes describes a piece of
+            work that agents and people do in order. Neither describes the place where that work
+            happens: who is in the room, which agents are offered there, what they may read, and who
+            else can see in. Agent Meshes is that place.</p>
+          <p>A mesh composes; it does not own. An organization owns its agents, processes and records,
+            often through its units, such as departments and teams. A mesh brings a selection of them
+            together for one purpose. The same agent can be offered in many meshes at once, and leaves
+            none of them when one closes.</p>
+          <div class="cards three">
+            <div class="card">
+              <span class="chip c-blue"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+              <h3>Who is in it, and what it offers</h3>
+              <p>Its members, as units or persons, each an owner or a participant. The agents and
+                processes it makes available, and the units they were drawn from. The records and
+                files it keeps, each either its own version or the organization's.</p>
+            </div>
+            <div class="card">
+              <span class="chip c-amber"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
+              <h3>What every offered agent must meet</h3>
+              <p>A mesh's rules are tests every offered agent must pass to be used in it, such as where
+                the agent runs, whether it holds a named certification like SOC 2, and the
+                organization's standing for it. An agent that fails a rule is paused in that mesh, and
+                is unaffected in every other.</p>
+            </div>
+            <div class="card">
+              <span class="chip c-violet"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+              <h3>A lifetime</h3>
+              <p>When it started, an optional end, and a state, open or closed. Nothing new starts in a
+                closed mesh. Its work, material and records remain, and keep their mesh.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <p class="kicker">Four kinds of mesh</p>
+          <h2>Personal, unit, working and stewardship</h2>
+          <table class="map prose">
+            <tr><th>Kind</th><th>What it is</th></tr>
+            <tr><td>Personal</td><td>Exactly one for each person in each organization, made by the host when the person joins. It has exactly one member, the person, and holds that person's own agents and material.</td></tr>
+            <tr><td>Unit</td><td>Exactly one for each unit that has one. It starts with the unit's people as members and the unit's agents and processes as its offers, and ends when the unit is removed.</td></tr>
+            <tr><td>Working</td><td>Any number, made by any person in the organization. It is put together for one purpose, such as a project or a client account, and usually has an end.</td></tr>
+            <tr><td>Stewardship</td><td>At most one per organization. It is where the organization looks after its agents: admitting, checking and watching them. Every person in the organization is a member.</td></tr>
+          </table>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <p class="kicker">Connections</p>
+          <h2>Two meshes work together without becoming one</h2>
+          <p>The sharing mesh grants the receiving mesh the use of named items, in one direction, until
+            a set time. A connection names every item it shares, and nothing else in the sharing mesh
+            becomes visible. It must have an end, and either end's owners may end it earlier, which
+            stops access at once.</p>
+          <p>A shared item is not passed on: an item a mesh receives must not be shared onward through
+            that mesh's own connections. It is used under the receiving mesh's rules and must also pass
+            the sharing mesh's rules. Work done with it belongs to the receiving mesh. The owners of
+            the sharing mesh can learn who can reach what they share.</p>
+          <p class="aside">When the two meshes belong to different organizations, the proposal and the
+            acceptance are each an act of an organization, and each should be signed by a holder whose
+            Agent Mandate authorizes it, so that the other side can check it.
+            See <a href="spec.html#7-connections">section 7 of the specification</a>.</p>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <p class="kicker">What it requires</p>
+          <h2>Constraints on the host that keeps the meshes</h2>
+          <p>The rules of this standard are constraints on whoever keeps the mesh documents, called the
+            host: who may see a mesh, who may use what it offers, where work done in it belongs, and
+            what may cross a connection. The host enforces them at the point where data is read or work
+            is started, and not only in what it displays.</p>
+          <table class="map prose">
+            <tr><th>Constraint</th><th>In the specification's words</th></tr>
+            <tr><td>The organization is the ceiling</td><td>What a mesh offers and allows is a subset of what its organization offers and allows. A mesh narrows; it never adds.</td></tr>
+            <tr><td>Visibility</td><td>Only members may read a mesh's material, exchanges and work. To anyone else, the host answers as it answers for a mesh that does not exist, so that not even its name is disclosed.</td></tr>
+            <tr><td>Use</td><td>A person may use an agent in a mesh only if they are a member, the mesh offers the agent, and the agent passes the mesh's rules.</td></tr>
+            <tr><td>Where work belongs</td><td>Every piece of work records exactly one mesh, the one it was started in, and that record does not change afterwards.</td></tr>
+          </table>
+          <p class="aside">A host conforms when every document it writes validates against the schemas,
+            all twenty-three constraints hold for every request it answers, and a mesh that a reader
+            may not see is answered exactly as a mesh that does not exist.
+            See <a href="spec.html#9-conformance">section 9</a>.</p>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <p class="kicker">Not the mesh of Agent Messaging</p>
+          <h2>A logical mesh, not an infrastructure mesh</h2>
+          <p>The mesh of Agent Messaging is an infrastructure mesh: the nodes, agents, registries and
+            services that carry messages. The mesh of this specification is a logical mesh: an
+            association of resources for a purpose, over a period of time. The two are independent. One
+            infrastructure mesh carries many logical meshes, and a logical mesh's agents may be reached
+            over any infrastructure mesh, or none.</p>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <p class="kicker">Still open</p>
+          <h2>Four questions this draft does not settle</h2>
+          <ul class="reqs">
+            <li>Can a person from outside the organization be a member?</li>
+            <li>Should sharing pause until a new organization is agreed to?</li>
+            <li>What may an administrator do with a personal mesh when its person leaves?</li>
+            <li>Should a mesh document move between hosts?</li>
+          </ul>
+          <p class="aside">Section 10 of <a href="spec.html#10-open-questions">the specification</a> states each one.</p>
+          <div class="cta">
+            <a class="btn btn-ghost" href="versions.html">Versions and changelog</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- chrome:footer -->
+  <footer class="sitefoot">
+        <div class="wrap">
+          <span>Agent Meshes</span>
+          <a href="spec.html">The specification</a>
+          <a href="schema/mesh.schema.json">The mesh schema</a>
+          <a href="schema/connection.schema.json">The connection schema</a>
+          <a href="examples.html">The examples</a>
+          <a href="versions.html">Versions</a>
+          <a href="https://github.com/CommonAgent/common-agent-standards/tree/main/meshes">GitHub</a>
+          <a href="https://commonagent.net/">The Common Agent Standards</a>
+          <span>Sponsored by <a href="https://agentmesh.ai/">AgentMesh</a></span>
+        </div>
+      </footer>
+  <!-- /chrome:footer -->
+
+    </main>
+  </div>
+  <!-- chrome:script -->
+  <script>
+  (function(){ var r=document.documentElement;
+    document.getElementById('theme').addEventListener('click', function(){
+      var dark = r.getAttribute('data-theme')!=='dark';
+      if(dark) r.setAttribute('data-theme','dark'); else r.removeAttribute('data-theme');
+      try{ localStorage.setItem('dev-theme', dark?'dark':'light'); }catch(e){} });
+    var rail=document.getElementById('rail'), mb=document.getElementById('menu');
+    mb.addEventListener('click', function(){ var o=rail.classList.toggle('open'); mb.setAttribute('aria-expanded', o?'true':'false'); });
+  })();
+  </script>
+  <!-- /chrome:script -->
+</body>
+</html>
