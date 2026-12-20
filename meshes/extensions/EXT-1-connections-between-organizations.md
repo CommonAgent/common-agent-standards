@@ -35,7 +35,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted a
 The two meshes may be kept by different hosts.
 
 8. The receiving mesh's host enforces who may use a shared item: its members, under its rules and allowances (Agent Meshes rules 9 and 19).
-9. The sharing mesh's host enforces the connection at the shared item: it admits a request for the item only while the connection is open, only from the receiving mesh's organization, and only when the item still passes the sharing mesh's rules. It refuses everything else as it refuses a request for an item that is not shared.
+9. The sharing mesh's host enforces the connection at the shared item, however the request reaches it: it admits a request for the item only while the connection is open, only from the receiving mesh's organization, and only when the item still passes the sharing mesh's rules. It refuses everything else as it refuses a request for an item that is not shared.
 10. The sharing mesh's host keeps the record of use that Agent Meshes rule 20 describes: that its item was used, and by whom, without the work's content.
 
 A connection decides what may be used. The network only carries it. Where the agents talk over [Agent Messaging](../../messaging/SPEC.md), the receiving organization's agents reach a shared agent through an export between the two tenants of one instance, or by reaching it on another instance. Neither of those opens anything that the connection does not name.

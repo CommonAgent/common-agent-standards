@@ -45,7 +45,8 @@
       "type": "object",
       "properties": {
         "drawn_from": { "type": "array", "items": { "type": "string" } },
-        "agents": { "type": "array", "items": { "type": "string" } },
+        "agents": { "type": "array", "items": { "type": "string" }, "description": "Each a handle, or the https address of an A2A Agent Card." },
+        "card_digests": { "type": "object", "additionalProperties": { "type": "string" } },
         "processes": { "type": "array", "items": { "type": "string" } }
       }
     },
