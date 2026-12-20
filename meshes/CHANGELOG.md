@@ -4,6 +4,10 @@ Versions of Agent Meshes tagged in this repository, newest first. A version is
 tagged as `meshes-v` followed by the version, and the text in this folder at
 that tag is the text of that version.
 
+## 0.3.2-draft (2026-12-20)
+
+The subtitle and the pages of commonagent.net/meshes/ are rewritten in plain, full sentences. No rule changes.
+
 ## 0.3.1-draft (2026-12-20)
 
 No change to the text of the specification. This version republishes commonagent.net/meshes/ with plainer descriptions of the two examples, and a corrected link to section 7.

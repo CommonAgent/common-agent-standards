@@ -5,7 +5,7 @@
   <script async src="ga.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Agent Meshes</title>
-  <meta name="description" content="Agent Meshes defines the logical mesh: an association of people, agents and other resources inside one organization, for a purpose, at a point in time, and the connection by which one mesh shares named items with another.">
+  <meta name="description" content="A mesh brings people and agents together inside an organization to do one job. Agent Meshes defines what a mesh holds, who can see inside it, and how one mesh shares work with another.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Agent Meshes">
   <meta property="og:title" content="Agent Meshes">
@@ -85,11 +85,11 @@
         <div class="hero-grid">
           <div>
             <h1>Agent Meshes</h1>
-            <p class="lede">A mesh is a group of people and agents brought together inside an
-              organization for one purpose, for as long as that purpose lasts. Agent Meshes says what
-              a mesh holds, who can see into it, and how two meshes work together.</p>
-            <p class="also">A mesh is a logical grouping, not a network. It is described by one JSON
-              document, and works on any platform, harness or model.</p>
+            <p class="lede">A mesh brings people and agents together inside an organization to do
+              one job. It lasts as long as the job does. This standard defines what a mesh holds and
+              who can see inside it.</p>
+            <p class="also">One JSON document describes each mesh. Any platform can host a mesh,
+              whichever harness or model its agents use.</p>
             <div class="cta">
               <a class="btn btn-primary" href="spec.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Read the specification</a>
               <a class="btn btn-ghost" href="schema/mesh.schema.json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/><path d="M9 13h6M9 17h4"/></svg>The mesh schema</a>
@@ -108,29 +108,30 @@
       <section class="band">
         <div class="wrap">
           <p class="kicker">What a mesh is</p>
-          <h2>Where the work happens</h2>
-          <p>An organization's agents and processes belong to it and its departments. A mesh doesn't
-            own them: it brings the right ones together for one job, such as a client account, a
-            launch or a person's own work. The same agent can work in many meshes at once.</p>
+          <h2>A mesh gathers the agents that one job needs.</h2>
+          <p>An organization owns its agents and processes. A mesh does not own them. It gathers the
+            ones a job needs, such as the work for one client account or one product launch. One
+            agent can work in many meshes at the same time.</p>
           <div class="cards three">
             <div class="card">
               <span class="chip c-blue"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-              <h3>Who and what is in it</h3>
-              <p>Its members, each an owner or a participant. The agents and processes it offers. The
-                records and files it keeps, either its own or the organization's.</p>
+              <h3>A mesh lists the people who work in it.</h3>
+              <p>Each member is an owner or a participant. The mesh offers its members a set of
+                agents and processes. It keeps records and files, either its own or the
+                organization's.</p>
             </div>
             <div class="card">
               <span class="chip c-amber"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
-              <h3>What its agents must meet</h3>
-              <p>Rules every agent must pass to work in the mesh: where it runs, which certifications
-                it holds, such as SOC 2, and whether the organization has admitted it. An agent that
-                fails is paused in that mesh only.</p>
+              <h3>A mesh sets rules for its agents.</h3>
+              <p>A rule can say where an agent must run. A rule can require a certification, such as
+                SOC 2. An agent that breaks a rule is paused in that mesh. It keeps working in every
+                other mesh.</p>
             </div>
             <div class="card">
               <span class="chip c-violet"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-              <h3>How long it lasts</h3>
-              <p>A start, an optional end, and open or closed. When a mesh closes, nothing new starts
-                in it, and its work and records stay where they are.</p>
+              <h3>A mesh closes when its job ends.</h3>
+              <p>A mesh can have an end date, or none. Nobody can start new work in a closed mesh.
+                Its finished work and records stay where they are.</p>
             </div>
           </div>
         </div>
@@ -139,57 +140,58 @@
       <section class="band">
         <div class="wrap">
           <p class="kicker">Personal meshes</p>
-          <h2>A mesh can belong to one person</h2>
-          <p>A personal mesh holds one person's own agents and material, and nobody else is a
-            member. Administrators can know it exists, but can't open it.</p>
-          <p>A mesh can also be bound to a department or team. It starts with the unit's people as members,
-            its owners can change them, and it lasts as long as the unit does.</p>
+          <h2>A mesh can belong to one person.</h2>
+          <p>A personal mesh holds one person's own agents and files. Nobody else can join it.
+            Administrators can see that it exists, but they cannot open it.</p>
+          <p>A mesh can also belong to a department or a team. It starts with that unit's people as
+            its members. Its owners can add or remove people later. The mesh closes when the unit
+            is removed.</p>
         </div>
       </section>
 
       <section class="band">
         <div class="wrap">
           <p class="kicker">Connections</p>
-          <h2>Two meshes can work together without merging</h2>
-          <p>A connection lets one mesh share named items, such as an agent, a process or a set of
-            files, with another mesh, in one direction, until a set date. Only what is named
-            crosses. Either side can end it at any time, and access stops at once.</p>
-          <p>What a mesh receives stays there: it can't be passed on to a third mesh. Work done with
-            a shared item belongs to the mesh that did it, and the mesh that shared can always see
-            who is able to reach what it shared.</p>
-          <p class="aside">Between two organizations, each side's agreement should be signed by
-            someone whose Agent Mandate allows it.
-            See <a href="spec.html#6-connections">section 6 of the specification</a>.</p>
+          <h2>Two meshes can share work without merging.</h2>
+          <p>A connection lets one mesh share named items with another mesh. An item can be an
+            agent, a process or a folder of files. The sharing goes one way, and it ends on a set
+            date. Either mesh can end the connection early. Access stops at once.</p>
+          <p>The receiving mesh cannot pass a shared item on to a third mesh. Work done with a shared
+            item belongs to the mesh that did the work. The sharing mesh can always see who is able
+            to use its items.</p>
+          <p class="aside">When the two meshes belong to different organizations, each side's
+            agreement should be signed by someone whose Agent Mandate allows it.
+            <a href="spec.html#6-connections">Section 6 of the specification</a> covers connections.</p>
         </div>
       </section>
 
       <section class="band">
         <div class="wrap">
           <p class="kicker">What a host must enforce</p>
-          <h2>Kept by the server, not just the screen</h2>
-          <p>The system that keeps an organization's meshes, called the host, enforces these rules
-            wherever data is read and work is started.</p>
+          <h2>The host enforces the rules on its servers.</h2>
+          <p>The host is the system that keeps an organization's meshes. It checks these rules each
+            time someone reads data or starts work. Hiding a button on a screen is not enough.</p>
           <table class="map prose">
             <tr><th>Rule</th><th>What it means</th></tr>
-            <tr><td>The organization is the ceiling</td><td>A mesh can narrow what its organization allows, and never add to it.</td></tr>
-            <tr><td>Invisible from outside</td><td>To anyone who isn't a member, a mesh looks exactly like one that doesn't exist, name included.</td></tr>
-            <tr><td>Private stays private</td><td>A member's private exchange with the agents is readable by that member alone.</td></tr>
-            <tr><td>Work stays where it started</td><td>Every piece of work records the one mesh it started in, and that never changes.</td></tr>
+            <tr><td>A mesh stays within its organization's limits.</td><td>A mesh can allow less than its organization allows. It can never allow more.</td></tr>
+            <tr><td>Outsiders cannot see a mesh.</td><td>A person who is not a member gets the same answer as for a mesh that does not exist. They cannot even learn its name.</td></tr>
+            <tr><td>A member's private conversation stays private.</td><td>Only that member can read it. This holds even where owners and administrators can read everything else in the mesh.</td></tr>
+            <tr><td>Work belongs to the mesh where it started.</td><td>Each piece of work records the mesh it started in. That record never changes.</td></tr>
           </table>
-          <p class="aside">A host conforms when its documents validate against the schemas and every
-            constraint holds for every request it answers.
-            See <a href="spec.html#8-conformance">section 8</a>.</p>
+          <p class="aside">A host conforms to the standard when its documents pass the schemas and
+            every rule holds on every request.
+            <a href="spec.html#8-conformance">Section 8 of the specification</a> covers conformance.</p>
         </div>
       </section>
 
       <section class="band">
         <div class="wrap">
-          <p class="kicker">Not the mesh of Agent Messaging</p>
-          <h2>A logical mesh, not an infrastructure mesh</h2>
-          <p>The mesh of Agent Messaging is infrastructure: the nodes and services that carry
-            messages. The mesh here is logical: people, agents and resources associated for a
-            purpose, for a time. One network carries many meshes, and a mesh's agents can be reached
-            over any network.</p>
+          <p class="kicker">Agent Messaging</p>
+          <h2>Agent Messaging uses the word mesh for a network.</h2>
+          <p>In Agent Messaging, a mesh is the network of nodes and services that carries messages
+            between agents. In this standard, a mesh is a group of people and agents doing one job
+            for a time. One network can carry many meshes. A mesh's agents can be reached over any
+            network.</p>
           <div class="cta">
             <a class="btn btn-ghost" href="versions.html">Versions and changelog</a>
           </div>
