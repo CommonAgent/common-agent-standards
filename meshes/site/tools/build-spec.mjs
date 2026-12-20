@@ -242,22 +242,22 @@ ${entries}`;
   const one = (file, id, heading, intro) => {
     const text = read(`examples/${file}`).trimEnd();
     return `<h2 id="${id}">${heading}<a class="hl" href="#${id}" aria-label="Link to this section">#</a></h2>
-<p>${intro} It is <a href="examples/${file}">examples/${file}</a>.</p>
+<p>${intro} <a href="examples/${file}">Download the file</a>.</p>
 <pre><code>${esc(text)}</code></pre>`;
   };
   const body = [
     one("corvid-account.mesh.json", "a-mesh", "A mesh",
-      "A mesh made for one client account. Two units' agents and one process are offered in it, and its rules ask that offered agents run in the host or the organization's own cloud and state that they hold SOC 2."),
+      "Fernhill's mesh for its Corvid Bank account. Sam runs it, and the client services team works in it. It offers a copywriter, a report builder and the monthly client report. Its agents must run on the host or in Fernhill's own cloud, and their vendors must say they hold SOC 2."),
     one("riley-to-corvid.connection.json", "a-connection", "A connection",
-      "A connection from a personal mesh to that mesh. It shares one agent and one set of files until 31 January 2027, and its trail records who proposed it and who accepted it."),
+      "Riley shares a notes agent and a folder of proposals from Riley's personal mesh with the Corvid Bank mesh, until 31 January 2027. Riley proposed it and Sam accepted it."),
   ].join("\n");
   write("examples.html", page({
     file: "examples.html", active: "example",
     title: "The examples: Agent Meshes",
     description: "A mesh document and a connection document, as Agent Meshes defines them.",
     eyebrow: "The examples", h1: "A mesh and a connection",
-    sub: "The two documents of the specification's examples, as they are in the repository.",
-    canon: `${stamp("examples/")} They validate against <a href="schema/mesh.schema.json">the mesh schema</a> and <a href="schema/connection.schema.json">the connection schema</a>. The specification's <a href="spec.html#8-format">section 8</a> defines the format.`,
+    sub: "One mesh and one connection, exactly as they are in the repository.",
+    canon: `${stamp("examples/")} They validate against <a href="schema/mesh.schema.json">the mesh schema</a> and <a href="schema/connection.schema.json">the connection schema</a>. <a href="spec.html#7-format">Section 7 of the specification</a> defines the format.`,
     body,
   }));
 }

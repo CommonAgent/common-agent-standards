@@ -2,7 +2,7 @@
 
 What a logical mesh of people, agents and resources is, and how two meshes connect
 
-**Version:** 0.3.0-draft
+**Version:** 0.3.1-draft
 **Status:** Working Draft
 **Date:** 2026-12-20
 
@@ -286,6 +286,8 @@ A reader of these documents MUST ignore a member it does not know, so that a lat
 ---
 
 ## Change history
+
+**0.3.1-draft, 2026-12-20.** No change to the text of the specification. This version republishes commonagent.net/meshes/ with plainer descriptions of the two examples, and a corrected link to section 7.
 
 **0.3.0-draft, 2026-12-20.** Seven changes drawn from running meshes in practice. The whole organization can be a member. A mesh bound to a unit starts with the unit's people, and its owners may change them. A mesh with no owner named is run by the organization's administrators, and the host records every change to a mesh's members (membership_trail). An attestation rule says whether it accepts a stated certification or only an attested one. The host must be able to say which mesh a run belongs to, wherever it keeps that link. Allowances are an open set of lists, such as harnesses, models and thinking.
 
