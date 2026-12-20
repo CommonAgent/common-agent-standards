@@ -80,8 +80,10 @@ export function rail(active) {
           <div class="items">
           ${a("./", "What it is", "home")}
           ${a("spec.html", "The specification", "spec")}
+          ${a("gateway.html", "The gateway", "gateway")}
           ${a("schema/mesh.schema.json", "The mesh schema", "")}
           ${a("schema/connection.schema.json", "The connection schema", "")}
+          ${a("schema/mesh-card.schema.json", "The card schema", "")}
           ${a("examples.html", "The examples", "example")}
           ${a("versions.html", "Versions and changelog", "versions")}
           ${a(REPO_URL, "On GitHub", "", true)}
@@ -103,8 +105,10 @@ export const footer = `<footer class="sitefoot">
         <div class="wrap">
           <span>Agent Meshes</span>
           <a href="spec.html">The specification</a>
+          <a href="gateway.html">The gateway</a>
           <a href="schema/mesh.schema.json">The mesh schema</a>
           <a href="schema/connection.schema.json">The connection schema</a>
+          <a href="schema/mesh-card.schema.json">The card schema</a>
           <a href="examples.html">The examples</a>
           <a href="versions.html">Versions</a>
           <a href="${REPO_URL}">GitHub</a>

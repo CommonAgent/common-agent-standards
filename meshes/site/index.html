@@ -47,8 +47,10 @@
           <div class="items">
           <a href="./" class="on" aria-current="page">What it is</a>
           <a href="spec.html">The specification</a>
+          <a href="gateway.html">The gateway</a>
           <a href="schema/mesh.schema.json">The mesh schema</a>
           <a href="schema/connection.schema.json">The connection schema</a>
+          <a href="schema/mesh-card.schema.json">The card schema</a>
           <a href="examples.html">The examples</a>
           <a href="versions.html">Versions and changelog</a>
           <a href="https://github.com/CommonAgent/common-agent-standards/tree/main/meshes">On GitHub<span class="ext" aria-hidden="true">↗</span></a>
@@ -172,6 +174,21 @@
 
       <section class="band">
         <div class="wrap">
+          <p class="kicker">Cards and gateways</p>
+          <h2>A mesh can post a card that says how to get in.</h2>
+          <p>A mesh is hidden until its owners list it, to their organization or to anyone. A listed
+            mesh has a card with its purpose, what it can do for others, its rules and how to join.
+            People can ask to join from the card.</p>
+          <p>The card names no agents. Its one address is the mesh's gateway, which takes requests
+            and calls from outside the host and passes them on. Meshes on the same host need no
+            gateway between them.</p>
+          <p class="aside"><a href="spec.html#7-listing-cards-and-joining">Sections 7</a> and
+            <a href="spec.html#8-the-gateway">8 of the specification</a> cover cards and gateways, and <a href="gateway.html">the gateway</a> sets out what a host must do to run one.</p>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
           <p class="kicker">What a host must enforce</p>
           <h2>The host enforces the rules on its servers.</h2>
           <p>The host is the system that keeps an organization's meshes. It checks these rules each
@@ -179,13 +196,13 @@
           <table class="map prose">
             <tr><th>Rule</th><th>What it means</th></tr>
             <tr><td>A mesh stays within its organization's limits.</td><td>A mesh can allow less than its organization allows. It can never allow more.</td></tr>
-            <tr><td>Outsiders cannot see a mesh.</td><td>A person who is not a member gets the same answer as for a mesh that does not exist. They cannot even learn its name.</td></tr>
+            <tr><td>Outsiders cannot see a hidden mesh.</td><td>A person who is not a member gets the same answer as for a mesh that does not exist. They cannot even learn its name. A listed mesh shows them its card and nothing more.</td></tr>
             <tr><td>A member's private conversation stays private.</td><td>Only that member can read it. This holds even where owners and administrators can read everything else in the mesh.</td></tr>
             <tr><td>Work belongs to the mesh where it started.</td><td>Each piece of work records the mesh it started in. That record never changes.</td></tr>
           </table>
           <p class="aside">A host conforms to the standard when its documents pass the schemas and
             every rule holds on every request.
-            <a href="spec.html#8-conformance">Section 8 of the specification</a> covers conformance.</p>
+            <a href="spec.html#10-conformance">Section 10 of the specification</a> covers conformance.</p>
         </div>
       </section>
 
@@ -207,8 +224,10 @@
         <div class="wrap">
           <span>Agent Meshes</span>
           <a href="spec.html">The specification</a>
+          <a href="gateway.html">The gateway</a>
           <a href="schema/mesh.schema.json">The mesh schema</a>
           <a href="schema/connection.schema.json">The connection schema</a>
+          <a href="schema/mesh-card.schema.json">The card schema</a>
           <a href="examples.html">The examples</a>
           <a href="versions.html">Versions</a>
           <a href="https://github.com/CommonAgent/common-agent-standards/tree/main/meshes">GitHub</a>

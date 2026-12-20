@@ -184,7 +184,7 @@ const chip = (k, v) => `<span>${k} <b>${esc(v)}</b></span>`;
   const html = anchored.html.replace(/href="\.\.\/([a-z-]+)\/SPEC\.md"/g, (m, id) => {
     if (!SPECS[id]) throw new Error(`SPEC.md links to ../${id}/SPEC.md, which the site does not know a page for`);
     return `href="${SPECS[id]}"`;
-  }).replace(/href="extensions\//g, `href="${SUITE_REPO}/blob/main/meshes/extensions/`);
+  }).replace(/href="extensions\//g, `href="${SUITE_REPO}/blob/main/meshes/extensions/`).replace(/href="GATEWAY\.md"/g, 'href="gateway.html"');
   if (/href="\.\.\//.test(html)) throw new Error("SPEC.md links to a file outside meshes/ that the site does not carry");
   write("spec.html", page({
     file: "spec.html", active: "spec",
@@ -192,8 +192,36 @@ const chip = (k, v) => `<span>${k} <b>${esc(v)}</b></span>`;
     description: `${TITLE}: ${SUBTITLE}. The full text, version ${VERSION}.`,
     eyebrow: "The specification", h1: TITLE, sub: SUBTITLE,
     metas: `<div class="metas">${chip("version", VERSION)}${chip("date", DATE)}</div>`,
-    canon: `${stamp("SPEC.md")} The schemas are <a href="schema/mesh.schema.json">schema/mesh.schema.json</a> and <a href="schema/connection.schema.json">schema/connection.schema.json</a>. <a href="examples.html">The examples</a> show both formats in use. <a href="versions.html">Versions and changelog</a> lists every version.`,
+    canon: `${stamp("SPEC.md")} The schemas are <a href="schema/mesh.schema.json">schema/mesh.schema.json</a>, <a href="schema/connection.schema.json">schema/connection.schema.json</a> and <a href="schema/mesh-card.schema.json">schema/mesh-card.schema.json</a>. <a href="examples.html">The examples</a> show each format in use. <a href="versions.html">Versions and changelog</a> lists every version.`,
     toc, body: html,
+  }));
+}
+
+// ── the gateway, a companion document ───────────────────────────────────────
+{
+  const gmd = read("GATEWAY.md");
+  const gh = gmd.match(/^# (.+)\n+(?:([^*\n][^\n]*)\n+)?\*\*Version:\*\*[\s\S]*?\*\*Date:\*\*.*\n/);
+  if (!gh) throw new Error("GATEWAY.md does not start with the title and the Version, Status and Date lines");
+  const gTitle = gh[1].trim(), gSub = (gh[2] ?? "").trim();
+  const gVersion = (gh[0].match(/\*\*Version:\*\*\s*(.+)/) ?? [])[1].trim();
+  const gDate = (gh[0].match(/\*\*Date:\*\*\s*(.+)/) ?? [])[1].trim();
+  const part = (ENTRY.parts ?? []).find((p) => p.path === "meshes/GATEWAY.md");
+  if (!part || part.version !== gVersion) throw new Error(`GATEWAY.md carries ${gVersion} and standards.json says ${part?.version}`);
+  const SPECS = { messaging: "https://agentmessaging.ai/spec.html", emailing: "https://agentemailing.ai/spec.html" };
+  const a = anchor(marked.parse(gmd.slice(gh[0].length)));
+  const html = a.html.replace(/href="\.\.\/([a-z-]+)\/SPEC\.md"/g, (m, id) => {
+    if (!SPECS[id]) throw new Error(`GATEWAY.md links to ../${id}/SPEC.md, which the site does not know a page for`);
+    return `href="${SPECS[id]}"`;
+  });
+  if (/href="\.\.\//.test(html)) throw new Error("GATEWAY.md links to a file outside meshes/ that the site does not carry");
+  write("gateway.html", page({
+    file: "gateway.html", active: "gateway",
+    title: `${gTitle}: Agent Meshes`,
+    description: `${gTitle}: ${gSub} Version ${gVersion}.`,
+    eyebrow: "The gateway", h1: gTitle, sub: gSub,
+    metas: `<div class="metas">${chip("version", gVersion)}${chip("date", gDate)}</div>`,
+    canon: `${stamp("GATEWAY.md")} It is part of <a href="spec.html">Agent Meshes</a>, whose section 8 says when a mesh has a gateway.`,
+    toc: a.toc, body: html,
   }));
 }
 
@@ -251,14 +279,18 @@ ${entries}`;
       "Sam owns this mesh. The client services team works in it. It offers a copywriter, a report builder and the monthly client report. Its agents must run on the host or in Fernhill's own cloud. Their vendors must say they hold SOC 2."),
     one("riley-to-corvid.connection.json", "a-connection", "Riley shares work with the Corvid Bank mesh.",
       "This connection shares a notes agent and a folder of proposals from Riley's personal mesh. It ends on 31 January 2027. Riley proposed it, and Sam accepted it."),
+    one("client-reporting.card.json", "a-card", "Fernhill posts a public card for its client reporting mesh.",
+      "Anyone can read this card. It says the mesh builds client reports and checks their charts, and that its agents must hold an audited SOC 2. People at Fernhill can ask to join. Everything else goes through the mesh's gateway."),
+    one("fernhill.agent-meshes.json", "an-index", "Fernhill lists its public cards on its own domain.",
+      "Fernhill serves this file at fernhill.example/.well-known/agent-meshes.json, so a reader can find its public meshes and know Fernhill published them."),
   ].join("\n");
   write("examples.html", page({
     file: "examples.html", active: "example",
     title: "The examples: Agent Meshes",
-    description: "A mesh document and a connection document, as Agent Meshes defines them.",
-    eyebrow: "The examples", h1: "These examples show a mesh and a connection.",
+    description: "A mesh, a connection, a card and an index, as Agent Meshes defines them.",
+    eyebrow: "The examples", h1: "These examples show a mesh, a connection and a card.",
     sub: "",
-    canon: `${stamp("examples/")} Both documents validate against <a href="schema/mesh.schema.json">the mesh schema</a> and <a href="schema/connection.schema.json">the connection schema</a>. <a href="spec.html#7-format">Section 7 of the specification</a> defines the format.`,
+    canon: `${stamp("examples/")} The documents validate against <a href="schema/mesh.schema.json">the mesh schema</a>, <a href="schema/connection.schema.json">the connection schema</a> and <a href="schema/mesh-card.schema.json">the card schema</a>. <a href="spec.html#9-format">Section 9 of the specification</a> defines the format.`,
     body,
   }));
 }

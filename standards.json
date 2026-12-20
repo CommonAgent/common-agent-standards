@@ -19,9 +19,9 @@
       "spec": "common-agent/SPEC.md",
       "domain": "commonagent.net",
       "site": "https://commonagent.net/spec.html",
-      "version": "0.47.0",
+      "version": "0.47.1",
       "status": "Published",
-      "tag": "common-agent-v0.47.0",
+      "tag": "common-agent-v0.47.1",
       "builder": "common-agent/site/tools/build-spec.mjs",
       "summary": "The Common Agent Specification defines what an agent is, in terms anyone can check. An agent holds a key that signs, answers five questions for anyone who asks, declares its standing facts in one signed document, refuses what it does not do with a typed answer, and collects signed records of what others have checked about it.",
       "parts": [
@@ -215,13 +215,14 @@
       "spec": "meshes/SPEC.md",
       "domain": "commonagent.net",
       "site": "https://commonagent.net/meshes/",
-      "version": "0.4.0-draft",
+      "version": "0.5.0-draft",
       "status": "Working Draft",
-      "tag": "meshes-v0.4.0-draft",
+      "tag": "meshes-v0.5.0-draft",
       "builder": "meshes/site/tools/build-spec.mjs",
-      "summary": "Agent Meshes defines the mesh: an association of people, agents and other resources inside one organization, for a purpose, at a point in time, with the material its members share, the rules every agent in it must meet, and a lifetime. It also defines the connection, a grant for a limited time by which one mesh shares named items with another. An extension lets the two meshes belong to different organizations.",
+      "summary": "Agent Meshes defines the mesh: an association of people, agents and other resources inside one organization, for a purpose, at a point in time, with the material its members share, the rules every agent in it must meet, and a lifetime. It also defines the connection, a grant for a limited time by which one mesh shares named items with another. A listed mesh publishes a card that says what it is for and how to get in, and an extension lets two organizations connect their meshes.",
       "parts": [
-        { "name": "EXT-1 Connections between organizations", "path": "meshes/extensions/EXT-1-connections-between-organizations.md", "version": "0.1.0-draft" }
+        { "name": "The gateway", "path": "meshes/GATEWAY.md", "version": "0.1.0-draft" },
+        { "name": "EXT-1 Connections between organizations", "path": "meshes/extensions/EXT-1-connections-between-organizations.md", "version": "0.2.0-draft" }
       ]
     },
     {
