@@ -1,0 +1,26 @@
+{
+  "format": "mesh-v1",
+  "id": "m_corvid_account",
+  "organization": "fernhill.example",
+  "name": "Corvid Bank account",
+  "purpose": "Run the Corvid Bank account: campaigns, reporting and renewals.",
+  "kind": "working",
+  "lifetime": { "starts": "2026-12-01", "ends": "2027-11-30", "state": "open" },
+  "members": [
+    { "unit": "client-services", "role": "participant" },
+    { "person": "sam@fernhill.example", "role": "owner" }
+  ],
+  "offers": {
+    "drawn_from": ["marketing", "analytics"],
+    "agents": ["copywriter.fernhill.example", "report-builder.fernhill.example"],
+    "processes": ["monthly-client-report"]
+  },
+  "material": {
+    "records": { "brand-guidelines": "own", "claims-register": "own", "competitors": "organization" }
+  },
+  "rules": [
+    { "rule": "runs_in", "in": ["host", "organization-cloud"] },
+    { "rule": "attestation", "requires": "SOC 2" }
+  ],
+  "allowances": { "models": ["approved-general", "approved-fast"] }
+}

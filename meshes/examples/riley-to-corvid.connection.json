@@ -1,0 +1,16 @@
+{
+  "format": "mesh-connection-v1",
+  "id": "c_7f2e",
+  "from": { "mesh": "m_personal_riley", "organization": "fernhill.example" },
+  "to": { "mesh": "m_corvid_account", "organization": "fernhill.example" },
+  "items": [
+    { "agent": "notes.riley.fernhill.example" },
+    { "files": "proposals" }
+  ],
+  "until": "2027-01-31T23:59:59Z",
+  "state": "open",
+  "trail": {
+    "proposed": { "by": "riley@fernhill.example", "at": "2026-12-20T16:02:00Z" },
+    "accepted": { "by": "sam@fernhill.example", "at": "2026-12-20T16:40:00Z" }
+  }
+}
