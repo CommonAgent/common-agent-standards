@@ -221,6 +221,7 @@
       "builder": "meshes/site/tools/build-spec.mjs",
       "summary": "Agent Meshes defines the mesh: an association of people, agents and other resources inside one organization, for a purpose, at a point in time, with the material its members share, the rules every agent in it must meet, and a lifetime. It also defines the connection, a grant for a limited time by which one mesh shares named items with another. A listed mesh publishes a card that says what it is for and how to get in, and an extension lets two organizations connect their meshes.",
       "parts": [
+        { "name": "The gateway", "path": "meshes/GATEWAY.md", "version": "0.1.0-draft" },
         { "name": "EXT-1 Connections between organizations", "path": "meshes/extensions/EXT-1-connections-between-organizations.md", "version": "0.2.0-draft" }
       ]
     },
