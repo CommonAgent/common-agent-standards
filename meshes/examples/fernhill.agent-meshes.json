@@ -1,0 +1,7 @@
+{
+  "format": "agent-meshes-index-v1",
+  "organization": "fernhill.example",
+  "cards": [
+    { "name": "Client reporting", "url": "https://host.example/fernhill/meshes/client-reporting/card" }
+  ]
+}

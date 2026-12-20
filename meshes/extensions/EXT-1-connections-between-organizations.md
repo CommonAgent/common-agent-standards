@@ -3,12 +3,12 @@
 | | |
 |---|---|
 | **Extends** | Agent Meshes, section 6 (Connections) |
-| **Version** | 0.1.0-draft |
+| **Version** | 0.2.0-draft |
 | **Status** | Working Draft |
 | **Date** | 2026-12-20 |
 | **Requires** | [Agent Mandate](../../mandate/SPEC.md) |
 
-Agent Meshes lets one mesh share named items with another mesh of the same organization. This extension lets the two meshes belong to different organizations. Every constraint of Agent Meshes section 6 still holds. This extension adds what a connection between two organizations needs: each side's acts are signed under a mandate, the terms are named, the sharing side learns which organizations can reach what it shares, and each host enforces its own end.
+Agent Meshes lets one mesh share named items with another mesh of the same organization. This extension lets the two meshes belong to different organizations. Every constraint of Agent Meshes section 6 still holds. This extension adds what a connection between two organizations needs: each side's acts are signed under a mandate, the terms are named, the sharing side learns which organizations can reach what it shares, and each host enforces its own end. It also lets a mesh's card be read by partner organizations, and lets another organization ask for a connection from that card.
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
 
@@ -35,14 +35,22 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted a
 The two meshes may be kept by different hosts.
 
 8. The receiving mesh's host enforces who may use a shared item: its members, under its rules and allowances (Agent Meshes rules 9 and 19).
-9. The sharing mesh's host enforces the connection at the shared item, however the request reaches it: it admits a request for the item only while the connection is open, only from the receiving mesh's organization, and only when the item still passes the sharing mesh's rules. It refuses everything else as it refuses a request for an item that is not shared.
+9. The sharing mesh's host enforces the connection at its gateway (Agent Meshes section 8). A call for a shared item comes from the receiving mesh's host, signed with a key that holds a mandate in force for the receiving organization. The gateway admits it only while the connection is open, only from the receiving mesh's organization, and only when the item still passes the sharing mesh's rules. It refuses everything else as it refuses a request for an item that is not shared.
 10. The sharing mesh's host keeps the record of use that Agent Meshes rule 20 describes: that its item was used, and by whom, without the work's content.
 
-A connection decides what may be used. The network only carries it. Where the agents talk over [Agent Messaging](../../messaging/SPEC.md), the receiving organization's agents reach a shared agent through an export between the two tenants of one instance, or by reaching it on another instance. Neither of those opens anything that the connection does not name.
+A connection decides what may be used. The receiving mesh's host reaches the sharing mesh's gateway in any way the gateway declares, such as A2A over HTTPS or [Agent Messaging](../../messaging/SPEC.md), and nothing reaches a shared agent except through that gateway.
 
-## 5. Format
+## 5. Partners and the card
 
-A connection between two organizations is a connection document of Agent Meshes section 7.2, whose `from.organization` and `to.organization` differ, with these additions.
+This extension adds a listing, `partners`, to Agent Meshes section 7.1, and lets another organization ask for a connection from a mesh's card.
+
+11. The owners name the partner organizations in the mesh document's `card.partners`. The host MUST serve a `partners` card only to a reader that proves it acts for one of them, by a request signed by a holder of a mandate in force for that organization. The card MUST NOT name the other partners, and MUST be signed as Agent Meshes rule 28 says of a public card.
+12. A `partners` or `public` card MAY carry `connections.agreements`: which of an Agent SoW and an Agent NDA the mesh requires before it shares anything.
+13. Another organization asks for a connection at the mesh's gateway. The request names the asking organization's mesh and the items it asks for, and is signed as section 1 says. Only the sharing mesh proposes a connection (Agent Meshes section 6.3): its owners answer the request by proposing one, or by declining. The proposal and the acceptance also travel between the two gateways.
+
+## 6. Format
+
+A connection between two organizations is a connection document of Agent Meshes section 9.2, whose `from.organization` and `to.organization` differ, with these additions.
 
 ```json
 {
@@ -72,17 +80,20 @@ A connection between two organizations is a connection document of Agent Meshes 
 
 The schema of Agent Meshes ([schema/connection.schema.json](../schema/connection.schema.json)) allows these members.
 
-## 6. Conformance
+## 7. Conformance
 
 A host conforms to this extension when:
 
-1. it meets Agent Meshes, including every constraint of its section 6;
+1. it meets Agent Meshes, including every constraint of its sections 6 and 8;
 2. it opens no connection between two organizations whose proposal and acceptance are not both signed and checked (section 1);
-3. it answers a request for a shared item from outside the receiving mesh's organization, or after the connection ends, exactly as it answers a request for an item that is not shared (section 4); and
-4. every connection document it writes for two organizations carries the signatures of section 5.
+3. its gateway answers a request for a shared item from outside the receiving mesh's organization, or after the connection ends, exactly as it answers a request for an item that is not shared (section 4);
+4. every connection document it writes for two organizations carries the signatures of section 6; and
+5. it serves a `partners` card only to the organizations named for it (section 5).
 
 ---
 
 ## Change history
+
+**0.2.0-draft, 2026-12-20.** A mesh can be listed to named partner organizations, and a partners or public card can say which agreements the mesh requires (section 5). Requests for a connection, proposals, acceptances and calls for shared items all go to the sharing mesh's gateway (Agent Meshes section 8). Format is now section 6 and Conformance section 7.
 
 **0.1.0-draft, 2026-12-20.** The first draft. Signed acts under a mandate, which were a recommendation in Agent Meshes 0.3, become required. The notice when a new organization joins the receiving mesh moves here from Agent Meshes rule 21. The terms of a connection and the duties of each host are new.

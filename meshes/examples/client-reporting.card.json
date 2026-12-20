@@ -1,0 +1,24 @@
+{
+  "format": "mesh-card-v1",
+  "url": "https://host.example/fernhill/meshes/client-reporting/card",
+  "organization": "fernhill.example",
+  "name": "Client reporting",
+  "purpose": "Build the monthly reports Fernhill sends its clients.",
+  "listing": "public",
+  "lifetime": { "state": "open" },
+  "offerings": [
+    { "name": "Monthly client report", "about": "Builds the month's report from a client's ledger." },
+    { "name": "Chart review", "about": "Checks a report's charts against the figures they show." }
+  ],
+  "rules": [
+    { "rule": "runs_in", "in": ["host", "organization-cloud", "vendor"] },
+    { "rule": "attestation", "requires": "SOC 2", "accepts": "attested" }
+  ],
+  "joining": { "way": "ask", "contact": "reporting@fernhill.example" },
+  "gateway": {
+    "a2a": "https://host.example/fernhill/meshes/client-reporting/gateway/.well-known/agent-card.json",
+    "email": "client-reporting@gateway.host.example"
+  },
+  "updated": "2026-12-20T18:00:00Z",
+  "signature": "<signed by Fernhill>"
+}
