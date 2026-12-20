@@ -1,8 +1,8 @@
 # Agent RFP Specification
 
-**Version:** 0.12.0-draft
+**Version:** 0.12.1-draft
 **Status:** Working Draft
-**Date:** 2026-10-25
+**Date:** 2026-12-20
 
 A **request for proposal** (RFP) is the document a buyer publishes to bring
 providers to it: it states the need, the constraints, and the budget, and
@@ -1526,7 +1526,7 @@ The two shapes of posting expire into two different facts, and a board
 SHOULD count them separately. An expired work-shaped posting says the
 market did not take a piece of work. An expired agent-shaped posting says a
 capability has no holder, or none that would serve this poster, which is
-the sharper signal: it names a standing job the mesh cannot staff. And an
+the sharper signal: it names a standing job the network cannot staff. And an
 expired agent-shaped posting that carried an inline `profile` is the
 sharpest of all: a draft role contract with demonstrated demand already
 attached. A registry deciding which role to publish next has no better
@@ -1709,6 +1709,8 @@ when open postings routinely draw multiple priced responses, sealed bids
 stop being premature.
 
 ---
+
+*0.12.1-draft (2026-12-20): the wording changed and no rule changed: Agent Messaging no longer calls its network a mesh, because Agent Meshes now defines a mesh as something else, and this text follows it.*
 
 *0.12.0-draft (2026-10-25): an act an agent drafted. The body of an act on a
 posting, the award among them, may carry `proposed`, the marker of the

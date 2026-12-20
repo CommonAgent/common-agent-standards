@@ -4,6 +4,10 @@ Versions of Personal Agent Naming tagged in this repository, newest first. A ver
 tagged as `naming-v` followed by the version, and the text in this folder at
 that tag is the text of that version. Its history comes from AgentNaming/personal-agent-naming.
 
+## 0.10.5 (2026-12-20)
+
+The wording changed and no rule changed: Agent Messaging no longer calls its network a mesh, because Agent Meshes now defines a mesh as something else, and this text follows it.
+
 ## 0.10.4 (2026-11-20)
 
 Editorial, with no normative change. The specification text is unchanged. The version

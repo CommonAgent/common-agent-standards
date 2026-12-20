@@ -15,7 +15,7 @@ says. It is not a binding of Agent Messaging.
 
 ## What is here
 
-- [SPEC.md](SPEC.md): the specification, version 0.4.0, status Published.
+- [SPEC.md](SPEC.md): the specification, version 0.4.1, status Published.
 - [CHANGELOG.md](CHANGELOG.md): the versions tagged in this repository.
 - [conformance/](conformance/README.md): the email fixtures, the cases, the test
   name cards and a reference checker.

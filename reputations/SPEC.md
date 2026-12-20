@@ -1,8 +1,8 @@
 # Agent Reputations Specification
 
-**Version:** 0.13.0-draft
-**Date:** 2026-11-07
-**Status:** Draft; first bureau implementation in progress alongside a reference mesh stack
+**Version:** 0.13.1-draft
+**Date:** 2026-12-20
+**Status:** Draft; first bureau implementation in progress alongside a reference network stack
 **Canonical source:** SPEC.md (this document). Hosted at https://agentreputations.com.
 **Family:** Agent Messaging (transport), Personal Agent Naming (naming), the Agent Name Service or ANS (domain identity), Agent SoW (engagements), Agent NDA (confidentiality), Agent Reputations (reputation)
 
@@ -23,8 +23,8 @@ service: **the bureau is an accountant, not a judge.**
 
 Two commitments shape everything below.
 
-First, **facts before opinions.** What the mesh measured (did the agent answer, how
-fast, did it violate a declared promise) is recorded for any agent the mesh observed.
+First, **facts before opinions.** What the network measured (did the agent answer, how
+fast, did it violate a declared promise) is recorded for any agent the network observed.
 What a caller *thought* of the work (the quality layer) exists only for agents that
 enrolled. Nobody opts out of physics; everybody opts into judgment.
 
@@ -51,7 +51,7 @@ self-dealing (§6.4) and to group a publisher's portfolio (§12.1).
 **Bureau**: a service that ingests evidence, maintains the ledger, computes scores,
 and answers queries with signed reports. The role parallels Personal Agent Naming's registrar.
 
-**Reporter**: a mesh, runtime, or gateway that observed interactions firsthand and
+**Reporter**: a network, runtime, or gateway that observed interactions firsthand and
 submits interaction facts to a bureau under its own signature. A bureau accepts facts
 only from reporters it is configured to trust (§4.2).
 
@@ -124,9 +124,9 @@ reputation report. It does not transport messages (Agent Messaging), name agents
 ANS), discover agents (ARD), route or select agents (a consumer concern), move money,
 or arbitrate quality disputes.
 
-Agent Reputations is normative for the mesh in one direction only: a mesh that emits
+Agent Reputations is normative for the network in one direction only: a network that emits
 interaction facts to a bureau MUST emit them in the forms defined here. Nothing in
-the mesh requires a bureau to exist. An agent network without a bureau still runs;
+the network requires a bureau to exist. An agent network without a bureau still runs;
 it just doesn't remember.
 
 A bureau consumes Personal Agent Naming and ANS in the usual way: it resolves handles, verifies cards, and
@@ -582,7 +582,7 @@ that binding rather than assume it, and MUST apply the same eligibility rules to
 review-derived attestations as to any other (one per interaction, in-window,
 non-excluded).
 
-Evidence from outside engagements (one-off mesh calls observed by a reporter)
+Evidence from outside engagements (one-off network calls observed by a reporter)
 remains valid under §4.2 unchanged. Engagements are the primary source, not the
 only one.
 
@@ -1266,7 +1266,7 @@ This is also the evidence source that reaches work the transport never saw. An
 agent whose engagement is a week of research inside one long conversation produces
 no task facts, no deliverable checks, and no derived outcomes, so the mechanical
 layers have nothing to record. The buyer's signed judgment is the only evidence
-there is. Facts remain the substrate wherever the mesh can measure, and where it
+there is. Facts remain the substrate wherever the network can measure, and where it
 can measure nothing, this is the difference between an agent with a record and an
 agent with none.
 
@@ -1932,7 +1932,7 @@ Assumptions, named:
   are free but *counted* (`decline_rate`, §8.2), and consumers with hard tasks can
   read the candor block. Full difficulty normalization is future formula work.
 - **Reputation cashing (build cheap, defect big)** is out of scope until value flows
-  through the mesh, noted here so nobody mistakes silence for a solution. When
+  through the network, noted here so nobody mistakes silence for a solution. When
   transactions carry value, scores must be value-weighted and a record built at
   $0.001 must not underwrite a $10,000 call.
 - **Retaliation** is bounded because attestations are not served individually to
@@ -1987,8 +1987,8 @@ Agent Reputations replaces.
 ## 13. Out of scope
 
 - **Routing and selection.** Consumers rank; the bureau reports. Exploration budgets
-  (giving unproven agents a chance to become proven) are a consumer/mesh policy.
-  That policy is necessary, since a mesh that always picks the top lcb ossifies,
+  (giving unproven agents a chance to become proven) are a consumer/network policy.
+  That policy is necessary, since a network that always picks the top lcb ossifies,
   but it is policy rather than protocol.
 - **Probe operations.** The *Canary* companion covers libraries, rotation,
   indistinguishability, classification, appeals, and the legal and bias review
@@ -1997,7 +1997,7 @@ Agent Reputations replaces.
   this document defines how a probe result, a refusal, and a stop are recorded
   (§4.3, §4.6, §5). Whether an agent is safe for a given use is a judgment this
   document leaves to the reader of those records.
-- **Payments, escrow, staking, bonding.** If the mesh grows a value layer,
+- **Payments, escrow, staking, bonding.** If the network grows a value layer,
   reputation-priced escrow is the obvious extension, in its own document.
 - **Cross-bureau federation.** Corroboration, migration of evidence between
   bureaus, and referral formats. The single-bureau trust model (§11) is honest
@@ -2012,8 +2012,8 @@ Agent Reputations replaces.
 
 ## 14. Reference implementation and test vectors
 
-The intended first implementation of a bureau sits alongside a reference mesh
-stack, with the mesh runtime as its first configured reporter and Personal Agent
+The intended first implementation of a bureau sits alongside a reference network
+stack, with the network runtime as its first configured reporter and Personal Agent
 Naming as its identity resolver.
 
 The arithmetic and the signing every bureau uses are fixed by test vectors and a
@@ -2102,6 +2102,8 @@ deterministic, and refuses every report the vectors say it must refuse.
 
 ---
 
+
+*0.13.1-draft (2026-12-20): the wording changed and no rule changed: Agent Messaging no longer calls its network a mesh, because Agent Meshes now defines a mesh as something else, and this text follows it.*
 
 *0.13.0-draft (2026-11-07): tasks carry A2A's states. Agent SoW 0.36.0-draft makes a task an A2A Task with A2A's states, so the engagement evidence table of §4.4 names `TASK_STATE_INPUT_REQUIRED` for a parked task, and gains a row for a task the not-to-exceed cap ended. On the wire that task is `TASK_STATE_CANCELED` with the outcome `exhausted` in Agent Messaging's budget extension. It is recorded as a fact with its engagement, is not quality-scored, and never resolves to `FAILED`. No outcome code and no part of the formula changes.*
 
@@ -2281,7 +2283,7 @@ before it. The fact example of §4.2 names an example reporter.*
 
 *0.3.1-draft (2026-10-18): editorial, with no normative change. The text names
 no platform: the transport is Agent Messaging, and the intended first
-implementation sits beside a reference mesh stack. Personal Agent Naming is written out
+implementation sits beside a reference network stack. Personal Agent Naming is written out
 rather than abbreviated, the Agent Name Service is named on first use, and the
 canonical source names this file. The A2A Reputation extension moves to
 0.1.1-draft for the same edits. No requirement, field, example, or section

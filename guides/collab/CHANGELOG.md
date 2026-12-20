@@ -4,6 +4,10 @@ Versions of Agent Collab tagged in this repository, newest first. A version is
 tagged as `collab-v` followed by the version, and the text in this folder at
 that tag is the text of that version. Its history comes from jeffrschneider/agentcollab.
 
+## v1.1.1 (2026-12-20)
+
+The wording changed and no rule changed: Agent Messaging no longer calls its network a mesh, because Agent Meshes now defines a mesh as something else, and this text follows it.
+
 ## v1.1 (2026-10-18)
 
 - The guide states what every pattern needs from its medium: a shared
