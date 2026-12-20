@@ -1,7 +1,7 @@
 # The Common Agent Specification
 
-**Version:** 0.46.0
-**Status:** Published, 2026-12-17. Home: https://commonagent.net/
+**Version:** 0.46.1
+**Status:** Published, 2026-12-20. Home: https://commonagent.net/
 
 Outside a governed network, "agent" is a marketing word: it obliges nothing, so it tells a reader nothing. This specification defines the agent as a testable claim. An agent is a party with a verifiable identity that answers a small set of exchanges to anyone, declares its standing facts in one authored place, refuses what it does not do in a typed and named way, and accumulates signed records of what others have checked about it. Every clause here is checkable by a program or a signature, never by trust in the word.
 
@@ -2321,6 +2321,8 @@ Where each section's text came from, and what stays behind. Transport-specific t
 ## Changelog
 
 Every version of this specification and what it changed is recorded in [CHANGELOG.md](CHANGELOG.md), newest first. Each version is tagged in this repository as `common-agent-v` followed by the version, such as `common-agent-v0.26.0-draft`. The entry for this version, as it appears there:
+
+**0.46.1 (2026-12-20).** No change to the text of the specification. This version publishes commonagent.net with Agent Meshes, a new Common Agent Standard, at commonagent.net/meshes/, listed on the Every standard page in the group Agents and Humans Working Together. Agent Meshes defines the logical mesh, an association of people, agents and other resources inside one organization for a purpose, and the connection by which one mesh shares named items with another. It adds nothing that this specification requires of an agent. Nothing that conformed to 0.46.0 stops conforming, and no section number changes.
 
 **0.46.0 (2026-12-17).** An agent that is also an application with a web interface of its own can name it. A Descriptor MAY carry `app` (Section 6.13.11, new), `{ "url": <an absolute `https` address>, "label": <a few words> }`, a link out to the agent's own web application, where a person signs in and does more than a page about the agent shows. It is a link and nothing else: sign-in stays with that application, the address is never the agent's door or an endpoint a program calls, and it carries no credential. A page that draws the agent MAY show the label as a link that opens in a new tab, and an organization that runs its own copy elsewhere, or whose agent's maker named none, MAY set its own, which a page then shows in place of the Descriptor's. The A2A Agent Card has no equivalent member (`documentationUrl` points to documents, `iconUrl` to a picture and `provider.url` to the provider), so the member is the Descriptor's own and the card projection of Section 6.8 leaves it out. The check of Section 6.8 confirms that `app`, where present, holds an absolute `https` address with no user information and a label of at most 40 characters. The minor version moves because what conformance requires changes: a Descriptor whose `app` is not an absolute `https` address does not conform. Section 6.13.11 is new, and no other section number changes.
 
