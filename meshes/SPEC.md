@@ -1,14 +1,14 @@
-# Agent Meshes 0.5
+# Agent Meshes 0.6
 
 This standard defines a mesh, and how one mesh shares work with another.
 
-**Version:** 0.5.0-draft
+**Version:** 0.6.0-draft
 **Status:** Working Draft
 **Date:** 2026-12-20
 
 Agent Meshes defines the **mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time. It has the material its members share, the rules every agent in it must meet, and a lifetime. It also defines the **connection**: a grant, for a limited time, by which one mesh shares named items with another mesh of the same organization. The extension [Connections between organizations](extensions/EXT-1-connections-between-organizations.md) lets the two meshes belong to different organizations.
 
-A mesh is described by one JSON document, and a connection by another. A mesh may also publish a **card**, which tells people outside it what the mesh is for and how to get in. The rules in this specification are constraints on whoever keeps those documents, called the **host**: who may see a mesh, who may use what it offers, where work done in it belongs, and what may cross a connection.
+A mesh is described by one JSON document, and a connection by another. A mesh may also publish a **card**, which tells people outside it what the mesh is for and how to get in, and may let in **guests** from other organizations. The rules in this specification are constraints on whoever keeps those documents, called the **host**: who may see a mesh, who may use what it offers, where work done in it belongs, and what may cross a connection.
 
 This specification is transport-neutral and platform-neutral. It says nothing about screens, and requires no particular network, harness, model or vendor.
 
@@ -51,6 +51,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted a
 - **Connection**: a grant, for a limited time, from one mesh to another, of named items (section 6).
 - **Sharing mesh** and **receiving mesh**: the two ends of a connection.
 - **Card**: what a listed mesh shows people outside it (section 7).
+- **Guest**: a person of another organization who is a member of one mesh only (section 9).
 
 ---
 
@@ -237,7 +238,7 @@ Owners choose how a person gets in.
 | `ask` | A person who can read the card asks to join, at the gateway, with an optional note. An owner or administrator approves or declines. |
 | `open` | A person who can read the card joins at once as a participant, at the gateway. |
 
-32. Only a person of the mesh's organization MAY become a member by asking or by joining. Another organization works with a mesh through a connection (section 6).
+32. Only a person of the mesh's organization MAY become a member by asking or by joining. A person of another organization comes in only as a guest (section 9). Another organization works with a mesh through a connection (section 6).
 33. A person MAY have one pending request to join a mesh, and MAY withdraw it. The host MUST tell the mesh's owners when a request arrives, and tell the person when it is decided. A decline needs no reason.
 34. A request approved, or a person joining an open mesh, is a change to the mesh's members, and the host records it as rule 3 says.
 
@@ -257,11 +258,22 @@ A mesh's **gateway** is its one way in from outside the host that keeps it. With
 
 [The gateway](GATEWAY.md), a companion document, sets out what a host must do to run one: its addresses, who may call it, signed requests, how it passes a call on, and what it never reveals. The extension Connections between organizations adds requests for a connection from another organization.
 
+## 9. Guests
+
+A guest is a person of another organization whom a mesh's owners let into that one mesh, such as a client's contact in the mesh that does the client's work, or a contractor on a project. The mesh still belongs to one organization (rule 1), and the guest becomes a member of this mesh and of nothing else of that organization's.
+
+42. Owners and administrators MAY invite a person of another organization into a mesh as a guest, and MAY remove one. A personal mesh MUST NOT have guests. Adding and removing a guest are changes to the mesh's members, and the host records them as rule 3 says.
+43. A guest becomes a member only by accepting the invitation. The host MUST tell the person, naming the mesh, the organization it belongs to and who invited them. Until the person accepts, the invitation reveals nothing else of the mesh.
+44. A guest is a participant, never an owner. Being a guest in one mesh MUST NOT let the person see or use anything else of the organization's: its other meshes, its units, its people outside this mesh, or what it offers outside this mesh. A grant to the whole organization or to a unit MUST NOT reach a guest, and the organization's administrators' rights (rule 7) do not pass to one.
+45. A guest MAY read the mesh's material and exchanges, take part in them, and start work with the agents the mesh offers, under its rules and allowances (rule 9). A guest MUST NOT use their own agents in the mesh, MUST NOT change the mesh, and MUST NOT see its connections.
+46. Work a guest starts belongs to the mesh (rule 11), like any other member's. When a guest is removed, or the mesh closes, the guest loses access at once, and the work they did stays in the mesh.
+47. In this version a guest has an account at the mesh's host. An organization whose people are kept by another host works with a mesh through a connection.
+
 ---
 
-## 9. Format
+## 10. Format
 
-### 9.1. The mesh document
+### 10.1. The mesh document
 
 A mesh is one JSON document. Its members are defined by the JSON Schema in [schema/mesh.schema.json](schema/mesh.schema.json), written for JSON Schema 2020-12.
 
@@ -305,7 +317,7 @@ A mesh is one JSON document. Its members are defined by the JSON Schema in [sche
 | `unit` | For a mesh bound to a unit, that unit (section 3). |
 | `lifetime` | `starts`, optional `ends`, and `state`. A closed mesh adds `closed: { at, by }`. |
 | `members[]` | Each entry names one `organization` (the organization's domain), one `unit` or one `person`, and a `role` of `owner` or `participant`. A mesh with no owner is run by the administrators (rule 3). |
-| `membership_trail[]` | Every change to `members`, oldest first: `change` (`added`, `removed` or `role-changed`), the entry it changed, and `by` and `at`. Written by the host (rule 3). |
+| `membership_trail[]` | Every change to `members` and `guests`, oldest first: `change` (`added`, `removed` or `role-changed`, and `invited` for a guest), the entry it changed, and `by` and `at`. A guest's entries name `guest`. Written by the host (rule 3). |
 | `offers` | `drawn_from` (units), `agents` (each a handle, or the `https` address of an A2A Agent Card) and `processes` (process ids). An empty or absent list means the organization's whole list, narrowed by the rules. `card_digests` maps the address of each card the mesh offers to the SHA-256 digest of the card the host recorded (section 3.1). Written by the host. |
 | `material.records` | For each kind of record, `own` or `organization`. A kind not listed is the organization's. |
 | `rules[]` | The rules of section 4. An `attestation` rule has `accepts`: `stated` or `attested` (section 4). |
@@ -314,9 +326,10 @@ A mesh is one JSON document. Its members are defined by the JSON Schema in [sche
 | `listing` | `hidden`, `organization` or `public` (section 7.1). Absent means `hidden`. |
 | `card` | For a listed mesh, its owners' choices for the card: `offerings`, each a `name` and an `about`; `way`, which is `invite`, `ask` or `open`; and `contact`, an address to write to (section 7). |
 | `gateway` | Where the mesh has a gateway, its ways in: `a2a`, `handle` and `email`, as on the card (section 8). Written by the host. |
+| `guests[]` | Each guest (section 9): `person`, `organization` (the domain of the guest's own organization), `state` (`invited` or `accepted`), and `invited: { by, at }`. `membership_trail` records guests too. Written by the host. |
 | `requests[]` | Each request to join: `person`, an optional `note`, `at`, and `state` (`pending`, `approved`, `declined` or `withdrawn`), with `decided: { by, at }` once decided. Written by the host (section 7.4). |
 
-### 9.2. The connection document
+### 10.2. The connection document
 
 ```json
 {
@@ -341,16 +354,16 @@ A mesh is one JSON document. Its members are defined by the JSON Schema in [sche
 |---|---|
 | `format` | `mesh-connection-v1`. |
 | `from`, `to` | The sharing and receiving meshes, each with its organization. |
-| `items[]` | Each entry names one `agent`, `process`, `records` (a kind of record) or `files` (a named collection). |
+| `items[]` | Each entry names one `agent`, `process`, `records` (a kind of record) or `files` (a named collection). Between meshes kept by two hosts, an agent or a process is named instead by `kind`, an `id` the sharing host gives it that means nothing outside that host, and a `name` in the owners' words, so that no connection carries an agent's handle or address (rule 28). |
 | `until` | When it ends, as an RFC 3339 time. |
 | `state` | `proposed`, `open` or `ended`. |
 | `trail` | `proposed`, `accepted` and `ended`, each with `by` and `at`. `ended` adds `reason`: `until`, `ended-by-sharer`, `ended-by-receiver`, or `mesh-closed`. The extension Connections between organizations adds a `signature` to `proposed` and `accepted`, and a `terms` member to the document. |
 
-### 9.3. Work
+### 10.3. Work
 
 A host records the mesh of every piece of work (rule 11). It MAY keep that link in the work's own record, such as an Agent Processes run record or a job, as a `mesh` member with the mesh's id, or apart from it (rule 12).
 
-### 9.4. The card
+### 10.4. The card
 
 A card is one JSON document, defined by the JSON Schema in [schema/mesh-card.schema.json](schema/mesh-card.schema.json).
 
@@ -395,7 +408,7 @@ A card is one JSON document, defined by the JSON Schema in [schema/mesh-card.sch
 | `updated` | When the host last built the card. |
 | `signature` | The organization's signed act (rule 29), over every other member. |
 
-### 9.5. The index
+### 10.5. The index
 
 The index at `https://<the organization's domain>/.well-known/agent-meshes.json` lists an organization's public cards (rule 31).
 
@@ -411,12 +424,12 @@ The index at `https://<the organization's domain>/.well-known/agent-meshes.json`
 
 ---
 
-## 10. Conformance
+## 11. Conformance
 
 A host conforms to this version when:
 
-1. every mesh document, connection document and card it writes validates against the schemas of section 9;
-2. constraints 1 to 41 hold for every request it answers, which a checker tests by acting as a member, a non-member who can read the card, a non-member who cannot, an administrator and the person of a personal mesh, and comparing the answers; and
+1. every mesh document, connection document and card it writes validates against the schemas of section 10;
+2. constraints 1 to 47 hold for every request it answers, which a checker tests by acting as a member, a guest, a guest of another mesh of the same organization, a non-member who can read the card, a non-member who cannot, an administrator and the person of a personal mesh, and comparing the answers; and
 3. a mesh whose card a reader may not read is answered exactly as a mesh that does not exist (rule 6).
 
 A host that opens connections between meshes of two organizations also meets the conformance section of the extension Connections between organizations.
@@ -425,17 +438,17 @@ A reader of these documents MUST ignore a member it does not know, so that a lat
 
 ---
 
-## 11. References
+## 12. References
 
-### 11.1. Normative
+### 12.1. Normative
 
 - [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119): requirement levels
 - [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339): times
-- [JSON Schema 2020-12](https://json-schema.org/draft/2020-12): the schema language of section 9
+- [JSON Schema 2020-12](https://json-schema.org/draft/2020-12): the schema language of section 10
 - [The Common Agent Specification](../common-agent/SPEC.md): the agents a mesh offers, and the facts its rules test
 - [Agent Mandate](../mandate/SPEC.md): the organization, and who may act for it
 
-### 11.2. Informative
+### 12.2. Informative
 
 - [Agent Processes](../processes/SPEC.md): the processes a mesh offers, and their run records
 - [Agent Messaging](../messaging/SPEC.md): one network a mesh's agents may be reached over
@@ -443,6 +456,8 @@ A reader of these documents MUST ignore a member it does not know, so that a lat
 ---
 
 ## Change history
+
+**0.6.0-draft, 2026-12-20.** A mesh can let in guests: people of another organization, each a member of that one mesh only. Owners and administrators invite a guest, the person accepts, and the guest can read and take part in the mesh's material and exchanges and start work with its agents. A guest is never an owner, never sees the mesh's connections, never brings their own agents, and gains nothing else of the organization's: no grant to the whole organization or to a unit reaches them. A personal mesh has no guests. The new section 9 holds rules 42 to 47, so Format, Conformance and References are now sections 10, 11 and 12. The mesh document gains `guests`. Between meshes kept by two hosts, a connection names an agent or a process by an id the sharing host gives it, so that no connection carries an agent's address. The gateway moves to 0.2.0-draft: the calling organization's charter is fetched from `/.well-known/agent-charter.json` on its domain, a call names the shared item by its id, and the request for A2A's extended Agent Card carries the signed envelope.
 
 **0.5.0-draft, 2026-12-20.** A mesh can publish a card, and has a gateway. Owners list a mesh to the organization or to anyone, and the extension adds partner organizations. The host builds the card from the mesh: its name and purpose, what it can do for others in its owners' words, its rules, how to get in, and its gateway. A card names no agent and no address but the gateway. A public card is signed by the organization and listed at the organization's /.well-known/agent-meshes.json. A person can ask to join, or join an open mesh at once, and an owner or administrator decides each request. The gateway is a mesh's one way in from outside its host: it takes requests to join, and, from another host, connection proposals, acceptances and calls under an open connection, which it passes to the agent without revealing where the agent runs. Meshes on the same host need no gateway between them. Rule 6 now hides a mesh only from those who may not read its card or reach it through a connection. The new sections 7 and 8 hold rules 24 to 41, so Format, Conformance and References are now sections 9, 10 and 11. The card schema and two examples are new. A companion document, The gateway (0.1.0-draft), sets out what a host must do to run a gateway. The extension moves to 0.2.0-draft.
 

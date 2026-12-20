@@ -22,8 +22,13 @@
     { "rule": "attestation", "requires": "SOC 2", "accepts": "stated" }
   ],
   "allowances": { "models": ["approved-general", "approved-fast"], "thinking": ["off", "low"] },
+  "guests": [
+    { "person": "dana@corvidbank.example", "organization": "corvidbank.example", "state": "accepted", "invited": { "by": "sam@fernhill.example", "at": "2026-12-03T17:10:00Z" } }
+  ],
   "membership_trail": [
     { "change": "added", "person": "sam@fernhill.example", "role": "owner", "by": "sam@fernhill.example", "at": "2026-12-01T15:00:00Z" },
-    { "change": "added", "unit": "client-services", "role": "participant", "by": "sam@fernhill.example", "at": "2026-12-01T15:02:00Z" }
+    { "change": "added", "unit": "client-services", "role": "participant", "by": "sam@fernhill.example", "at": "2026-12-01T15:02:00Z" },
+    { "change": "invited", "guest": "dana@corvidbank.example", "by": "sam@fernhill.example", "at": "2026-12-03T17:10:00Z" },
+    { "change": "added", "guest": "dana@corvidbank.example", "role": "participant", "by": "dana@corvidbank.example", "at": "2026-12-03T18:25:00Z" }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://commonagent.net/meshes/schema/connection.schema.json",
-  "title": "Agent Meshes: a connection document, 0.5.0-draft",
+  "title": "Agent Meshes: a connection document, 0.6.0-draft",
   "type": "object",
   "required": ["format", "id", "from", "to", "items", "until", "state", "trail"],
   "$defs": {
@@ -29,16 +29,31 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "type": "object",
-        "minProperties": 1,
-        "maxProperties": 1,
-        "properties": {
-          "agent": { "type": "string" },
-          "process": { "type": "string" },
-          "records": { "type": "string" },
-          "files": { "type": "string" }
-        },
-        "additionalProperties": false
+        "oneOf": [
+          {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 1,
+            "properties": {
+              "agent": { "type": "string" },
+              "process": { "type": "string" },
+              "records": { "type": "string" },
+              "files": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Between meshes kept by two hosts: an agent or process named by an id that means nothing outside the sharing host.",
+            "required": ["kind", "id", "name"],
+            "properties": {
+              "kind": { "enum": ["agent", "process"] },
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        ]
       }
     },
     "until": { "type": "string", "format": "date-time" },

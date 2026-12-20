@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://commonagent.net/meshes/schema/mesh.schema.json",
-  "title": "Agent Meshes: a mesh document, 0.5.0-draft",
+  "title": "Agent Meshes: a mesh document, 0.6.0-draft",
   "type": "object",
   "required": ["format", "id", "organization", "name", "lifetime", "members"],
   "properties": {
@@ -88,15 +88,16 @@
         "type": "object",
         "required": ["change", "by", "at"],
         "properties": {
-          "change": { "enum": ["added", "removed", "role-changed"] },
+          "change": { "enum": ["added", "removed", "role-changed", "invited"] },
           "organization": { "type": "string" },
           "unit": { "type": "string" },
           "person": { "type": "string" },
+          "guest": { "type": "string", "description": "A guest (section 9): invited, added when they accept, and removed." },
           "role": { "enum": ["owner", "participant"] },
           "by": { "type": "string" },
           "at": { "type": "string", "format": "date-time" }
         },
-        "oneOf": [{ "required": ["organization"] }, { "required": ["unit"] }, { "required": ["person"] }]
+        "oneOf": [{ "required": ["organization"] }, { "required": ["unit"] }, { "required": ["person"] }, { "required": ["guest"] }]
       }
     },
     "listing": { "enum": ["hidden", "organization", "partners", "public"], "description": "Who can read the mesh's card. Absent means hidden. partners is defined by the extension Connections between organizations." },
@@ -110,6 +111,24 @@
       }
     },
     "gateway": { "$ref": "mesh-card.schema.json#/$defs/gateway" },
+    "guests": {
+      "type": "array",
+      "description": "People of other organizations let into this mesh alone (section 9). Written by the host.",
+      "items": {
+        "type": "object",
+        "required": ["person", "organization", "state", "invited"],
+        "properties": {
+          "person": { "type": "string" },
+          "organization": { "type": "string", "description": "The domain of the guest's own organization." },
+          "state": { "enum": ["invited", "accepted"] },
+          "invited": {
+            "type": "object",
+            "required": ["by", "at"],
+            "properties": { "by": { "type": "string" }, "at": { "type": "string", "format": "date-time" } }
+          }
+        }
+      }
+    },
     "requests": {
       "type": "array",
       "items": {
