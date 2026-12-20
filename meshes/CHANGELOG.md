@@ -4,6 +4,10 @@ Versions of Agent Meshes tagged in this repository, newest first. A version is
 tagged as `meshes-v` followed by the version, and the text in this folder at
 that tag is the text of that version.
 
+## 0.3.1-draft (2026-12-20)
+
+No change to the text of the specification. This version republishes commonagent.net/meshes/ with plainer descriptions of the two examples, and a corrected link to section 7.
+
 ## 0.3.0-draft (2026-12-20)
 
 Seven changes drawn from running meshes in practice. The whole organization can be a member. A mesh bound to a unit starts with the unit's people, and its owners may change them. A mesh with no owner named is run by the organization's administrators, and the host records every change to a mesh's members (membership_trail). An attestation rule says whether it accepts a stated certification or only an attested one. The host must be able to say which mesh a run belongs to, wherever it keeps that link. Allowances are an open set of lists, such as harnesses, models and thinking.
