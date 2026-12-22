@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://commonagent.net/meshes/schema/mesh-card.schema.json",
-  "title": "Agent Meshes: a mesh card, 0.6.0-draft",
+  "title": "Agent Meshes: a mesh card, 0.6.1-draft",
   "type": "object",
   "required": ["format", "url", "organization", "name", "listing", "lifetime", "joining", "gateway", "updated"],
   "$defs": {

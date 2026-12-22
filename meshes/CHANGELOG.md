@@ -4,6 +4,10 @@ Versions of Agent Meshes tagged in this repository, newest first. A version is
 tagged as `meshes-v` followed by the version, and the text in this folder at
 that tag is the text of that version.
 
+## 0.6.1-draft (2026-12-22)
+
+The front page of commonagent.net/meshes/ gains a map of a made-up company. A reader chooses a mesh to see the agents it gathers, and clicks an agent to see the meshes it works in. No rule changes.
+
 ## 0.6.0-draft (2026-12-20)
 
 A mesh can let in guests: people of another organization, each a member of that one mesh only. Owners and administrators invite a guest, the person accepts, and the guest can read and take part in the mesh's material and exchanges and start work with its agents. A guest is never an owner, never sees the mesh's connections, never brings their own agents, and gains nothing else of the organization's: no grant to the whole organization or to a unit reaches them. A personal mesh has no guests. The new section 9 holds rules 42 to 47, so Format, Conformance and References are now sections 10, 11 and 12. The mesh document gains `guests`. Between meshes kept by two hosts, a connection names an agent or a process by an id the sharing host gives it, so that no connection carries an agent's address. The gateway moves to 0.2.0-draft: the calling organization's charter is fetched from `/.well-known/agent-charter.json` on its domain, a call names the shared item by its id, and the request for A2A's extended Agent Card carries the signed envelope.
