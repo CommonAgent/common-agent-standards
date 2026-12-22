@@ -107,6 +107,37 @@
       </div>
       </header>
 
+      <section class="band" id="demo">
+        <div class="wrap">
+          <p class="kicker">Try it</p>
+          <h2>See the meshes inside one company.</h2>
+          <p>This made-up company has hundreds of agents. Choose a mesh to light up the agents it
+            gathers. Click an agent to see which meshes it works in.</p>
+          <div class="mm-pick" role="group" aria-label="Choose a mesh">
+            <button type="button" data-mm="0" aria-pressed="true">Every agent</button>
+            <button type="button" data-mm="1" aria-pressed="false">Spring launch</button>
+            <button type="button" data-mm="2" aria-pressed="false">Customer renewals</button>
+            <button type="button" data-mm="3" aria-pressed="false">Month-end close</button>
+          </div>
+          <p class="mm-said" id="mm-said" aria-live="polite"></p>
+          <div class="mm-stage" id="mm-stage">
+            <div class="mm-map">
+              <canvas id="mm-cv" tabindex="0" role="application" aria-label="A map of the company's agents. The arrow keys move it, plus and minus zoom, and 0 shows everything."></canvas>
+              <button type="button" class="mm-back" id="mm-back" hidden>Back to the map</button>
+              <div class="mm-card" id="mm-card" aria-live="polite" hidden></div>
+              <div class="mm-zoom"><button type="button" id="mm-out" aria-label="Zoom out">−</button><button type="button" id="mm-in" aria-label="Zoom in">+</button><button type="button" id="mm-fit">Show all</button><button type="button" id="mm-full">Full screen</button></div>
+            </div>
+            <div class="mm-time">
+              <button type="button" class="mm-play" id="mm-play" aria-label="Play"></button>
+              <span class="mm-clock" id="mm-clock"></span>
+              <div class="mm-track" id="mm-track" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1"><svg id="mm-tl" aria-hidden="true"></svg></div>
+            </div>
+          </div>
+          <p class="mm-how">Drag to move around. Hold Ctrl and scroll to zoom. Press play to watch the agents
+            start and finish work.</p>
+        </div>
+      </section>
+
       <section class="band">
         <div class="wrap">
           <p class="kicker">What a mesh is</p>
@@ -252,5 +283,6 @@
   })();
   </script>
   <!-- /chrome:script -->
+  <script src="map.js" defer></script>
 </body>
 </html>

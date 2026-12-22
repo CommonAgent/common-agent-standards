@@ -588,3 +588,41 @@ figure.vid .len b{ color:var(--accent); font-weight:700; }
 
 /* a table of two columns of plain sentences */
 table.map.prose td:last-child{ font-family:var(--body); font-size:.95rem; color:var(--text-2); white-space:normal; }
+
+
+/* ── the map of one company's meshes (index.html, map.js): a night scene in both themes ── */
+.mm-pick{ display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 0; }
+.mm-pick button{ min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:var(--bg);
+  color:var(--text); font-family:var(--body); font-size:.95rem; font-weight:600; cursor:pointer; }
+.mm-pick button:hover{ border-color:var(--text-3); }
+.mm-pick button[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--bg); }
+section.band > .wrap > p.mm-said{ margin:14px 0 12px; max-width:none; min-height:1.65em; color:var(--text); font-weight:500; }
+section.band > .wrap > p.mm-how{ margin:10px 0 0; max-width:none; font-size:.92rem; color:var(--text-3); }
+.mm-stage{ display:grid; grid-template-rows:minmax(0,1fr) auto; height:640px; border-radius:16px; overflow:hidden; background:#0B1A1F; color:#E7EFEC; }
+.mm-stage:fullscreen{ height:100%; border-radius:0; }
+.mm-stage button{ font-family:var(--body); color:#E7EFEC; cursor:pointer; }
+.mm-stage [hidden]{ display:none; }
+.mm-map{ position:relative; min-height:0; overflow:hidden; }
+.mm-map canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pan-y; }
+.mm-map canvas:focus-visible{ outline:2px solid #F2A93B; outline-offset:-3px; border-radius:16px; }
+.mm-map canvas.drag{ cursor:grabbing; } .mm-map canvas.point{ cursor:pointer; }
+.mm-stage:fullscreen canvas{ touch-action:none; }
+.mm-zoom{ position:absolute; right:14px; bottom:14px; display:flex; background:#0A181D; border:1px solid #35525A; border-radius:10px; overflow:hidden; }
+.mm-zoom button{ min-width:44px; height:44px; padding:0 13px; border:0; background:none; font-size:.95rem; font-weight:600; }
+.mm-zoom button + button{ border-left:1px solid #35525A; } .mm-zoom button:hover{ background:#1B3840; }
+.mm-back{ position:absolute; left:50%; top:45%; transform:translateX(-50%); min-height:46px; padding:0 18px; border:1px solid #35525A; border-radius:10px; background:#0A181D; font-weight:600; }
+.mm-card{ position:absolute; left:14px; bottom:14px; width:300px; max-width:calc(100% - 28px); padding:14px 16px; border:1px solid #35525A; border-radius:14px; background:#0A181D; }
+.mm-card h3{ margin:0; padding-right:36px; font-size:1.15rem; color:#fff; }
+.mm-card p{ margin:4px 0 0; font-size:.95rem; line-height:1.5; color:#C3D2CE; } .mm-card p.mm-st{ font-weight:600; color:#4FD9AB; }
+.mm-x{ position:absolute; right:4px; top:4px; width:44px; height:44px; border:0; background:none; font-size:1.3rem; }
+.mm-time{ display:grid; grid-template-columns:auto 11.5em minmax(0,1fr); gap:14px; align-items:center; padding:12px 18px; background:#081418; border-top:1px solid #20383F; }
+.mm-play{ width:46px; height:46px; border:0; border-radius:50%; background:#F2A93B; display:grid; place-items:center; }
+.mm-play svg{ width:20px; height:20px; fill:#1A1206; }
+.mm-clock{ font-family:var(--disp); font-weight:600; font-size:1rem; }
+.mm-track{ position:relative; height:74px; cursor:ew-resize; touch-action:pan-y; }
+.mm-track svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.mm-track text{ font:14px var(--body); fill:#A7B6B2; }
+@media (max-width:700px){
+  .mm-stage{ height:560px; } .mm-time{ grid-template-columns:auto minmax(0,1fr); padding:10px 14px; }
+  .mm-track{ grid-column:1/-1; } .mm-card{ bottom:68px; }
+}
