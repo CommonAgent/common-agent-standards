@@ -63,6 +63,7 @@ package AgentDoc is fixed to its package and not to a moment, so it carries no
 | [pass-card-and-signed-descriptor.json](agentdoc/pass-card-and-signed-descriptor.json) | passes | A card and the subject's signed Descriptor. The Descriptor is the case `with_optional_members` in descriptor-floor.json, its digest is real and its signature verifies. |
 | [pass-open-offerings-verifiable.json](agentdoc/pass-open-offerings-verifiable.json) | passes | An open-with-focus and an open-ended offering at visibility verifiable, with ceilings shown as enforced. |
 | [pass-package.json](agentdoc/pass-package.json) | passes | A package AgentDoc, with `package` in place of `subject`. |
+| [pass-attestation-checks.json](agentdoc/pass-attestation-checks.json) | passes | An attestation carried with its policy, each check's result and its evidence, a failed check among them, and the Descriptor's compliance claims. |
 | [pass-sow-clause-grade.json](agentdoc/pass-sow-clause-grade.json) | passes | A promise quoted from Agent SoW terms keeps its clause grade, which grades the clause, not the agent. |
 | [fail-sources-exist.json](agentdoc/fail-sources-exist.json) | fails `sources-exist` | A section cites a source the document does not list. |
 | [fail-section-has-source-missing.json](agentdoc/fail-section-has-source-missing.json) | fails `section-has-source` | A section has no `from`. |
