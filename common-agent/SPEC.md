@@ -1,6 +1,6 @@
 # The Common Agent Specification
 
-**Version:** 0.48.0
+**Version:** 0.48.1
 **Status:** Published, 2026-12-26. Home: https://commonagent.net/
 
 Outside a governed network, "agent" is a marketing word: it obliges nothing, so it tells a reader nothing. This specification defines the agent as a testable claim. An agent is a party with a verifiable identity that answers a small set of exchanges to anyone, declares its standing facts in one authored place, refuses what it does not do in a typed and named way, and accumulates signed records of what others have checked about it. Every clause here is checkable by a program or a signature, never by trust in the word.
@@ -342,7 +342,7 @@ When a job starts, the layers resolve once into a **resolved run config**: the s
 
 ## 6. What an agent declares: the Agent Descriptor
 
-The declaration surface is the Agent Descriptor: the operator's standing description of one agent, and the primary location for its metadata. What it does, what each offering takes and returns, who drives it, what it refuses, and where it runs, in one document, signed once bound, versioned by replacement, referenced at a digest. This chapter is the Descriptor's normative definition; the page at https://commonagent.net/descriptor.html is a rendering of it.
+The declaration surface is the Agent Descriptor: the operator's standing description of one agent, and the primary location for its metadata. What it does, what each offering takes and returns, who drives it, what it refuses, and where it runs, in one document, signed once bound, versioned by replacement, referenced at a digest. This chapter is the Descriptor's normative definition; the page at https://commonagent.net/descriptor.html explains it in plain words.
 
 ### 6.1 Primary, and others bind
 
@@ -2357,6 +2357,8 @@ Where each section's text came from, and what stays behind. Transport-specific t
 ## Changelog
 
 Every version of this specification and what it changed is recorded in [CHANGELOG.md](CHANGELOG.md), newest first. Each version is tagged in this repository as `common-agent-v` followed by the version, such as `common-agent-v0.26.0-draft`. The entry for this version, as it appears there:
+
+**0.48.1 (2026-12-26).** No rule changes. The page [The Agent Descriptor](https://commonagent.net/descriptor.html) is now a short explanation in plain words, with a diagram and a complete example, where it used to repeat Section 6 in full. The opening of Section 6 says so, and links into the page still work. Nothing that conformed to 0.48.0 stops conforming, and no section number changes.
 
 **0.48.0 (2026-12-26).** An AgentDoc now carries the result of every check an attestation reports, not only the result of each area. Section 9.5 says what an entry of `standing` holds: for an attestation, the policy it was held to, each check with its result and what it covers, and the evidence with the check it supports. Section 9.4 names the policy as a source of its own, kind `attestation-policy`, so the names of the checks come from the published list. Section 6.2 gives the Descriptor the member `compliance[]`, the compliance claims of Section 6.9, in the shape Agent Messaging already gives them, and Section 9.5 carries them in `handling.compliance`. Section 9.8 says a renderer may offer more than one design, that every design shows the same facts, and how results may be counted: all three counts together, never as a share or a grade. A conformance case, pass-attestation-checks.json, shows an entry with its checks. Nothing that conformed to 0.47.3 stops conforming, and no section number changes.
 
