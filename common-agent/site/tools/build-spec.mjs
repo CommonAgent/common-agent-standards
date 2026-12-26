@@ -12,7 +12,8 @@
 //                     doors to agent.html and standards.html; all three are
 //                     made from standards.json by site/tools/build-home.mjs
 //   spec.html         the whole specification
-//   descriptor.html   Section 6, the Agent Descriptor, as a page of its own
+//   descriptor.html   the Agent Descriptor explained, from descriptor-page.mjs;
+//                     its rules are Section 6 of spec.html
 //   package.html      Section 12, the Agent Package, as a page of its own
 //   versions.html     every version and the changelog
 //   descriptor-ui.html
@@ -49,6 +50,7 @@ import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import { SITE, REPO_URL, SUITE_REPO, headLinks, rail, footer, tailScript } from "./chrome.mjs";
+import { descriptorBody } from "./descriptor-page.mjs";
 import { renderHome, renderAgent, renderStandards, renderPurchaseOrder, renderOnboarding, renderTransports, copySuiteAssets } from "../../../site/tools/build-home.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -297,7 +299,7 @@ const write = (file, html) => { writeFileSync(resolve(OUT, file), html); console
     : s.md).join("\n");
   let { html, toc } = render(bodySections, (lvl, num) => (num && SPEC_ALIASES[num] && lvl === 3 ? { aliases: SPEC_ALIASES[num] } : null));
   const NOTES = {
-    s6: 'This chapter also has a page of its own: <a href="/descriptor.html">The Agent Descriptor</a>. Section 6.13 adds members for pages about an agent, and <a href="/descriptor-ui.html">the Descriptor to user interface binding</a> says how a page is drawn from them. Section 6.14 defines standing assets, and what an agent draws on as Setup, Library and This job.',
+    s6: 'A short explanation of this chapter is on <a href="/descriptor.html">The Agent Descriptor</a>. Section 6.13 adds members for pages about an agent, and <a href="/descriptor-ui.html">the Descriptor to user interface binding</a> says how a page is drawn from them. Section 6.14 defines standing assets, and what an agent draws on as Setup, Library and This job.',
     s9: 'The AgentDoc has a site of its own, with its tools and examples, at <a href="https://agentdoc.net/">agentdoc.net</a>. A catalog entry that follows the <a href="/catalog.html">catalog profile</a> links to the agent\'s AgentDoc.',
     s12: 'This chapter also has a page of its own: <a href="/package.html">The Agent Package</a>.',
   };
@@ -343,26 +345,17 @@ function chapter({ file, active, id, num, name, sub, description, ids, introAlia
   }));
 }
 
-// Section 6. The standalone Descriptor page numbered these 3 to 9; its ids are
-// kept as the ids here, with the specification's numbering as aliases.
-const DESCRIPTOR_IDS = { "6.1": "primary", "6.2": "document", "6.3": "kinds", "6.4": "rules", "6.5": "versioning",
-  "6.6": "signature", "6.7": "serving", "6.8": "consumers", "6.9": "declaration-set", "6.10": "doctrine",
-  "6.11": "scope", "6.12": "shape" };
-chapter({
-  file: "descriptor.html", active: "descriptor", id: "s6", num: 6, name: "The Agent Descriptor",
-  sub: "The Agent Descriptor is the operator's standing description of one agent and the primary location for its metadata.",
-  description: "The Agent Descriptor, Section 6 of the Common Agent Specification: the members, the kind vocabulary, the four rules, versioning and the digest, the signature, serving and discovery, and the projections that consume it.",
-  ids: (lvl, num) => (lvl === 3 && DESCRIPTOR_IDS[num] ? { aliases: [DESCRIPTOR_IDS[num]] } : null),
-  introAliases: ["motivation", "terms"],
-  // The standalone page's Conformance section is the specification's
-  // "Checking a Descriptor" paragraph.
-  extra: (html) => {
-    const at = "<p><strong>Checking a Descriptor</strong>";
-    if (!html.includes(at)) { console.warn("descriptor.html: no 'Checking a Descriptor' paragraph for #conformance"); return html; }
-    return html.replace(at, `<span class="alias" id="conformance"></span>${at}`);
-  },
-  tail: `\n<p class="chapnote">How a page about an agent is drawn from its Descriptor is set out in <a href="/descriptor-ui.html">the Descriptor to user interface binding</a>.</p>\n<p class="chapnote">The AgentDoc is assembled from an agent's Descriptor and the records others sign about it. It is Section 9 of the <a href="/spec.html#s9">specification</a> and has a site of its own at <a href="https://agentdoc.net/">agentdoc.net</a>.</p>`,
-});
+// ── descriptor.html: the Agent Descriptor explained ─────────────────────────
+write("descriptor.html", page({
+  file: "descriptor.html", active: "descriptor",
+  title: "The Agent Descriptor",
+  description: "The Agent Descriptor explained: one JSON document that says what an agent does, what it takes and returns, and what it is allowed to touch, with a diagram and a complete example.",
+  h1: "The Agent Descriptor",
+  sub: "One JSON document that tells the outside world what an agent does, what it takes and returns, and what it is allowed to touch. Think of it as OpenAPI for agents.",
+  meta: "",
+  extraHero: `<p class="canon">This page is the readable version, for version ${esc(VERSION)}. The full rules are in the <a href="/spec.html#s6">Common Agent Specification</a>.${DRAFT ? ` This copy follows the main branch, which can be ahead of the published version at <a href="${SITE}/">commonagent.net</a>.` : ""}</p>`,
+  body: descriptorBody,
+}));
 
 // Section 12. The standalone package page used these ids for 1 to 10.
 const PACKAGE_IDS = { "12.1": "terms", "12.2": "layout", "12.3": "descriptor", "12.4": ["install-file", "runtime-requirements", "12-4-the-install-file"], "12.5": "skills",

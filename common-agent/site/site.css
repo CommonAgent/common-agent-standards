@@ -771,3 +771,64 @@ ul.open-list code{ font-family:var(--wire); font-size:.86em; color:var(--accent)
   table.xt td[data-l]::before{ content:attr(data-l); display:block; margin-bottom:3px; font-family:var(--disp);
     font-size:.78rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--text-3); }
 }
+
+/* ── descriptor.html: the Agent Descriptor explained ── */
+.easy{ font-size:1.05rem; }
+.easy > p, .easy > ul, .easy > ol{ max-width:70ch; }
+.easy h2{ scroll-margin-top:12px; }
+.easy h3{ font-size:1.35rem; margin-top:44px; }
+.easy li{ margin:8px 0; }
+.easy table{ font-size:1rem; }
+.easy tr.us td{ background:var(--accent-tint); }
+.easy .ideas{ display:grid; grid-template-columns:minmax(0,15rem) minmax(0,1fr); gap:0 28px; margin:20px 0 0; }
+.easy .ideas dt{ font-family:var(--disp); font-weight:700; font-size:1.1rem; line-height:1.35; padding:16px 0; border-top:1px solid var(--line); color:var(--text); }
+.easy .ideas dd{ margin:0; padding:16px 0; border-top:1px solid var(--line); color:var(--text-2); }
+
+/* the example, with the words beside it */
+.easy .anno{ display:grid; grid-template-columns:minmax(0,27rem) minmax(0,1fr); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:20px 0 26px; }
+.easy .anno pre{ margin:0; border:0; border-radius:0; border-top:1px solid var(--line); padding:12px 18px; }
+.easy .anno pre code{ font-size:.92rem; }
+.easy .anno p{ margin:0; padding:12px 20px; border-top:1px solid var(--line); border-left:1px solid var(--line); font-size:1rem; line-height:1.55; color:var(--text-2); max-width:none; }
+.easy .anno pre:first-child, .easy .anno pre:first-child + p{ border-top:0; }
+
+/* the diagram */
+.map{ margin:24px 0 8px; }
+.map .scroll{ overflow-x:auto; }
+.map svg{ display:block; width:100%; min-width:860px; height:auto; }
+.map .sheet{ fill:var(--surface); stroke:var(--text); stroke-width:2; }
+.map .rule{ stroke:var(--text); stroke-width:2; }
+.map text{ fill:var(--text); font-family:var(--body); }
+.map .file{ font:600 15px var(--wire); }
+.map .k{ font-size:14.5px; font-weight:600; }
+.map .h{ font:700 17px var(--disp); }
+.map .t{ font:700 16.5px var(--disp); }
+.map .e{ font-size:15px; fill:var(--text-2); }
+.map .m{ font:500 14px var(--wire); fill:var(--accent); }
+.map .bx{ fill:var(--bg); }
+.map .req .bx{ stroke:var(--accent); stroke-width:2.5; }
+.map .opt .bx{ stroke:var(--text-3); stroke-width:1.5; stroke-dasharray:5 4; }
+.map .ic{ fill:none; stroke:var(--text-2); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.map .req .ic{ stroke:var(--accent); }
+.map .ar{ fill:none; }
+.map .ar.req{ stroke:var(--accent); stroke-width:3; } .map .ar.opt{ stroke:var(--text-3); stroke-width:1.8; stroke-dasharray:5 4; }
+.map .hd.req{ fill:var(--accent); } .map .hd.opt{ fill:var(--text-3); }
+.map .core{ fill:var(--accent-tint); stroke:var(--accent); stroke-width:2.5; }
+.map .div{ stroke:var(--accent); stroke-width:1; opacity:.45; }
+.map .hit{ fill:transparent; }
+.map svg a:hover .t, .map svg a:focus-visible .t{ text-decoration:underline; }
+.map .outside{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 22px; margin-top:20px; padding:0 4px; }
+.map .outside .ot{ grid-column:1/-1; margin:0; font-family:var(--disp); font-weight:700; font-size:1.05rem; color:var(--text); }
+.map .outside b{ display:block; font-size:1rem; }
+.map .outside span{ display:block; font-size:.95rem; line-height:1.45; color:var(--text-2); }
+@media (max-width:760px){
+  .map .outside{ grid-template-columns:minmax(0,1fr); }
+  .easy .anno, .easy .ideas{ grid-template-columns:minmax(0,1fr); }
+  .easy .anno p{ border-left:0; border-top:0; padding-top:6px; }
+  .easy .ideas dt{ padding-bottom:0; } .easy .ideas dd{ border-top:0; padding-top:4px; }
+}
+.easy table{ display:table; width:100%; }
+.easy th{ font-size:.95rem; }
+.easy td:first-child{ width:34%; }
+.easy > h2:first-of-type{ border-top:0; margin-top:20px; }
+@media (min-width:761px){ .easy .anno{ grid-template-columns:minmax(0,30rem) minmax(0,1fr); } }
+@media (max-width:760px){ .easy table{ font-size:.95rem; } .easy td, .easy th{ overflow-wrap:anywhere; } }

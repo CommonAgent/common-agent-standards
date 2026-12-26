@@ -2,6 +2,10 @@
 
 Every version of the Common Agent Specification and what it changed, newest first. Each entry was written into the specification when its version was drafted, and is reproduced here word for word. A version is tagged in the Common Agent Standards repository as `common-agent-v` followed by the version, such as `common-agent-v0.26.0-draft`, and the text of [SPEC.md](SPEC.md) at that tag is the text of that version. Versions before 0.26.0-draft were drafted before the specification moved to this repository and have no tags here.
 
+## 0.48.1 (2026-12-26)
+
+No rule changes. The page [The Agent Descriptor](https://commonagent.net/descriptor.html) is now a short explanation in plain words, with a diagram and a complete example, where it used to repeat Section 6 in full. The opening of Section 6 says so, and links into the page still work. Nothing that conformed to 0.48.0 stops conforming, and no section number changes.
+
 ## 0.48.0 (2026-12-26)
 
 An AgentDoc now carries the result of every check an attestation reports, not only the result of each area. Section 9.5 says what an entry of `standing` holds: for an attestation, the policy it was held to, each check with its result and what it covers, and the evidence with the check it supports. Section 9.4 names the policy as a source of its own, kind `attestation-policy`, so the names of the checks come from the published list. Section 6.2 gives the Descriptor the member `compliance[]`, the compliance claims of Section 6.9, in the shape Agent Messaging already gives them, and Section 9.5 carries them in `handling.compliance`. Section 9.8 says a renderer may offer more than one design, that every design shows the same facts, and how results may be counted: all three counts together, never as a share or a grade. A conformance case, pass-attestation-checks.json, shows an entry with its checks. Nothing that conformed to 0.47.3 stops conforming, and no section number changes.
