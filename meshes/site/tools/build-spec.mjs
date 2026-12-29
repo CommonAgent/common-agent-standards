@@ -192,7 +192,7 @@ const chip = (k, v) => `<span>${k} <b>${esc(v)}</b></span>`;
     description: `${TITLE}: ${SUBTITLE}. The full text, version ${VERSION}.`,
     eyebrow: "The specification", h1: TITLE, sub: SUBTITLE,
     metas: `<div class="metas">${chip("version", VERSION)}${chip("date", DATE)}</div>`,
-    canon: `${stamp("SPEC.md")} The schemas are <a href="schema/mesh.schema.json">schema/mesh.schema.json</a>, <a href="schema/connection.schema.json">schema/connection.schema.json</a> and <a href="schema/mesh-card.schema.json">schema/mesh-card.schema.json</a>. <a href="examples.html">The examples</a> show each format in use. <a href="versions.html">Versions and changelog</a> lists every version.`,
+    canon: `${stamp("SPEC.md")} The schemas are <a href="schema/mesh.schema.json">schema/mesh.schema.json</a>, <a href="schema/connection.schema.json">schema/connection.schema.json</a> and <a href="schema/mesh-card.schema.json">schema/mesh-card.schema.json</a>. <a href="schema/mesh-package.schema.json">schema/mesh-package.schema.json</a> is the extension Mesh packages'. <a href="examples.html">The examples</a> show each format in use. <a href="versions.html">Versions and changelog</a> lists every version.`,
     toc, body: html,
   }));
 }
@@ -285,6 +285,8 @@ ${entries}`;
       "Anyone can read this card. It says the mesh builds client reports and checks their charts, and that its agents must hold an audited SOC 2. People at Fernhill can ask to join. Everything else goes through the mesh's gateway."),
     one("fernhill.agent-meshes.json", "an-index", "Fernhill lists its public cards on its own domain.",
       "Fernhill serves this file at fernhill.example/.well-known/agent-meshes.json, so a reader can find its public meshes and know Fernhill published them."),
+    one("inquiries.package.json", "a-package", "A mesh for inquiries is written once, for any organization to open.",
+      "This is the mesh.json of a mesh package. A mesh opened from it keeps inquiries and the forms they arrive on, lets other meshes read the inquiries, and needs the customers and contacts another package keeps. An organization can change how many minutes an inquiry may wait."),
   ].join("\n");
   write("examples.html", page({
     file: "examples.html", active: "example",

@@ -2,11 +2,11 @@
 
 This standard defines a mesh, and how one mesh shares work with another.
 
-**Version:** 0.7.0-draft
+**Version:** 0.7.1-draft
 **Status:** Working Draft
 **Date:** 2026-12-29
 
-Agent Meshes defines the **mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time. It has the material its members share, the rules every agent in it must meet, and a lifetime. A mesh can keep records of its own, sit inside another mesh, and rely on others for what they keep. This standard also defines the **connection**: a grant, for a limited time, by which one mesh shares named items with another mesh of the same organization. The extension [Connections between organizations](extensions/EXT-1-connections-between-organizations.md) lets the two meshes belong to different organizations.
+Agent Meshes defines the **mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time. It has the material its members share, the rules every agent in it must meet, and a lifetime. A mesh can keep records of its own, sit inside another mesh, and rely on others for what they keep. This standard also defines the **connection**: a grant, for a limited time, by which one mesh shares named items with another mesh of the same organization. The extension [Connections between organizations](extensions/EXT-1-connections-between-organizations.md) lets the two meshes belong to different organizations. The extension [Mesh packages](extensions/EXT-2-mesh-packages.md) lets a mesh be written once, as a folder, and opened in any organization.
 
 A mesh is described by one JSON document, and a connection by another. A mesh may also publish a **card**, which tells people outside it what the mesh is for and how to get in, and may let in **guests** from other organizations. The rules in this specification are constraints on whoever keeps those documents, called the **host**: who may see a mesh, who may use what it offers, where work done in it belongs, and what may cross a connection.
 
@@ -521,6 +521,8 @@ A reader of these documents MUST ignore a member it does not know, so that a lat
 ---
 
 ## Change history
+
+**0.7.1-draft, 2026-12-29.** A new extension, EXT-2 Mesh packages, lets a mesh be written once, as a folder, and opened in any organization. It says what the folder holds, that a package's records change only through its actions, which choices only a person makes, how screens are described, and what an update must keep. The schema of a package's mesh.json and an example are new. No rule of this specification changes, and a host that conformed to 0.7.0-draft needs no change.
 
 **0.7.0-draft, 2026-12-29.** A mesh can keep kinds of record as its own, and a change to one goes through the mesh that keeps it. A mesh can be inside one other mesh, and has its parent's members, offers, rules, allowances and records without copying them. A mesh can need what another mesh provides, for as long as both are open, where a connection always has an end. The new section 10 holds rules 48 to 61, so Format, Conformance and References become sections 11, 12 and 13; no rule changes its number. The mesh document gains `inside`, `provides` and `needs`. Section 1.1 no longer says that a mesh owns nothing. Rules 10 and 27 mention needs. A host that conformed to 0.6.1-draft and uses none of the three needs no change.
 
