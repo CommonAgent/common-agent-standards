@@ -19,15 +19,17 @@ talk over.
 
 ## What is here
 
-- [SPEC.md](SPEC.md): the specification, version 0.7.0-draft, status Working Draft.
+- [SPEC.md](SPEC.md): the specification, version 0.7.1-draft, status Working Draft.
 - [extensions/EXT-1-connections-between-organizations.md](extensions/EXT-1-connections-between-organizations.md): the extension that lets a connection join meshes of two organizations, version 0.2.1-draft.
+- [extensions/EXT-2-mesh-packages.md](extensions/EXT-2-mesh-packages.md): the extension that lets a mesh be written once, as a folder, and opened in any organization, version 0.1.0-draft.
 - [schema/mesh.schema.json](schema/mesh.schema.json): the JSON Schema of a mesh document.
 - [schema/connection.schema.json](schema/connection.schema.json): the JSON Schema of a connection document.
 - [schema/mesh-card.schema.json](schema/mesh-card.schema.json): the JSON Schema of a mesh card.
+- [schema/mesh-package.schema.json](schema/mesh-package.schema.json): the JSON Schema of a mesh package's `mesh.json`.
 - [examples/](examples/): the mesh, the connection, the card and the index of the specification's examples.
 - [CHANGELOG.md](CHANGELOG.md): the versions tagged in this repository.
 
 ## Versions
 
 Each version is tagged as `meshes-v` followed by the version, such as
-`meshes-v0.7.0-draft`.
+`meshes-v0.7.1-draft`.

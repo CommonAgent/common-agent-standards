@@ -1,0 +1,11 @@
+{
+  "format": "mesh-package-v1",
+  "id": "inquiries",
+  "version": "1.2.0",
+  "name": "New inquiries",
+  "purpose": "Answer everyone who asks for help, within an hour.",
+  "material": { "records": { "inquiries": "own", "forms": "own" } },
+  "provides": { "records": { "inquiries": "read" } },
+  "needs": [{ "mesh": "customer-records", "records": ["customers", "contacts"] }],
+  "settings": { "answer_minutes": 60 }
+}

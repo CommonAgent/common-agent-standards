@@ -4,6 +4,10 @@ Versions of Agent Meshes tagged in this repository, newest first. A version is
 tagged as `meshes-v` followed by the version, and the text in this folder at
 that tag is the text of that version.
 
+## 0.7.1-draft (2026-12-29)
+
+A new extension, EXT-2 Mesh packages, lets a mesh be written once, as a folder, and opened in any organization. It says what the folder holds, that a package's records change only through its actions, which choices only a person makes, how screens are described, and what an update must keep. The schema of a package's mesh.json and an example are new. No rule of this specification changes, and a host that conformed to 0.7.0-draft needs no change.
+
 ## 0.7.0-draft (2026-12-29)
 
 A mesh can keep kinds of record as its own, and a change to one goes through the mesh that keeps it. A mesh can be inside one other mesh, and has its parent's members, offers, rules, allowances and records without copying them. A mesh can need what another mesh provides, for as long as both are open, where a connection always has an end. The new section 10 holds rules 48 to 61, so Format, Conformance and References become sections 11, 12 and 13; no rule changes its number. The mesh document gains `inside`, `provides` and `needs`. Section 1.1 no longer says that a mesh owns nothing. Rules 10 and 27 mention needs. A host that conformed to 0.6.1-draft and uses none of the three needs no change.
