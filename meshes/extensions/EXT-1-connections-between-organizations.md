@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Extends** | Agent Meshes, section 6 (Connections) |
-| **Version** | 0.2.0-draft |
+| **Version** | 0.2.1-draft |
 | **Status** | Working Draft |
-| **Date** | 2026-12-20 |
+| **Date** | 2026-12-29 |
 | **Requires** | [Agent Mandate](../../mandate/SPEC.md) |
 
 Agent Meshes lets one mesh share named items with another mesh of the same organization. This extension lets the two meshes belong to different organizations. Every constraint of Agent Meshes section 6 still holds. This extension adds what a connection between two organizations needs: each side's acts are signed under a mandate, the terms are named, the sharing side learns which organizations can reach what it shares, and each host enforces its own end. It also lets a mesh's card be read by partner organizations, and lets another organization ask for a connection from that card.
@@ -50,7 +50,7 @@ This extension adds a listing, `partners`, to Agent Meshes section 7.1, and lets
 
 ## 6. Format
 
-A connection between two organizations is a connection document of Agent Meshes section 10.2, whose `from.organization` and `to.organization` differ, with these additions.
+A connection between two organizations is a connection document of Agent Meshes section 11.2, whose `from.organization` and `to.organization` differ, with these additions.
 
 ```json
 {
@@ -93,6 +93,8 @@ A host conforms to this extension when:
 ---
 
 ## Change history
+
+**0.2.1-draft, 2026-12-29.** No rule changes. References to the connection document name section 11.2 of Agent Meshes 0.7, where it moved.
 
 **0.2.0-draft, 2026-12-20.** A mesh can be listed to named partner organizations, and a partners or public card can say which agreements the mesh requires (section 5). Requests for a connection, proposals, acceptances and calls for shared items all go to the sharing mesh's gateway (Agent Meshes section 8). Format is now section 6 and Conformance section 7.
 

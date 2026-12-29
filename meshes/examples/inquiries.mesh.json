@@ -1,0 +1,15 @@
+{
+  "format": "mesh-v1",
+  "id": "m_inquiries",
+  "organization": "fernhill.example",
+  "name": "New inquiries",
+  "purpose": "Answer everyone who asks Fernhill for help, within an hour.",
+  "inside": "m_client_services",
+  "lifetime": { "starts": "2026-12-01", "state": "open" },
+  "members": [ { "person": "noor@fernhill.example", "role": "owner" } ],
+  "material": { "records": { "inquiries": "own" } },
+  "provides": { "records": { "inquiries": "read" } },
+  "needs": [
+    { "mesh": "m_customer_records", "records": ["customers", "contacts"] }
+  ]
+}

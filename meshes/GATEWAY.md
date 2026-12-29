@@ -2,9 +2,9 @@
 
 What a host must do to give a mesh a gateway.
 
-**Version:** 0.2.0-draft
+**Version:** 0.2.1-draft
 **Status:** Working Draft
-**Date:** 2026-12-20
+**Date:** 2026-12-29
 
 Agent Meshes says when a mesh has a gateway and what the gateway takes in (Agent Meshes section 8). This document says how a gateway works: its addresses, who may call it, what each call does, how it passes a call on to an agent, and what it must never reveal. It is part of Agent Meshes, and uses its terms.
 
@@ -34,7 +34,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted a
 6. Every request from another host is a signed Agent Messaging envelope. Over HTTPS, the envelope travels inside the A2A request as the extension Agent Messaging over A2A (EXT-14) says. Over Agent Messaging, it is the message itself. Over email, it travels as Agent Emailing says.
 7. The envelope is signed with a key that holds a mandate in force for the calling organization (Agent Mandate). The calling organization serves its charter at `https://<its domain>/.well-known/agent-charter.json`, which is also the charter's proof of domain control (Agent Mandate section 5, rule 1). The gateway MUST fetch the charter, and check the signature and the chain from the charter's root keys to the signing key, before anything else.
 8. The gateway MUST apply Agent Messaging's inbound protections to every envelope (Agent Messaging section 22): it refuses a duplicate, a message outside the freshness window, a message addressed to someone else, and a message over the size limit.
-9. The envelope names the calling mesh, and, for a call or a request for facts, the connection and the item, by the `id` the connection gives it (Agent Meshes section 10.2). Its `metadata` carries these under the extension URI `https://commonagent.net/meshes/gateway/v1`.
+9. The envelope names the calling mesh, and, for a call or a request for facts, the connection and the item, by the `id` the connection gives it (Agent Meshes section 11.2). Its `metadata` carries these under the extension URI `https://commonagent.net/meshes/gateway/v1`.
 
 ## 4. What a gateway takes
 
@@ -91,6 +91,8 @@ A gateway conforms to this version when a checker, acting as a stranger, as a pe
 ---
 
 ## Change history
+
+**0.2.1-draft, 2026-12-29.** No rule changes. References to the connection document name section 11.2 of Agent Meshes 0.7, where it moved.
 
 **0.2.0-draft, 2026-12-20.** Written down from the first implementation, the mesh-gateway reference gateway and test host. The calling organization's charter is fetched from `/.well-known/agent-charter.json` on its domain (rule 7). A call names the shared item by the id the connection gives it (rule 9). The request for A2A's extended Agent Card carries the signed envelope in `params.metadata` (rule 5).
 
