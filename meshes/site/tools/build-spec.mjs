@@ -277,6 +277,8 @@ ${entries}`;
   const body = [
     one("corvid-account.mesh.json", "a-mesh", "Fernhill runs a mesh for its Corvid Bank account.",
       "Sam owns this mesh. The client services team works in it, and Dana from Corvid Bank is a guest. It offers a copywriter, a report builder and the monthly client report. Its agents must run on the host or in Fernhill's own cloud. Their vendors must say they hold SOC 2."),
+    one("inquiries.mesh.json", "a-mesh-inside-another", "Fernhill's inquiries team has a mesh inside its department's.",
+      "The mesh has the client services department's people, agents and rules, and adds an owner of its own. It keeps the inquiries, which other meshes may read. It needs the customers and contacts that another mesh keeps, for as long as both are open."),
     one("riley-to-corvid.connection.json", "a-connection", "Riley shares work with the Corvid Bank mesh.",
       "This connection shares a notes agent and a folder of proposals from Riley's personal mesh. It ends on 31 January 2027. Riley proposed it, and Sam accepted it."),
     one("client-reporting.card.json", "a-card", "Fernhill posts a public card for its client reporting mesh.",
@@ -290,7 +292,7 @@ ${entries}`;
     description: "A mesh, a connection, a card and an index, as Agent Meshes defines them.",
     eyebrow: "The examples", h1: "These examples show a mesh, a connection and a card.",
     sub: "",
-    canon: `${stamp("examples/")} The documents validate against <a href="schema/mesh.schema.json">the mesh schema</a>, <a href="schema/connection.schema.json">the connection schema</a> and <a href="schema/mesh-card.schema.json">the card schema</a>. <a href="spec.html#10-format">Section 10 of the specification</a> defines the format.`,
+    canon: `${stamp("examples/")} The documents validate against <a href="schema/mesh.schema.json">the mesh schema</a>, <a href="schema/connection.schema.json">the connection schema</a> and <a href="schema/mesh-card.schema.json">the card schema</a>. <a href="spec.html#11-format">Section 11 of the specification</a> defines the format.`,
     body,
   }));
 }

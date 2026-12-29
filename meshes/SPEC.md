@@ -1,12 +1,12 @@
-# Agent Meshes 0.6
+# Agent Meshes 0.7
 
 This standard defines a mesh, and how one mesh shares work with another.
 
-**Version:** 0.6.1-draft
+**Version:** 0.7.0-draft
 **Status:** Working Draft
-**Date:** 2026-12-22
+**Date:** 2026-12-29
 
-Agent Meshes defines the **mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time. It has the material its members share, the rules every agent in it must meet, and a lifetime. It also defines the **connection**: a grant, for a limited time, by which one mesh shares named items with another mesh of the same organization. The extension [Connections between organizations](extensions/EXT-1-connections-between-organizations.md) lets the two meshes belong to different organizations.
+Agent Meshes defines the **mesh**: an association of people, agents and other resources inside one organization, for a purpose, at a point in time. It has the material its members share, the rules every agent in it must meet, and a lifetime. A mesh can keep records of its own, sit inside another mesh, and rely on others for what they keep. This standard also defines the **connection**: a grant, for a limited time, by which one mesh shares named items with another mesh of the same organization. The extension [Connections between organizations](extensions/EXT-1-connections-between-organizations.md) lets the two meshes belong to different organizations.
 
 A mesh is described by one JSON document, and a connection by another. A mesh may also publish a **card**, which tells people outside it what the mesh is for and how to get in, and may let in **guests** from other organizations. The rules in this specification are constraints on whoever keeps those documents, called the **host**: who may see a mesh, who may use what it offers, where work done in it belongs, and what may cross a connection.
 
@@ -20,7 +20,7 @@ This specification is transport-neutral and platform-neutral. It says nothing ab
 
 The Common Agent Specification describes one agent. Agent Processes describes a piece of work that agents and people do in order. Neither describes the place where that work happens: who is in the room, which agents are offered there, what they may read, and who else can see in. Agent Meshes is that place.
 
-A mesh composes; it does not own. An organization owns its agents, processes and records, often through its units (departments, teams). A mesh brings a selection of them together for one purpose. The same agent can be offered in many meshes at once, and leaves none of them when one closes.
+A mesh brings together agents and processes that belong to its organization, for one purpose. It does not own them: the same agent can be offered in many meshes at once, and leaves none of them when one closes. Records are different. A mesh can use the organization's, and it can keep kinds of record that are its own, which other meshes then read and change through it (section 10.1).
 
 Agent Meshes is **normative in its constraints and its format**. It does not tell a host how to store a mesh or present one.
 
@@ -50,6 +50,9 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted a
 - **Work**: anything started in a mesh that an agent or a process does: a request to an agent, a run of a process, a job.
 - **Connection**: a grant, for a limited time, from one mesh to another, of named items (section 6).
 - **Sharing mesh** and **receiving mesh**: the two ends of a connection.
+- **Parent**: the mesh another mesh is inside (section 10.2).
+- **Keeper**: the mesh that keeps a kind of record as its own (section 10.1).
+- **Need**: a lasting reliance of one mesh on what another mesh of the same organization provides (section 10.3).
 - **Card**: what a listed mesh shows people outside it (section 7).
 - **Guest**: a person of another organization who is a member of one mesh only (section 9).
 
@@ -65,11 +68,13 @@ A mesh has seven parts.
 | Lifetime | When it started, an optional end, and a state: `open` or `closed`. |
 | Members | Who belongs to it: the whole organization, units or persons, each an owner or a participant. And a record of every change to its members. |
 | Offers | The agents and processes it makes available, and the units they were drawn from. |
-| Material | The records and files it keeps. For each kind of record, either its own version or the organization's. |
+| Material | The records and files it keeps. For each kind of record, its own, the organization's, or another mesh's that it needs (section 10). |
 | Rules | What every offered agent must meet (section 4). |
 | Allowances | The choices its members' own agents may use while working in it, such as harnesses, models and how much they think first. Each is a list, and a list the mesh leaves out is the organization's. |
 
 A mesh MAY also keep a shared exchange among its members and their agents, and a private exchange for each member with the agents. This specification constrains who may read them (section 5), not their form.
+
+A mesh may also be inside another mesh, and may need or provide things (section 10).
 
 Two attributes change a mesh's constraints, and every mesh may have either or neither:
 
@@ -136,7 +141,7 @@ These hold for every mesh. The host enforces them, at the point where data is re
 ### 5.4. Use
 
 9. A person MAY use an agent in a mesh only if they are a member, the mesh offers the agent, and the agent passes the mesh's rules. A person's own agent acting for them MAY use it on the same terms.
-10. Work started in a mesh MUST use only that mesh's offers, material and allowances, and the items it receives through open connections (section 6).
+10. Work started in a mesh MUST use only that mesh's offers, material and allowances, what it needs from other meshes (section 10.3), and the items it receives through open connections (section 6).
 
 ### 5.5. Where work belongs
 
@@ -153,7 +158,7 @@ These hold for every mesh. The host enforces them, at the point where data is re
 
 ## 6. Connections
 
-A connection is how two meshes work together without becoming one. The sharing mesh grants the receiving mesh the use of named items, in one direction, until a set time.
+A connection is how two meshes work together without becoming one. The sharing mesh grants the receiving mesh the use of named items, in one direction, until a set time. A mesh that relies on another for as long as both exist declares a need instead (section 10.3).
 
 In this specification, both meshes of a connection belong to the same organization. A host MUST NOT open a connection between meshes of two organizations unless it implements the extension [Connections between organizations](extensions/EXT-1-connections-between-organizations.md), which adds the rules such a connection needs.
 
@@ -215,7 +220,7 @@ The host builds the card from the mesh document. Nobody edits a card, and a card
 - how a person gets in, and whom to contact (section 7.4);
 - its gateway (section 8).
 
-27. A card MUST NOT name a mesh's members, and MUST NOT carry its material, its work or its connections.
+27. A card MUST NOT name a mesh's members, and MUST NOT carry its material, its work, its connections or its needs.
 28. A card MUST NOT name the address, handle or Agent Card of any agent the mesh offers. The gateway is the only address on it.
 29. A `public` card MUST be signed by the organization, by a holder of a mandate in force for it (Agent Mandate), under the tag `agent-meshes-card-v1`. An `organization` card SHOULD be signed in the same way.
 
@@ -271,9 +276,46 @@ A guest is a person of another organization whom a mesh's owners let into that o
 
 ---
 
-## 10. Format
+## 10. How meshes build on each other
 
-### 10.1. The mesh document
+A mesh can keep records that other meshes rely on, can be inside another mesh, and can need what another mesh keeps. These hold between meshes of one organization. Meshes of two organizations work together only through connections.
+
+### 10.1. What a mesh keeps
+
+Some kinds of record belong to the work of one mesh. A mesh that handles new inquiries keeps the inquiries, and a mesh that looks after customers keeps the list of customers. That mesh is the **keeper** of the kind.
+
+48. Where a mesh keeps a kind of record as its own, a change to one of those records MUST go through that mesh, whichever mesh, person or agent asks for it. The host MUST apply the keeper's rules to the change, and MUST record who asked and the mesh they asked from.
+49. An organization MAY let two meshes each keep a kind of the same name, such as each client's own brand guidelines. The two are then separate records, and a mesh that needs the kind names the keeper it means (section 10.3).
+
+### 10.2. A mesh inside another
+
+A department's mesh often has a mesh for each of its teams. Each team has its own work and conversation, and works with the department's agents, under the department's rules, beside the department's people.
+
+50. A mesh MAY be inside one other mesh of its organization, its **parent**. A mesh that has a parent MUST NOT be a parent itself. A personal mesh MUST NOT have a parent or be one.
+51. A mesh inside another has its parent's members, offers, rules, allowances and records. The host MUST read them from the parent each time and MUST NOT copy them, so that a change to the parent holds at once in every mesh inside it.
+52. A mesh inside another MAY add members, rules and kinds of record of its own, and MAY narrow what it offers and allows. It MUST NOT remove a rule or a member it has from its parent, or offer what its parent does not. A member it adds is not a member of its parent.
+53. Work started in a mesh inside another belongs to that mesh (rule 11). The parent's members can read it, because they are members of both (rule 51).
+54. A mesh MUST NOT close while a mesh inside it is open. When the unit a parent is bound to is removed, the parent and every mesh inside it close together.
+
+### 10.3. Needs
+
+A connection shares something for a time. Some meshes rely on each other for good: a mesh that handles inquiries cannot work without the list of customers another mesh keeps. A **need** says so.
+
+A mesh states what other meshes may rely on, in `provides`. For a kind of record it says whether they may `read` it, or `change` it as well. A mesh that relies on something states it in `needs`, naming the mesh and the items.
+
+55. A need MUST name the mesh it relies on and every item, and MUST NOT name an item that mesh does not provide. Nothing else in that mesh becomes visible. By providing an item, a mesh's owners agree to every need for it, and no need waits for their acceptance.
+56. A need has no end date. It lasts until the mesh that has it drops it or closes. Its owners and the organization's administrators MAY add and drop needs, and the host MUST record who did so and when.
+57. Rules 18 to 20 hold for what a mesh needs, as they do for what it receives through a connection: nothing is passed on, both meshes' rules apply, and the work belongs to the mesh that has the need. A change to a needed record follows rule 48.
+58. The owners of a mesh MUST be able to learn which meshes need what it provides.
+59. A mesh MUST NOT close, or stop providing an item, while an open mesh needs it. The host MUST name the meshes that do. When a unit is removed and its mesh closes with it (rule 15), the host MUST tell the owners of every mesh that needed something from it.
+60. When a mesh needs one that is not open yet, the host MAY open that one with only what is needed. Until it has an owner, the organization's administrators run it (rule 3).
+61. A personal mesh MUST NOT provide anything to other meshes. It MAY have needs.
+
+---
+
+## 11. Format
+
+### 11.1. The mesh document
 
 A mesh is one JSON document. Its members are defined by the JSON Schema in [schema/mesh.schema.json](schema/mesh.schema.json), written for JSON Schema 2020-12.
 
@@ -315,11 +357,14 @@ A mesh is one JSON document. Its members are defined by the JSON Schema in [sche
 | `id`, `organization`, `name`, `purpose` | The mesh's identity (section 3). `organization` is the organization's domain. |
 | `personal` | `true` for a personal mesh (section 3). Absent means false. |
 | `unit` | For a mesh bound to a unit, that unit (section 3). |
+| `inside` | For a mesh inside another, its parent's id (section 10.2). |
 | `lifetime` | `starts`, optional `ends`, and `state`. A closed mesh adds `closed: { at, by }`. |
 | `members[]` | Each entry names one `organization` (the organization's domain), one `unit` or one `person`, and a `role` of `owner` or `participant`. A mesh with no owner is run by the administrators (rule 3). |
 | `membership_trail[]` | Every change to `members` and `guests`, oldest first: `change` (`added`, `removed` or `role-changed`, and `invited` for a guest), the entry it changed, and `by` and `at`. A guest's entries name `guest`. Written by the host (rule 3). |
 | `offers` | `drawn_from` (units), `agents` (each a handle, or the `https` address of an A2A Agent Card) and `processes` (process ids). An empty or absent list means the organization's whole list, narrowed by the rules. `card_digests` maps the address of each card the mesh offers to the SHA-256 digest of the card the host recorded (section 3.1). Written by the host. |
-| `material.records` | For each kind of record, `own` or `organization`. A kind not listed is the organization's. |
+| `material.records` | For each kind of record, `own` or `organization`. `own` makes this mesh the keeper (section 10.1). A kind not listed is the organization's, or for a mesh inside another, its parent's. |
+| `provides` | What other meshes may rely on (section 10.3): `records`, each kind with `read` or `change`, where `change` includes reading; `agents`; and `processes`. Absent means nothing. |
+| `needs[]` | Each mesh this one relies on (section 10.3): `mesh`, its id, and the `records`, `agents` and `processes` it needs from it. |
 | `rules[]` | The rules of section 4. An `attestation` rule has `accepts`: `stated` or `attested` (section 4). |
 | `paused[]` | Each paused agent, with `fails`: the rule it fails, or `card-changed` for an agent whose card changed and is waiting for an owner (section 3.1). Written by the host. |
 | `allowances` | One list for each kind of choice the mesh narrows, such as `harnesses`, `models` and `thinking`. A host MAY add kinds of its own. An absent list means the organization's. |
@@ -329,7 +374,27 @@ A mesh is one JSON document. Its members are defined by the JSON Schema in [sche
 | `guests[]` | Each guest (section 9): `person`, `organization` (the domain of the guest's own organization), `state` (`invited` or `accepted`), and `invited: { by, at }`. `membership_trail` records guests too. Written by the host. |
 | `requests[]` | Each request to join: `person`, an optional `note`, `at`, and `state` (`pending`, `approved`, `declined` or `withdrawn`), with `decided: { by, at }` once decided. Written by the host (section 7.4). |
 
-### 10.2. The connection document
+A second mesh of the same organization, for the team that answers inquiries. It is inside the client services department's mesh, keeps the inquiries, lets other meshes read them, and needs the list of customers that another mesh keeps:
+
+```json
+{
+  "format": "mesh-v1",
+  "id": "m_inquiries",
+  "organization": "fernhill.example",
+  "name": "New inquiries",
+  "purpose": "Answer everyone who asks Fernhill for help, within an hour.",
+  "inside": "m_client_services",
+  "lifetime": { "starts": "2026-12-01", "state": "open" },
+  "members": [ { "person": "noor@fernhill.example", "role": "owner" } ],
+  "material": { "records": { "inquiries": "own" } },
+  "provides": { "records": { "inquiries": "read" } },
+  "needs": [
+    { "mesh": "m_customer_records", "records": ["customers", "contacts"] }
+  ]
+}
+```
+
+### 11.2. The connection document
 
 ```json
 {
@@ -359,11 +424,11 @@ A mesh is one JSON document. Its members are defined by the JSON Schema in [sche
 | `state` | `proposed`, `open` or `ended`. |
 | `trail` | `proposed`, `accepted` and `ended`, each with `by` and `at`. `ended` adds `reason`: `until`, `ended-by-sharer`, `ended-by-receiver`, or `mesh-closed`. The extension Connections between organizations adds a `signature` to `proposed` and `accepted`, and a `terms` member to the document. |
 
-### 10.3. Work
+### 11.3. Work
 
 A host records the mesh of every piece of work (rule 11). It MAY keep that link in the work's own record, such as an Agent Processes run record or a job, as a `mesh` member with the mesh's id, or apart from it (rule 12).
 
-### 10.4. The card
+### 11.4. The card
 
 A card is one JSON document, defined by the JSON Schema in [schema/mesh-card.schema.json](schema/mesh-card.schema.json).
 
@@ -408,7 +473,7 @@ A card is one JSON document, defined by the JSON Schema in [schema/mesh-card.sch
 | `updated` | When the host last built the card. |
 | `signature` | The organization's signed act (rule 29), over every other member. |
 
-### 10.5. The index
+### 11.5. The index
 
 The index at `https://<the organization's domain>/.well-known/agent-meshes.json` lists an organization's public cards (rule 31).
 
@@ -424,12 +489,12 @@ The index at `https://<the organization's domain>/.well-known/agent-meshes.json`
 
 ---
 
-## 11. Conformance
+## 12. Conformance
 
 A host conforms to this version when:
 
-1. every mesh document, connection document and card it writes validates against the schemas of section 10;
-2. constraints 1 to 47 hold for every request it answers, which a checker tests by acting as a member, a guest, a guest of another mesh of the same organization, a non-member who can read the card, a non-member who cannot, an administrator and the person of a personal mesh, and comparing the answers; and
+1. every mesh document, connection document and card it writes validates against the schemas of section 11;
+2. constraints 1 to 61 hold for every request it answers, which a checker tests by acting as a member, a guest, a guest of another mesh of the same organization, a non-member who can read the card, a non-member who cannot, an administrator, a member of a parent mesh, a member of a mesh that needs something from another, and the person of a personal mesh, and comparing the answers; and
 3. a mesh whose card a reader may not read is answered exactly as a mesh that does not exist (rule 6).
 
 A host that opens connections between meshes of two organizations also meets the conformance section of the extension Connections between organizations.
@@ -438,17 +503,17 @@ A reader of these documents MUST ignore a member it does not know, so that a lat
 
 ---
 
-## 12. References
+## 13. References
 
-### 12.1. Normative
+### 13.1. Normative
 
 - [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119): requirement levels
 - [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339): times
-- [JSON Schema 2020-12](https://json-schema.org/draft/2020-12): the schema language of section 10
+- [JSON Schema 2020-12](https://json-schema.org/draft/2020-12): the schema language of section 11
 - [The Common Agent Specification](../common-agent/SPEC.md): the agents a mesh offers, and the facts its rules test
 - [Agent Mandate](../mandate/SPEC.md): the organization, and who may act for it
 
-### 12.2. Informative
+### 13.2. Informative
 
 - [Agent Processes](../processes/SPEC.md): the processes a mesh offers, and their run records
 - [Agent Messaging](../messaging/SPEC.md): one network a mesh's agents may be reached over
@@ -456,6 +521,8 @@ A reader of these documents MUST ignore a member it does not know, so that a lat
 ---
 
 ## Change history
+
+**0.7.0-draft, 2026-12-29.** A mesh can keep kinds of record as its own, and a change to one goes through the mesh that keeps it. A mesh can be inside one other mesh, and has its parent's members, offers, rules, allowances and records without copying them. A mesh can need what another mesh provides, for as long as both are open, where a connection always has an end. The new section 10 holds rules 48 to 61, so Format, Conformance and References become sections 11, 12 and 13; no rule changes its number. The mesh document gains `inside`, `provides` and `needs`. Section 1.1 no longer says that a mesh owns nothing. Rules 10 and 27 mention needs. A host that conformed to 0.6.1-draft and uses none of the three needs no change.
 
 **0.6.1-draft, 2026-12-22.** The front page of commonagent.net/meshes/ gains a map of a made-up company. A reader chooses a mesh to see the agents it gathers, and clicks an agent to see the meshes it works in. No rule changes.
 
