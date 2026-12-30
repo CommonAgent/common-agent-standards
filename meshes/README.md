@@ -21,7 +21,7 @@ talk over.
 
 - [SPEC.md](SPEC.md): the specification, version 0.7.1-draft, status Working Draft.
 - [extensions/EXT-1-connections-between-organizations.md](extensions/EXT-1-connections-between-organizations.md): the extension that lets a connection join meshes of two organizations, version 0.2.1-draft.
-- [extensions/EXT-2-mesh-packages.md](extensions/EXT-2-mesh-packages.md): the extension that lets a mesh be written once, as a folder, and opened in any organization, version 0.1.0-draft.
+- [extensions/EXT-2-mesh-packages.md](extensions/EXT-2-mesh-packages.md): the extension that lets a mesh be written once, as a folder, and opened in any organization, version 0.2.0-draft.
 - [schema/mesh.schema.json](schema/mesh.schema.json): the JSON Schema of a mesh document.
 - [schema/connection.schema.json](schema/connection.schema.json): the JSON Schema of a connection document.
 - [schema/mesh-card.schema.json](schema/mesh-card.schema.json): the JSON Schema of a mesh card.

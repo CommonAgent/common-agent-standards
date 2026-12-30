@@ -223,7 +223,7 @@
       "parts": [
         { "name": "The gateway", "path": "meshes/GATEWAY.md", "version": "0.2.1-draft" },
         { "name": "EXT-1 Connections between organizations", "path": "meshes/extensions/EXT-1-connections-between-organizations.md", "version": "0.2.1-draft" },
-        { "name": "EXT-2 Mesh packages", "path": "meshes/extensions/EXT-2-mesh-packages.md", "version": "0.1.0-draft" }
+        { "name": "EXT-2 Mesh packages", "path": "meshes/extensions/EXT-2-mesh-packages.md", "version": "0.2.0-draft" }
       ]
     },
     {

@@ -4,6 +4,10 @@ Versions of Agent Meshes tagged in this repository, newest first. A version is
 tagged as `meshes-v` followed by the version, and the text in this folder at
 that tag is the text of that version.
 
+## EXT-2 0.2.0-draft (2026-12-29)
+
+A mesh package can say which systems it stands in for, by the id agents and processes name them by. An organization is not asked for a system its own meshes keep, an agent is told which mesh to use, and a system the organization named still stands. No rule of Agent Meshes changes.
+
 ## 0.7.1-draft (2026-12-29)
 
 A new extension, EXT-2 Mesh packages, lets a mesh be written once, as a folder, and opened in any organization. It says what the folder holds, that a package's records change only through its actions, which choices only a person makes, how screens are described, and what an update must keep. The schema of a package's mesh.json and an example are new. No rule of this specification changes, and a host that conformed to 0.7.0-draft needs no change.
