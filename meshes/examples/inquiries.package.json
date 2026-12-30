@@ -7,5 +7,6 @@
   "material": { "records": { "inquiries": "own", "forms": "own" } },
   "provides": { "records": { "inquiries": "read" } },
   "needs": [{ "mesh": "customer-records", "records": ["customers", "contacts"] }],
+  "stands_in_for": [{ "system": "common.support-system", "records": ["inquiries"] }],
   "settings": { "answer_minutes": 60 }
 }

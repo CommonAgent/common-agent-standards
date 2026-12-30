@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Extends** | Agent Meshes, section 10 (How meshes build on each other) |
-| **Version** | 0.1.0-draft |
+| **Version** | 0.2.0-draft |
 | **Status** | Working Draft |
 | **Date** | 2026-12-29 |
 | **Requires** | [Agent Processes](../../processes/SPEC.md), for a package that carries processes |
@@ -86,6 +86,7 @@ A package can have pages for somebody who is not a member of anything, such as a
   "material": { "records": { "inquiries": "own", "forms": "own" } },
   "provides": { "records": { "inquiries": "read" } },
   "needs": [ { "mesh": "customer-records", "records": ["customers", "contacts"] } ],
+  "stands_in_for": [ { "system": "common.support-system", "records": ["inquiries"] } ],
   "settings": { "answer_minutes": 60 }
 }
 ```
@@ -98,6 +99,7 @@ A package can have pages for somebody who is not a member of anything, such as a
 | `name`, `purpose` | What a mesh opened from it is called and is for, until its owners change them. |
 | `material.records` | Each kind of record the package keeps, as `own` (Agent Meshes section 10.1). |
 | `provides`, `needs` | As in a mesh document (Agent Meshes section 10.3), except that `needs[].mesh` is the `id` of a package. |
+| `stands_in_for` | OPTIONAL. The systems the package takes the place of, and with which of its records (section 9). |
 | `settings` | OPTIONAL. Numbers an organization may set for itself, each with the value it starts with. |
 
 24. When a host opens a mesh from a package, it MUST write the mesh document of Agent Meshes section 11.1. Each need that names a package becomes a need of the organization's mesh that was opened from that package. Where there is none, Agent Meshes rule 60 applies.
@@ -108,20 +110,32 @@ A package can have pages for somebody who is not a member of anything, such as a
 26. A host MAY keep the records of many organizations in one set of tables. It MUST then keep them apart where the records are stored, so that a mistake in a package's actions cannot show one organization another's records.
 27. An action MUST NOT take the organization it acts for from what it is sent. The host sets it.
 
-## 9. Conformance
+## 9. Systems a package stands in for
+
+Agents and processes are written against systems by name: a customer record, a consent record, a content inventory. When a package keeps the same records, the organization needs no such system, and an agent that is told to use it has to know where to look.
+
+28. A package MAY list, in `stands_in_for`, each system it takes the place of, by the id agents and processes name it by, with the kinds of its own records that do so. It MUST list only records an agent can read through its views or actions.
+29. Where an organization has named a system of its own, the host MUST use that system. A package stands in only where the organization named none.
+30. Where a package stands in for a system, the host SHOULD NOT ask the organization for that system. It MUST tell an agent whose work names the system which mesh keeps the records.
+31. Several packages MAY stand in for one system, each with a part of it. The host MUST tell the agent of each one that is open in the organization.
+
+## 10. Conformance
 
 A host conforms to this extension when:
 
 1. it meets Agent Meshes, including section 10;
 2. every change to a record of a kind a package keeps goes through one of its actions, and is recorded as rule 7 says;
 3. it refuses an agent the choices a package names as a person's (rule 8);
-4. it keeps an organization's records, members, rules and settings through an update (rule 22); and
-5. it keeps organizations apart as section 8 says.
+4. it keeps an organization's records, members, rules and settings through an update (rule 22);
+5. it keeps organizations apart as section 8 says; and
+6. it follows rules 29 to 31 for a package that stands in for a system.
 
-A package conforms when its `mesh.json` meets the schema, it holds a changes file for its version, its actions state what rule 5 asks, and it meets rules 2, 3, 15 and 25.
+A package conforms when its `mesh.json` meets the schema, it holds a changes file for its version, its actions state what rule 5 asks, and it meets rules 2, 3, 15, 25 and 28.
 
 ---
 
 ## Change history
+
+**0.2.0-draft, 2026-12-29.** A package can say which systems it stands in for (section 9, rules 28 to 31).
 
 **0.1.0-draft, 2026-12-29.** The first draft.

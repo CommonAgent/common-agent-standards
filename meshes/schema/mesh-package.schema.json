@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://commonagent.net/meshes/schema/mesh-package.schema.json",
-  "title": "Agent Meshes: a mesh package's mesh.json, EXT-2 0.1.0-draft",
+  "title": "Agent Meshes: a mesh package's mesh.json, EXT-2 0.2.0-draft",
   "type": "object",
   "required": ["format", "id", "version", "name", "purpose"],
   "properties": {
@@ -38,6 +38,18 @@
           "processes": { "type": "array", "minItems": 1, "items": { "type": "string" } }
         },
         "anyOf": [{ "required": ["records"] }, { "required": ["agents"] }, { "required": ["processes"] }]
+      }
+    },
+    "stands_in_for": {
+      "type": "array",
+      "description": "The systems the package takes the place of (EXT-2 section 9).",
+      "items": {
+        "type": "object",
+        "required": ["system", "records"],
+        "properties": {
+          "system": { "type": "string", "minLength": 1, "description": "The id agents and processes name the system by." },
+          "records": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "The kinds of the package's own records that take its place." }
+        }
       }
     },
     "settings": { "type": "object", "description": "Numbers an organization may set for itself, each with the value it starts with.", "additionalProperties": { "type": "number" } }
